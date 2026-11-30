@@ -1,0 +1,912 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jwz.local/schemas/litigation_strategy.schema.json",
+  "title": "Claimant-first litigation strategy with preserved rights and liability",
+  "type": "object",
+  "required": [
+    "protected_goal",
+    "litigation_objective",
+    "procedural_rights_ledger",
+    "procedural_rights_pipeline",
+    "procedural_rights_integrity",
+    "lawful_litigation_offense_defense",
+    "substantive_realization",
+    "responsibility_ledger",
+    "responsibility_pipeline",
+    "path_integrity",
+    "strategy_six_questions",
+    "independent_procedural_audit",
+    "procedural_foundation_handoff",
+    "fact_to_procedure_to_liability",
+    "public_power_authority_audit",
+    "public_power_pipeline",
+    "real_world_procedural_strategy",
+    "neural_conduction",
+    "actor_procedural_conduction",
+    "case_family_network",
+    "independent_court_institutional_foundation"
+  ],
+  "properties": {
+    "litigation_objective": {
+      "type": "object",
+      "required": [
+        "procedural_identity",
+        "mandate",
+        "priority_order",
+        "original_goal_preserved"
+      ],
+      "properties": {
+        "original_goal_preserved": {
+          "const": true
+        }
+      }
+    },
+    "procedural_rights_ledger": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/right"
+      }
+    },
+    "procedural_rights_pipeline": {
+      "type": "object",
+      "required": [
+        "identity",
+        "discovery",
+        "assertion",
+        "exercise",
+        "preservation",
+        "offense_defense",
+        "liability_effect",
+        "final_output"
+      ]
+    },
+    "procedural_rights_integrity": {
+      "type": "object",
+      "required": [
+        "passed",
+        "opened",
+        "delivered",
+        "no_disappearing_rights",
+        "no_unsupported_grant_assumed"
+      ],
+      "properties": {
+        "passed": {
+          "const": true
+        },
+        "no_disappearing_rights": {
+          "const": true
+        },
+        "no_unsupported_grant_assumed": {
+          "const": true
+        }
+      }
+    },
+    "lawful_litigation_offense_defense": {
+      "type": "array",
+      "minItems": 1
+    },
+    "substantive_realization": {
+      "type": "object",
+      "required": [
+        "personal_criminal",
+        "unit_civil",
+        "organizational",
+        "rights_linked"
+      ]
+    },
+    "responsibility_ledger": {
+      "type": "array",
+      "minItems": 3
+    },
+    "responsibility_pipeline": {
+      "type": "object"
+    },
+    "path_integrity": {
+      "type": "object",
+      "properties": {
+        "passed": {
+          "const": true
+        }
+      },
+      "required": [
+        "passed"
+      ]
+    },
+    "strategy_six_questions": {
+      "type": "object",
+      "required": [
+        "rights_to_preserve",
+        "procedural_offense_defense",
+        "action_owner_target_document_deadline_status"
+      ]
+    },
+    "independent_procedural_audit": {
+      "type": "object",
+      "required": [
+        "order",
+        "findings",
+        "remedy_candidates",
+        "no_final_judgment_self_proof",
+        "no_automatic_sentencing_aggravation"
+      ],
+      "properties": {
+        "findings": {
+          "type": "array"
+        },
+        "remedy_candidates": {
+          "type": "array"
+        },
+        "no_final_judgment_self_proof": {
+          "const": true
+        },
+        "no_automatic_sentencing_aggravation": {
+          "const": true
+        }
+      }
+    },
+    "procedural_foundation_handoff": {
+      "type": "object",
+      "required": [
+        "findings_opened",
+        "rights_opened_from_audit",
+        "findings_retained",
+        "originals_checked_before_legacy_provider"
+      ],
+      "properties": {
+        "findings_retained": {
+          "const": true
+        },
+        "originals_checked_before_legacy_provider": {
+          "const": true
+        }
+      }
+    },
+    "fact_to_procedure_to_liability": {
+      "type": "object",
+      "required": [
+        "official_conduct",
+        "posthoc_document_evidence",
+        "procedural_rights_always_claimable_if_other_grounds_supported",
+        "verified_actual_restoration_does_not_erase_prior_violation",
+        "path_conservation"
+      ],
+      "properties": {
+        "official_conduct": {
+          "type": "array"
+        },
+        "posthoc_document_evidence": {
+          "type": "array"
+        },
+        "procedural_rights_always_claimable_if_other_grounds_supported": {
+          "const": true
+        },
+        "verified_actual_restoration_does_not_erase_prior_violation": {
+          "const": true
+        },
+        "path_conservation": {
+          "const": true
+        }
+      }
+    },
+    "public_power_authority_audit": {
+      "type": "object",
+      "required": [
+        "status",
+        "records",
+        "power_source_is_not_legal_exercise",
+        "conservation"
+      ],
+      "properties": {
+        "power_source_is_not_legal_exercise": {
+          "const": true
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "act_id",
+              "right_ids",
+              "liability_path_ids",
+              "trace",
+              "power_source"
+            ]
+          }
+        },
+        "conservation": {
+          "type": "object",
+          "required": [
+            "passed",
+            "opened",
+            "delivered"
+          ],
+          "properties": {
+            "passed": {
+              "const": true
+            }
+          }
+        }
+      }
+    },
+    "public_power_pipeline": {
+      "type": "object",
+      "required": [
+        "intake",
+        "power_source",
+        "exercise_record",
+        "procedural_right",
+        "strategy",
+        "liability",
+        "final_output"
+      ]
+    },
+    "real_world_procedural_strategy": {
+      "type": "object",
+      "required": [
+        "constraints_status",
+        "procedural_breakthroughs",
+        "external_supervision_not_mandatory_prerequisite"
+      ],
+      "properties": {
+        "external_supervision_not_mandatory_prerequisite": {
+          "const": true
+        }
+      }
+    },
+    "neural_conduction": {
+      "type": "object",
+      "required": [
+        "passed",
+        "source_of_truth",
+        "shared_events",
+        "liability_paths",
+        "procedural_rights",
+        "right_to_liability_links",
+        "occupational_duty_operators",
+        "operator_to_liability_links",
+        "public_power_acts",
+        "original_procedural_findings",
+        "interregional_rights",
+        "violations",
+        "one_shared_fact_network",
+        "claimant_goal_never_rewritten"
+      ],
+      "properties": {
+        "passed": {
+          "const": true
+        },
+        "one_shared_fact_network": {
+          "const": true
+        },
+        "claimant_goal_never_rewritten": {
+          "const": true
+        },
+        "violations": {
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    },
+    "actor_procedural_conduction": {
+      "type": "object",
+      "required": [
+        "node_ids",
+        "stage_ids",
+        "choices_in_strategy",
+        "actor_timelines_in_strategy",
+        "every_original_node_to_final_strategy",
+        "attack_findings_to_requests"
+      ],
+      "properties": {
+        "choices_in_strategy": {
+          "const": true
+        },
+        "actor_timelines_in_strategy": {
+          "const": true
+        },
+        "every_original_node_to_final_strategy": {
+          "const": true
+        },
+        "node_ids": {
+          "type": "array"
+        },
+        "stage_ids": {
+          "type": "object",
+          "required": [
+            "intake",
+            "source",
+            "actor",
+            "choice",
+            "behavior_sequence",
+            "rights",
+            "strategy",
+            "liability",
+            "final_output"
+          ]
+        },
+        "attack_findings_to_requests": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "case_family_network": {
+      "type": "object",
+      "required": [
+        "case_ids",
+        "all_linked_case_ids",
+        "origin_status",
+        "case_matrix",
+        "shared_origin_is_not_judicial_finding"
+      ],
+      "properties": {
+        "case_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "all_linked_case_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "origin_status": {
+          "enum": [
+            "ORIGINALS_VERIFIED_LINK_CANDIDATE",
+            "USER_ASSERTED_OR_LINK_PENDING",
+            "UNLINKED_REVIEW_PENDING"
+          ]
+        },
+        "shared_origin_is_not_judicial_finding": {
+          "const": true
+        }
+      }
+    },
+    "independent_court_institutional_foundation": {
+      "type": "object",
+      "required": [
+        "review_first",
+        "case_ids",
+        "nodes",
+        "order",
+        "law_source_candidates_not_auto_findings",
+        "actor_power_catalog"
+      ],
+      "properties": {
+        "review_first": {
+          "const": true
+        },
+        "case_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "nodes": {
+          "type": "array",
+          "minItems": 8
+        },
+        "law_source_candidates_not_auto_findings": {
+          "const": true
+        },
+        "actor_power_catalog": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "actor_id",
+              "institution_class",
+              "legal_source_candidates",
+              "original_action_ids",
+              "authority_established"
+            ],
+            "properties": {
+              "institution_class": {
+                "enum": [
+                  "COURT",
+                  "PROCURATORATE",
+                  "PUBLIC_SECURITY",
+                  "GOVERNMENT"
+                ]
+              },
+              "legal_source_candidates": {
+                "type": "array",
+                "minItems": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "responsibility_neural_traction": {
+      "type": "object",
+      "required": [
+        "version",
+        "norm_to_specific_liability_outlets",
+        "responsibility_to_evidence_and_duty_feedback",
+        "outlet_ids_by_original_action",
+        "project_inventory_is_not_person_specific_attribution",
+        "multi_direction_relation_proof_not_automatic_joint_guilt"
+      ],
+      "properties": {
+        "norm_to_specific_liability_outlets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "outlet_id",
+              "actor_id",
+              "action_id",
+              "prearmed_operator_ids",
+              "norm_binding_id",
+              "candidate_legal_route",
+              "article_candidates",
+              "exact_open_paths_by_domain",
+              "specific_potential_liability_outlets_by_domain",
+              "evidence_refs",
+              "claimant_request",
+              "claimed_violation_status",
+              "actual_sanction"
+            ]
+          }
+        },
+        "responsibility_to_evidence_and_duty_feedback": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "path_id",
+              "domain",
+              "action_id",
+              "possible_actors_for_that_actual_action",
+              "linked_norm_outlet_ids",
+              "original_source_root",
+              "evidence_route_ids",
+              "neighbor_action_ids_to_check_not_to_impute",
+              "request"
+            ]
+          }
+        },
+        "outlet_ids_by_original_action": {
+          "type": "object"
+        },
+        "project_inventory_is_not_person_specific_attribution": {
+          "const": true
+        },
+        "multi_direction_relation_proof_not_automatic_joint_guilt": {
+          "const": true
+        }
+      }
+    },
+    "criminal_charge_sentencing_weight": {
+      "type": "object",
+      "required": [
+        "source",
+        "scope",
+        "charge_candidates",
+        "no_verdict_leakage",
+        "does_not_close_any_civil_or_organizational_paths",
+        "person_charge_candidates",
+        "person_concurrence_reviews",
+        "person_level_review_is_not_group_verdict",
+        "all_recognized_charges_include_statutory_tier_options"
+      ],
+      "properties": {
+        "scope": {
+          "const": "NON_DISPOSITIVE_CHARGE_SENTENCE_WEIGHT"
+        },
+        "charge_candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "charge_id",
+              "charge_candidate",
+              "action_ids",
+              "article",
+              "weight",
+              "applicable_sentencing_band",
+              "conviction_not_assumed",
+              "five_stage_route_preservation_verified",
+              "statutory_punishment_options"
+            ],
+            "properties": {
+              "conviction_not_assumed": {
+                "const": true
+              },
+              "weight_only_not_base_responsibility": {
+                "const": true
+              },
+              "five_stage_route_preservation_verified": {
+                "const": true
+              },
+              "applicable_sentencing_band": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "statutory_punishment_options": {
+                "type": "array",
+                "minItems": 1
+              }
+            }
+          }
+        },
+        "no_verdict_leakage": {
+          "const": true
+        },
+        "does_not_close_any_civil_or_organizational_paths": {
+          "const": true
+        },
+        "person_level_review_is_not_group_verdict": {
+          "const": true
+        },
+        "person_charge_candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "charge_id",
+              "subject_actor_id",
+              "subject_direct_action_ids",
+              "context_action_ids",
+              "subject_criminal_liability_path_ids",
+              "article",
+              "occurred_at_precision",
+              "conditional_statutory_band",
+              "sentencing_band_status",
+              "guilt_and_final_quantum_not_inferred",
+              "unit_civil_and_organizational_paths_unchanged",
+              "statutory_punishment_options",
+              "selected_statutory_tier_id",
+              "practice_sentence_interval_months",
+              "legal_statutory_options_do_not_require_case_specific_exhibits"
+            ],
+            "properties": {
+              "subject_actor_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "subject_direct_action_ids": {
+                "type": "array",
+                "minItems": 1
+              },
+              "subject_criminal_liability_path_ids": {
+                "type": "array",
+                "minItems": 1
+              },
+              "conditional_statutory_band": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "possible_event_time_statute_tiers": {
+                "type": "array"
+              },
+              "guilt_and_final_quantum_not_inferred": {
+                "const": true
+              },
+              "unit_civil_and_organizational_paths_unchanged": {
+                "const": true
+              },
+              "statutory_punishment_options": {
+                "type": "array",
+                "minItems": 1
+              },
+              "selected_statutory_tier_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "practice_sentence_interval_months": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "legal_statutory_options_do_not_require_case_specific_exhibits": {
+                "const": true
+              }
+            }
+          }
+        },
+        "person_concurrence_reviews": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "subject_actor_id",
+              "separate_charge_ids",
+              "combined_sentence_months",
+              "state",
+              "no_cross_person_or_cross_organization_aggregation"
+            ],
+            "properties": {
+              "combined_sentence_months": {
+                "type": "null"
+              },
+              "no_cross_person_or_cross_organization_aggregation": {
+                "const": true
+              }
+            }
+          }
+        },
+        "all_recognized_charges_include_statutory_tier_options": {
+          "const": true
+        }
+      }
+    },
+    "objective_knowledge_and_intent_conduction": {
+      "type": "object",
+      "required": [
+        "legal_pleading_order",
+        "admission_or_self_incrimination_not_prerequisite",
+        "records",
+        "inquiry_by_action",
+        "no_new_actor_or_liability_ledger",
+        "adjudication_only_reference"
+      ],
+      "properties": {
+        "admission_or_self_incrimination_not_prerequisite": {
+          "const": true
+        },
+        "no_new_actor_or_liability_ledger": {
+          "const": true
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "action_id",
+              "actor_id",
+              "criminal_finding",
+              "hypotheses_by_domain",
+              "exact_liability_path_ids_by_domain",
+              "zero_root_investigation_seed",
+              "source_anchored_signal_tags",
+              "investigation_stage"
+            ],
+            "properties": {
+              "criminal_finding": {
+                "const": "NOT_ADJUDICATED"
+              },
+              "hypotheses_by_domain": {
+                "type": "object",
+                "required": [
+                  "PERSONAL_CRIMINAL",
+                  "UNIT_CIVIL",
+                  "ORGANIZATIONAL"
+                ],
+                "properties": {
+                  "PERSONAL_CRIMINAL": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "$ref": "#/$defs/investigativeHypothesis"
+                    }
+                  },
+                  "UNIT_CIVIL": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "$ref": "#/$defs/investigativeHypothesis"
+                    }
+                  },
+                  "ORGANIZATIONAL": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "$ref": "#/$defs/investigativeHypothesis"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "investigation_stage": {
+                "const": "OPEN_EVIDENCE_DISCOVERY_NO_TRIAL_PROOF_FILTER"
+              }
+            }
+          }
+        },
+        "adjudication_only_reference": {
+          "type": "object",
+          "required": [
+            "article",
+            "verbatim_chinese",
+            "official_source",
+            "criminal_proof_requirements",
+            "use_phase"
+          ],
+          "properties": {
+            "use_phase": {
+              "const": "COMPETENT_ADJUDICATION_ONLY_NOT_INVESTIGATION_SCREEN"
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "right": {
+      "type": "object",
+      "required": [
+        "right_id",
+        "issue_id",
+        "kind",
+        "procedural_identity",
+        "claimant_request",
+        "document",
+        "target",
+        "preserve",
+        "procedural_attack_defense",
+        "desired_legal_effect",
+        "linked_liability_path_ids",
+        "authority",
+        "state",
+        "trace",
+        "evidence_audit"
+      ],
+      "properties": {
+        "right_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "claimant_request": {
+          "type": "string",
+          "minLength": 6
+        },
+        "document": {
+          "type": "string",
+          "minLength": 2
+        },
+        "target": {
+          "type": "string",
+          "minLength": 2
+        },
+        "desired_legal_effect": {
+          "type": "string",
+          "minLength": 4
+        },
+        "linked_liability_path_ids": {
+          "type": "array",
+          "minItems": 1
+        },
+        "state": {
+          "enum": [
+            "PROPOSED",
+            "ACTION_READY",
+            "ASSERTED",
+            "EXERCISED",
+            "PRESERVED",
+            "RESOLVED",
+            "CLOSED_LEGAL"
+          ]
+        },
+        "trace": {
+          "type": "object",
+          "required": [
+            "identity",
+            "discovery",
+            "assertion",
+            "exercise",
+            "preservation",
+            "offense_defense",
+            "liability_effect",
+            "final_output"
+          ]
+        },
+        "evidence_audit": {
+          "type": "object",
+          "required": [
+            "source_roots_by_use",
+            "independent_root_count",
+            "same_root_multiple_uses_not_independent_proof"
+          ]
+        }
+      }
+    },
+    "investigativeHypothesis": {
+      "type": "object",
+      "required": [
+        "hypothesis_id",
+        "existing_path_id",
+        "source_action_id",
+        "domain",
+        "investigative_working_assumption",
+        "suspected_proposition_to_test",
+        "legal_elements_to_investigate",
+        "discriminating_originals_to_obtain",
+        "counterproof_tests_after_positive_construction",
+        "claimant_action",
+        "route_status",
+        "positive_case_first",
+        "must_try_to_falsify",
+        "five_stage_existing_path_id",
+        "zero_root_source_record_id",
+        "source_specific_conduct_to_investigate",
+        "affirmative_evidence_tests",
+        "source_anchored_signal_tags",
+        "decision_proof_threshold_not_invoked_in_investigation"
+      ],
+      "properties": {
+        "investigative_working_assumption": {
+          "const": "IF_SUSPECTED_CONDUCT_TRUE_THEN_TRACE_EVIDENCE"
+        },
+        "route_status": {
+          "const": "OPEN_INVESTIGATION_NOT_ADJUDICATED"
+        },
+        "positive_case_first": {
+          "const": true
+        },
+        "must_try_to_falsify": {
+          "const": true
+        },
+        "discriminating_originals_to_obtain": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "counterproof_tests_after_positive_construction": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "legal_elements_to_investigate": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "five_stage_existing_path_id": {
+          "type": "object",
+          "required": [
+            "intake",
+            "fact_network",
+            "liability",
+            "strategy",
+            "final_output"
+          ]
+        },
+        "zero_root_source_record_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_specific_conduct_to_investigate": {
+          "type": "string"
+        },
+        "affirmative_evidence_tests": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "object",
+            "required": [
+              "question",
+              "action_id"
+            ]
+          }
+        },
+        "source_anchored_signal_tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "decision_proof_threshold_not_invoked_in_investigation": {
+          "const": true
+        }
+      }
+    }
+  }
+}

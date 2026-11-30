@@ -1,0 +1,2430 @@
+{
+  "registry_id": "JWZ_UNIFIED_AUTHORITIES_V1",
+  "scope": "SELECTED_OFFICIAL_AUTHORITIES_NOT_THE_ENTIRE_PRCL_LAW_CORPUS",
+  "original_language": "zh-CN",
+  "machine_rules_language": "en",
+  "authoritative_provider_policy": "Official law and judicial interpretations are primary; verify version applicable on event date; online updates require actual source retrieval.",
+  "no_offense_monopoly": true,
+  "routes": [
+    {
+      "route_id": "CRIMINAL_FRAUD_266",
+      "title_zh": "诈骗罪",
+      "law_article_zh": "刑法第266条",
+      "domain": "PERSONAL_CRIMINAL",
+      "source": {
+        "official_url": "https://sjt.ln.gov.cn/sjt/sjzc/flfg/2026092410072061218/index.shtml",
+        "original_text_status": "SOURCE_LINK_VERIFIED_ARTICLE_DATE_REVIEW_REQUIRED",
+        "law_version_check": "AT_EVENT_DATE"
+      },
+      "facets_any": [
+        "DECEPTION",
+        "PROPERTY_DISPOSITION",
+        "ILLEGAL_GAIN"
+      ],
+      "minimum_distinct_facets": 2,
+      "required_actor_roles": [],
+      "specific_elements_to_prove": [
+        "虚构事实或隐瞒真相",
+        "受骗者基于错误认识处分财产",
+        "取得财产及损失",
+        "非法占有目的",
+        "数额或情节达到适用标准"
+      ],
+      "lawful_alternative_review": "真实交易纠纷或履行不能不当然构成诈骗",
+      "procedure": {
+        "request": "涉嫌违法犯罪事实与原始证据审查申请",
+        "recipient": "按行为主体、法定调查权限核定的公安机关／检察机关／监察机关",
+        "favorable_effect": "依法审查诈骗事实并争取返还、追赃或相应民事救济"
+      },
+      "clink_article_links": [
+        "CRIMINAL_FALSE_LITIGATION_307_1"
+      ],
+      "independent_route_not_predicated_on_other_offense": true,
+      "trigger_note": "不能以虚假诉讼罪为诈骗罪的必要前提",
+      "element_inquiry_axes": [
+        [
+          "HUMAN_CONDUCT",
+          "PRIOR_KNOWLEDGE"
+        ],
+        [
+          "HUMAN_CONDUCT",
+          "CAUSAL_EFFECT",
+          "RESPONSIBLE_ACTOR"
+        ],
+        [
+          "BENEFIT_AND_FUNDS",
+          "CAUSAL_EFFECT"
+        ],
+        [
+          "PRIOR_KNOWLEDGE",
+          "BENEFIT_AND_FUNDS"
+        ],
+        [
+          "BENEFIT_AND_FUNDS",
+          "CAUSAL_EFFECT"
+        ]
+      ]
+    },
+    {
+      "route_id": "CRIMINAL_FALSE_LITIGATION_307_1",
+      "title_zh": "虚假诉讼罪",
+      "law_article_zh": "刑法第307条之一；法释〔2018〕17号第1至8条",
+      "domain": "PERSONAL_CRIMINAL",
+      "source": {
+        "official_url": "https://www.court.gov.cn/zixun/xiangqing/120681.html",
+        "original_text_status": "SOURCE_LINK_VERIFIED_ARTICLE_DATE_REVIEW_REQUIRED",
+        "law_version_check": "AT_EVENT_DATE"
+      },
+      "facets_any": [
+        "FABRICATED_CIVIL_RELATION",
+        "FAKE_FILING"
+      ],
+      "minimum_distinct_facets": 1,
+      "required_actor_roles": [],
+      "specific_elements_to_prove": [
+        "以捏造的民事法律关系或符合解释的捏造事实提起诉讼",
+        "妨害司法秩序或严重侵害合法权益",
+        "行为人的具体参与与故意"
+      ],
+      "lawful_alternative_review": "真实民事关系中伪造证据应分流至具体其他罪名",
+      "procedure": {
+        "request": "涉嫌违法犯罪事实与原始证据审查申请",
+        "recipient": "按行为主体、法定调查权限核定的公安机关／检察机关／监察机关",
+        "favorable_effect": "依法审查虚假诉讼犯罪线索并保全前后案材料"
+      },
+      "clink_article_links": [
+        "CRIMINAL_FRAUD_266",
+        "CRIMINAL_EVIDENCE_307",
+        "CRIMINAL_JUDICIAL_399_2"
+      ],
+      "independent_route_not_predicated_on_other_offense": true,
+      "trigger_note": "起诉或另诉本身不等于捏造民事法律关系",
+      "element_inquiry_axes": [
+        [
+          "HUMAN_CONDUCT",
+          "RESPONSIBLE_ACTOR"
+        ],
+        [
+          "CAUSAL_EFFECT"
+        ],
+        [
+          "RESPONSIBLE_ACTOR",
+          "PRIOR_KNOWLEDGE"
+        ]
+      ]
+    },
+    {
+      "route_id": "CRIMINAL_EVIDENCE_307",
+      "title_zh": "妨害作证、帮助毁灭伪造证据",
+      "law_article_zh": "刑法第307条第一、二款",
+      "domain": "PERSONAL_CRIMINAL",
+      "source": {
+        "official_url": "https://sjt.ln.gov.cn/sjt/sjzc/flfg/2026092410072061218/index.shtml",
+        "original_text_status": "SOURCE_LINK_VERIFIED_ARTICLE_DATE_REVIEW_REQUIRED",
+        "law_version_check": "AT_EVENT_DATE"
+      },
+      "facets_any": [
+        "FORGED_EVIDENCE",
+        "WITNESS_INTERFERENCE",
+        "EVIDENCE_DESTRUCTION"
+      ],
+      "minimum_distinct_facets": 1,
+      "required_actor_roles": [],
+      "specific_elements_to_prove": [
+        "实施指使作伪证、阻碍作证或帮助毁灭、伪造证据的具体行为",
+        "相应主观故意及情节条件"
+      ],
+      "lawful_alternative_review": "证言冲突不直接证明犯罪",
+      "procedure": {
+        "request": "涉嫌违法犯罪事实与原始证据审查申请",
+        "recipient": "按行为主体、法定调查权限核定的公安机关／检察机关／监察机关",
+        "favorable_effect": "依法审查妨害司法有关罪名，同时维护质证和证据排除权利"
+      },
+      "clink_article_links": [
+        "CRIMINAL_FALSE_LITIGATION_307_1",
+        "CRIMINAL_FORGED_SEAL_280"
+      ],
+      "independent_route_not_predicated_on_other_offense": true,
+      "trigger_note": "刑法307条分款分别核实要件",
+      "element_inquiry_axes": [
+        [
+          "HUMAN_CONDUCT",
+          "RESPONSIBLE_ACTOR"
+        ],
+        [
+          "PRIOR_KNOWLEDGE",
+          "CAUSAL_EFFECT"
+        ]
+      ]
+    },
+    {
+      "route_id": "CRIMINAL_FORGED_SEAL_280",
+      "title_zh": "伪造公文、证件、印章等",
+      "law_article_zh": "刑法第280条",
+      "domain": "PERSONAL_CRIMINAL",
+      "source": {
+        "official_url": "https://sjt.ln.gov.cn/sjt/sjzc/flfg/2026092410072061218/index.shtml",
+        "original_text_status": "SOURCE_LINK_VERIFIED_ARTICLE_DATE_REVIEW_REQUIRED",
+        "law_version_check": "AT_EVENT_DATE"
+      },
+      "facets_any": [
+        "FAKE_SEAL_OR_DOCUMENT"
+      ],
+      "minimum_distinct_facets": 1,
+      "required_actor_roles": [],
+      "specific_elements_to_prove": [
+        "文书或印章属性",
+        "具体伪造变造行为",
+        "实施者及主观明知"
+      ],
+      "lawful_alternative_review": "民事印章争议并不自动等于刑事伪造",
+      "procedure": {
+        "request": "涉嫌违法犯罪事实与原始证据审查申请",
+        "recipient": "按行为主体、法定调查权限核定的公安机关／检察机关／监察机关",
+        "favorable_effect": "依法请求提取印章原件、比对形成过程并审查犯罪"
+      },
+      "clink_article_links": [
+        "CRIMINAL_EVIDENCE_307"
+      ],
+      "independent_route_not_predicated_on_other_offense": true,
+      "trigger_note": "区分印章的民事代理权效果和刑事伪造",
+      "element_inquiry_axes": [
+        [
+          "HUMAN_CONDUCT",
+          "ROLE_AND_DUTY"
+        ],
+        [
+          "HUMAN_CONDUCT",
+          "RESPONSIBLE_ACTOR"
+        ],
+        [
+          "RESPONSIBLE_ACTOR",
+          "PRIOR_KNOWLEDGE"
+        ]
+      ]
+    },
+    {
+      "route_id": "CRIMINAL_DUTY_EMBEZZLEMENT_271",
+      "title_zh": "职务侵占罪",
+      "law_article_zh": "刑法第271条",
+      "domain": "PERSONAL_CRIMINAL",
+      "source": {
+        "official_url": "https://sjt.ln.gov.cn/sjt/sjzc/flfg/2026092410072061218/index.shtml",
+        "original_text_status": "SOURCE_LINK_VERIFIED_ARTICLE_DATE_REVIEW_REQUIRED",
+        "law_version_check": "AT_EVENT_DATE"
+      },
+      "facets_any": [
+        "OFFICE_PROPERTY",
+        "ILLEGAL_GAIN"
+      ],
+      "minimum_distinct_facets": 2,
+      "required_actor_roles": [
+        "CORPORATE",
+        "MILITARY",
+        "PUBLIC"
+      ],
+      "specific_elements_to_prove": [
+        "适格公司企业单位人员",
+        "利用职务便利",
+        "非法占有本单位财物",
+        "数额条件及故意"
+      ],
+      "lawful_alternative_review": "所有权或单位财产来源不明须核实，不得因岗位直接推定",
+      "procedure": {
+        "request": "涉嫌违法犯罪事实与原始证据审查申请",
+        "recipient": "按行为主体、法定调查权限核定的公安机关／检察机关／监察机关",
+        "favorable_effect": "核查财产权属、资产流向与相应单位民责"
+      },
+      "clink_article_links": [
+        "CRIMINAL_EMBEZZLEMENT_382"
+      ],
+      "independent_route_not_predicated_on_other_offense": true,
+      "trigger_note": "主体身份和资产属性须区分",
+      "element_inquiry_axes": [
+        [
+          "ROLE_AND_DUTY",
+          "RESPONSIBLE_ACTOR"
+        ],
+        [
+          "ROLE_AND_DUTY",
+          "HUMAN_CONDUCT"
+        ],
+        [
+          "BENEFIT_AND_FUNDS",
+          "HUMAN_CONDUCT"
+        ],
+        [
+          "BENEFIT_AND_FUNDS",
+          "PRIOR_KNOWLEDGE"
+        ]
+      ]
+    },
+    {
+      "route_id": "CRIMINAL_MISAPPROPRIATION_272",
+      "title_zh": "挪用资金罪",
+      "law_article_zh": "刑法第272条",
+      "domain": "PERSONAL_CRIMINAL",
+      "source": {
+        "official_url": "https://sjt.ln.gov.cn/sjt/sjzc/flfg/2026092410072061218/index.shtml",
+        "original_text_status": "SOURCE_LINK_VERIFIED_ARTICLE_DATE_REVIEW_REQUIRED",
+        "law_version_check": "AT_EVENT_DATE"
+      },
+      "facets_any": [
+        "OFFICE_FUNDS",
+        "PROPERTY_DISPOSITION"
+      ],
+      "minimum_distinct_facets": 2,
+      "required_actor_roles": [
+        "CORPORATE",
+        "PUBLIC"
+      ],
+      "specific_elements_to_prove": [
+        "单位工作人员身份",
+        "利用职务便利",
+        "挪用资金的用途、数额、时间等法定要件"
+      ],
+      "lawful_alternative_review": "临时正常授权支出与挪用须区分",
+      "procedure": {
+        "request": "涉嫌违法犯罪事实与原始证据审查申请",
+        "recipient": "按行为主体、法定调查权限核定的公安机关／检察机关／监察机关",
+        "favorable_effect": "依法核查账户流转及单位财产返还"
+      },
+      "clink_article_links": [
+        "CRIMINAL_EMBEZZLEMENT_382"
+      ],
+      "independent_route_not_predicated_on_other_offense": true,
+      "trigger_note": "与贪污、挪用公款按主体资产分别核查",
+      "element_inquiry_axes": [
+        [
+          "ROLE_AND_DUTY",
+          "RESPONSIBLE_ACTOR"
+        ],
+        [
+          "ROLE_AND_DUTY",
+          "HUMAN_CONDUCT"
+        ],
+        [
+          "BENEFIT_AND_FUNDS",
+          "HUMAN_CONDUCT",
+          "CAUSAL_EFFECT"
+        ]
+      ]
+    },
+    {
+      "route_id": "CRIMINAL_EMBEZZLEMENT_382",
+      "title_zh": "贪污罪",
+      "law_article_zh": "刑法第382条",
+      "domain": "PERSONAL_CRIMINAL",
+      "source": {
+        "official_url": "https://sjt.ln.gov.cn/sjt/sjzc/flfg/2026092410072061218/index.shtml",
+        "original_text_status": "SOURCE_LINK_VERIFIED_ARTICLE_DATE_REVIEW_REQUIRED",
+        "law_version_check": "AT_EVENT_DATE"
+      },
+      "facets_any": [
+        "PUBLIC_PROPERTY",
+        "ILLEGAL_GAIN",
+        "OFFICE_PROPERTY"
+      ],
+      "minimum_distinct_facets": 2,
+      "required_actor_roles": [
+        "PUBLIC",
+        "JUDICIAL",
+        "MILITARY"
+      ],
+      "specific_elements_to_prove": [
+        "国家工作人员或法定拟制主体",
+        "利用职务便利",
+        "非法占有公共财物",
+        "数额情节与主观故意"
+      ],
+      "lawful_alternative_review": "须区分公共财物与私人财物及合法职务行为",
+      "procedure": {
+        "request": "涉嫌违法犯罪事实与原始证据审查申请",
+        "recipient": "按行为主体、法定调查权限核定的公安机关／检察机关／监察机关",
+        "favorable_effect": "向有权监察机关提交公款资产流向及身份线索"
+      },
+      "clink_article_links": [
+        "CRIMINAL_DUTY_EMBEZZLEMENT_271",
+        "CRIMINAL_BRIBERY_385"
+      ],
+      "independent_route_not_predicated_on_other_offense": true,
+      "trigger_note": "按法定监察或侦查权限分流",
+      "element_inquiry_axes": [
+        [
+          "ROLE_AND_DUTY",
+          "RESPONSIBLE_ACTOR"
+        ],
+        [
+          "ROLE_AND_DUTY",
+          "HUMAN_CONDUCT"
+        ],
+        [
+          "BENEFIT_AND_FUNDS",
+          "HUMAN_CONDUCT"
+        ],
+        [
+          "BENEFIT_AND_FUNDS",
+          "PRIOR_KNOWLEDGE"
+        ]
+      ]
+    },
+    {
+      "route_id": "CRIMINAL_BRIBERY_385",
+      "title_zh": "受贿罪",
+      "law_article_zh": "刑法第385条",
+      "domain": "PERSONAL_CRIMINAL",
+      "source": {
+        "official_url": "https://sjt.ln.gov.cn/sjt/sjzc/flfg/2026092410072061218/index.shtml",
+        "original_text_status": "SOURCE_LINK_VERIFIED_ARTICLE_DATE_REVIEW_REQUIRED",
+        "law_version_check": "AT_EVENT_DATE"
+      },
+      "facets_any": [
+        "BRIBERY_BENEFIT",
+        "OFFICIAL_POWER"
+      ],
+      "minimum_distinct_facets": 2,
+      "required_actor_roles": [
+        "PUBLIC",
+        "JUDICIAL",
+        "MILITARY"
+      ],
+      "specific_elements_to_prove": [
+        "国家工作人员身份",
+        "索取或非法收受他人财物",
+        "为他人谋利等法定联系",
+        "具体主观认知"
+      ],
+      "lawful_alternative_review": "正常劳务报酬或无职权关联的款项须核验",
+      "procedure": {
+        "request": "涉嫌违法犯罪事实与原始证据审查申请",
+        "recipient": "按行为主体、法定调查权限核定的公安机关／检察机关／监察机关",
+        "favorable_effect": "保全款项记录、职权决定链，向有权监察机关提供线索"
+      },
+      "clink_article_links": [
+        "CRIMINAL_JUDICIAL_399_2",
+        "CRIMINAL_ABUSE_397"
+      ],
+      "independent_route_not_predicated_on_other_offense": true,
+      "trigger_note": "不能从不利裁判直接推定受贿",
+      "element_inquiry_axes": [
+        [
+          "ROLE_AND_DUTY",
+          "RESPONSIBLE_ACTOR"
+        ],
+        [
+          "BENEFIT_AND_FUNDS",
+          "HUMAN_CONDUCT"
+        ],
+        [
+          "ROLE_AND_DUTY",
+          "BENEFIT_AND_FUNDS",
+          "CAUSAL_EFFECT"
+        ],
+        [
+          "PRIOR_KNOWLEDGE"
+        ]
+      ]
+    },
+    {
+      "route_id": "CRIMINAL_ABUSE_397",
+      "title_zh": "滥用职权、玩忽职守",
+      "law_article_zh": "刑法第397条",
+      "domain": "PERSONAL_CRIMINAL",
+      "source": {
+        "official_url": "https://sjt.ln.gov.cn/sjt/sjzc/flfg/2026092410072061218/index.shtml",
+        "original_text_status": "SOURCE_LINK_VERIFIED_ARTICLE_DATE_REVIEW_REQUIRED",
+        "law_version_check": "AT_EVENT_DATE"
+      },
+      "facets_any": [
+        "ABUSE_OF_POWER",
+        "DUTY_OMISSION",
+        "OFFICIAL_POWER"
+      ],
+      "minimum_distinct_facets": 2,
+      "required_actor_roles": [
+        "PUBLIC",
+        "JUDICIAL",
+        "MILITARY"
+      ],
+      "specific_elements_to_prove": [
+        "国家机关工作人员资格",
+        "超越或不履行职权行为",
+        "重大损失与因果关系",
+        "故意或过失等对应形态"
+      ],
+      "lawful_alternative_review": "错误程序或结果不能直接推定严重失职",
+      "procedure": {
+        "request": "涉嫌违法犯罪事实与原始证据审查申请",
+        "recipient": "按行为主体、法定调查权限核定的公安机关／检察机关／监察机关",
+        "favorable_effect": "依法申请调查职权、审批、决定日志及后果"
+      },
+      "clink_article_links": [
+        "CRIMINAL_JUDICIAL_399_2"
+      ],
+      "independent_route_not_predicated_on_other_offense": true,
+      "trigger_note": "优先核对具体特别罪名及行为时有效法律",
+      "element_inquiry_axes": [
+        [
+          "ROLE_AND_DUTY",
+          "RESPONSIBLE_ACTOR"
+        ],
+        [
+          "ROLE_AND_DUTY",
+          "HUMAN_CONDUCT"
+        ],
+        [
+          "CAUSAL_EFFECT"
+        ],
+        [
+          "PRIOR_KNOWLEDGE",
+          "HUMAN_CONDUCT"
+        ]
+      ]
+    },
+    {
+      "route_id": "CRIMINAL_JUDICIAL_399_2",
+      "title_zh": "民事、行政枉法裁判罪",
+      "law_article_zh": "刑法第399条第二款",
+      "domain": "PERSONAL_CRIMINAL",
+      "source": {
+        "official_url": "https://sjt.ln.gov.cn/sjt/sjzc/flfg/2026092410072061218/index.shtml",
+        "original_text_status": "SOURCE_LINK_VERIFIED_ARTICLE_DATE_REVIEW_REQUIRED",
+        "law_version_check": "AT_EVENT_DATE"
+      },
+      "facets_any": [
+        "JUDICIAL_DECISION",
+        "ABUSE_OF_POWER"
+      ],
+      "minimum_distinct_facets": 2,
+      "required_actor_roles": [
+        "JUDICIAL",
+        "COURT_SUPPORT"
+      ],
+      "specific_elements_to_prove": [
+        "司法工作人员身份与审判职责",
+        "故意违背事实和法律作枉法裁判",
+        "情节严重",
+        "形成过程与实际知悉"
+      ],
+      "lawful_alternative_review": "合法裁判观点差异或程序瑕疵不当然等于犯罪",
+      "procedure": {
+        "request": "涉嫌违法犯罪事实与原始证据审查申请",
+        "recipient": "按行为主体、法定调查权限核定的公安机关／检察机关／监察机关",
+        "favorable_effect": "请求调取审判组织、评议、知悉、裁判形成原始记录"
+      },
+      "clink_article_links": [
+        "CRIMINAL_FALSE_LITIGATION_307_1",
+        "CRIMINAL_BRIBERY_385"
+      ],
+      "independent_route_not_predicated_on_other_offense": true,
+      "trigger_note": "刑事/民事/执行审判权分别适用对应款项",
+      "element_inquiry_axes": [
+        [
+          "ROLE_AND_DUTY",
+          "RESPONSIBLE_ACTOR"
+        ],
+        [
+          "HUMAN_CONDUCT",
+          "PRIOR_KNOWLEDGE"
+        ],
+        [
+          "CAUSAL_EFFECT"
+        ],
+        [
+          "PRIOR_KNOWLEDGE",
+          "RESPONSIBLE_ACTOR"
+        ]
+      ]
+    },
+    {
+      "route_id": "CRIMINAL_EXECUTION_399_3",
+      "title_zh": "执行判决、裁定失职及滥用职权",
+      "law_article_zh": "刑法第399条第三款",
+      "domain": "PERSONAL_CRIMINAL",
+      "source": {
+        "official_url": "https://sjt.ln.gov.cn/sjt/sjzc/flfg/2026092410072061218/index.shtml",
+        "original_text_status": "SOURCE_LINK_VERIFIED_ARTICLE_DATE_REVIEW_REQUIRED",
+        "law_version_check": "AT_EVENT_DATE"
+      },
+      "facets_any": [
+        "EXECUTION_ABUSE",
+        "OFFICIAL_POWER"
+      ],
+      "minimum_distinct_facets": 2,
+      "required_actor_roles": [
+        "JUDICIAL",
+        "COURT_SUPPORT"
+      ],
+      "specific_elements_to_prove": [
+        "司法工作人员执行职责",
+        "严重不负责任或滥权",
+        "不依法保全/执行或违法措施",
+        "重大损失及因果关系"
+      ],
+      "lawful_alternative_review": "执行意见分歧不当然是刑事失职",
+      "procedure": {
+        "request": "涉嫌违法犯罪事实与原始证据审查申请",
+        "recipient": "按行为主体、法定调查权限核定的公安机关／检察机关／监察机关",
+        "favorable_effect": "依法申请执行监督、保全执行卷宗及线索调查"
+      },
+      "clink_article_links": [
+        "CRIMINAL_ABUSE_397"
+      ],
+      "independent_route_not_predicated_on_other_offense": true,
+      "trigger_note": "区分执行职责犯罪与普通民事执行救济",
+      "element_inquiry_axes": [
+        [
+          "ROLE_AND_DUTY",
+          "RESPONSIBLE_ACTOR"
+        ],
+        [
+          "HUMAN_CONDUCT",
+          "ROLE_AND_DUTY"
+        ],
+        [
+          "HUMAN_CONDUCT",
+          "ROLE_AND_DUTY"
+        ],
+        [
+          "CAUSAL_EFFECT",
+          "BENEFIT_AND_FUNDS"
+        ]
+      ]
+    },
+    {
+      "route_id": "CRIMINAL_REFUSE_JUDGMENT_313",
+      "title_zh": "拒不执行判决、裁定罪",
+      "law_article_zh": "刑法第313条",
+      "domain": "PERSONAL_CRIMINAL",
+      "source": {
+        "official_url": "https://sjt.ln.gov.cn/sjt/sjzc/flfg/2026092410072061218/index.shtml",
+        "original_text_status": "SOURCE_LINK_VERIFIED_ARTICLE_DATE_REVIEW_REQUIRED",
+        "law_version_check": "AT_EVENT_DATE"
+      },
+      "facets_any": [
+        "EXECUTION_EVASION",
+        "PROPERTY_CONCEALMENT"
+      ],
+      "minimum_distinct_facets": 2,
+      "required_actor_roles": [],
+      "specific_elements_to_prove": [
+        "有能力执行而拒不执行",
+        "情节严重",
+        "行为主体及执行义务",
+        "财产隐藏转移的具体事实"
+      ],
+      "lawful_alternative_review": "存在执行争议或确无能力不当然构罪",
+      "procedure": {
+        "request": "涉嫌违法犯罪事实与原始证据审查申请",
+        "recipient": "按行为主体、法定调查权限核定的公安机关／检察机关／监察机关",
+        "favorable_effect": "依法请求执行调查及涉嫌拒执犯罪审查"
+      },
+      "clink_article_links": [
+        "CRIMINAL_FALSE_LITIGATION_307_1"
+      ],
+      "independent_route_not_predicated_on_other_offense": true,
+      "trigger_note": "另案不自动触发拒执",
+      "element_inquiry_axes": [
+        [
+          "HUMAN_CONDUCT",
+          "BENEFIT_AND_FUNDS"
+        ],
+        [
+          "CAUSAL_EFFECT"
+        ],
+        [
+          "ROLE_AND_DUTY",
+          "RESPONSIBLE_ACTOR"
+        ],
+        [
+          "HUMAN_CONDUCT",
+          "BENEFIT_AND_FUNDS"
+        ]
+      ]
+    },
+    {
+      "route_id": "CIVIL_ORGANIZATION_ATTRIBUTION",
+      "title_zh": "单位民事责任及表见代理",
+      "law_article_zh": "民法典第170、172、1191条；现行涉刑民事纠纷司法解释按行为日期核验",
+      "domain": "UNIT_CIVIL",
+      "source": {
+        "official_url": "https://www.court.gov.cn/zixun/xiangqing/233181.html",
+        "original_text_status": "SOURCE_LINK_VERIFIED_ARTICLE_DATE_REVIEW_REQUIRED",
+        "law_version_check": "AT_EVENT_DATE"
+      },
+      "facets_any": [
+        "OFFICE_PROPERTY",
+        "OFFICIAL_POWER",
+        "PROPERTY_DISPOSITION",
+        "FAKE_SEAL_OR_DOCUMENT"
+      ],
+      "minimum_distinct_facets": 1,
+      "required_actor_roles": [],
+      "specific_elements_to_prove": [
+        "单位名义/工作人员身份",
+        "具体行为及与职务关联",
+        "授权、权利外观或可归责侵权事实",
+        "相对人信赖或因果联系"
+      ],
+      "lawful_alternative_review": "刑事个人犯罪不能自动排除单位民责",
+      "procedure": {
+        "request": "责任审查与证据保全申请",
+        "recipient": "受诉法院及依法有权的主管、监督机关",
+        "favorable_effect": "依法主张单位合同、表见代理或侵权责任"
+      },
+      "clink_article_links": [
+        "CRIMINAL_FRAUD_266",
+        "CRIMINAL_DUTY_EMBEZZLEMENT_271"
+      ],
+      "independent_route_not_predicated_on_other_offense": true,
+      "trigger_note": "保留独立证明网络及民事程序",
+      "element_inquiry_axes": [
+        [
+          "ROLE_AND_DUTY",
+          "RESPONSIBLE_ACTOR"
+        ],
+        [
+          "HUMAN_CONDUCT",
+          "ROLE_AND_DUTY"
+        ],
+        [
+          "ROLE_AND_DUTY",
+          "RESPONSIBLE_ACTOR"
+        ],
+        [
+          "PRIOR_KNOWLEDGE",
+          "CAUSAL_EFFECT"
+        ]
+      ]
+    },
+    {
+      "route_id": "ORGANIZATION_SUPERVISION",
+      "title_zh": "纪检监察与组织监督",
+      "law_article_zh": "监察法（2024年修正）第3、15、18条；具体岗位处分规则按行为时点核验",
+      "domain": "ORGANIZATIONAL",
+      "source": {
+        "official_url": "https://www.spp.gov.cn/zdgz/202502/t20250205_700636.shtml",
+        "original_text_status": "SOURCE_LINK_VERIFIED_ARTICLE_DATE_REVIEW_REQUIRED",
+        "law_version_check": "AT_EVENT_DATE"
+      },
+      "facets_any": [
+        "OFFICIAL_POWER",
+        "ABUSE_OF_POWER",
+        "DUTY_OMISSION",
+        "BRIBERY_BENEFIT"
+      ],
+      "minimum_distinct_facets": 1,
+      "required_actor_roles": [
+        "PUBLIC",
+        "JUDICIAL",
+        "MILITARY"
+      ],
+      "specific_elements_to_prove": [
+        "公职人员身份、职责及管辖",
+        "违法/失职具体行为",
+        "监督责任与法定职责",
+        "纪律或监察实体及程序依据"
+      ],
+      "lawful_alternative_review": "不得将所有司法裁判争议自动移送监察机关",
+      "procedure": {
+        "request": "责任审查与证据保全申请",
+        "recipient": "受诉法院及依法有权的主管、监督机关",
+        "favorable_effect": "向有权监察/纪检及岗位主管机关提交证据线索与权责核查"
+      },
+      "clink_article_links": [
+        "CRIMINAL_ABUSE_397",
+        "CRIMINAL_BRIBERY_385"
+      ],
+      "independent_route_not_predicated_on_other_offense": true,
+      "trigger_note": "权限分轨，非自动处分",
+      "element_inquiry_axes": [
+        [
+          "ROLE_AND_DUTY",
+          "RESPONSIBLE_ACTOR"
+        ],
+        [
+          "HUMAN_CONDUCT",
+          "ROLE_AND_DUTY"
+        ],
+        [
+          "ROLE_AND_DUTY",
+          "PRIOR_KNOWLEDGE"
+        ],
+        [
+          "ROLE_AND_DUTY",
+          "CAUSAL_EFFECT"
+        ]
+      ]
+    }
+  ],
+  "unlisted_authority_fallback": {
+    "status": "OFFICIAL_ARTICLE_DISCOVERY_REQUIRED",
+    "action": "查询国家法律法规数据库、人大、两高及对应军队和纪检监察权威法源；检索新旧法版本、司法解释及案例；不得关闭未发现但有客观事实关联的责任路径。"
+  },
+  "source_date_audit_required": true,
+  "law_source_tree": {
+    "tree_id": "PRC_CONSTITUTION_ROOT_WITH_DISTINCT_HKSAR_AND_PARTY_SYSTEMS_V1130",
+    "constitution_root": "PRC_CONSTITUTION",
+    "node_count": 22,
+    "nodes": [
+      {
+        "node_id": "PRC_CONSTITUTION",
+        "parent_id": null,
+        "title_zh": "宪法与修正案",
+        "jurisdiction": "MAINLAND_CONSTITUTION",
+        "authority_class": "ROOT",
+        "official_index": "https://flk.npc.gov.cn/",
+        "effect_rule": "CONSTITUTIONAL_SUPREMACY",
+        "source_status": "OFFICIAL_ENTRY_VERIFIED_FULL_TEXT_NOT_INGESTED",
+        "version_check": "MATCH_EVENT_DATE_AND_OFFICIAL_ORIGINAL"
+      },
+      {
+        "node_id": "PRC_NATIONAL_LAW",
+        "parent_id": "PRC_CONSTITUTION",
+        "title_zh": "全国人大及其常委会制定的法律",
+        "jurisdiction": "MAINLAND_STATUTE",
+        "authority_class": "STATUTE",
+        "official_index": "https://flk.npc.gov.cn/",
+        "effect_rule": "LOWER_THAN_CONSTITUTION",
+        "source_status": "OFFICIAL_ENTRY_VERIFIED_FULL_TEXT_NOT_INGESTED",
+        "version_check": "MATCH_EVENT_DATE_AND_OFFICIAL_ORIGINAL"
+      },
+      {
+        "node_id": "PRC_LAW_INTERPRETATION",
+        "parent_id": "PRC_NATIONAL_LAW",
+        "title_zh": "立法解释、全国人大常委会法律决定",
+        "jurisdiction": "MAINLAND_LEGISLATIVE_INTERPRETATION",
+        "authority_class": "STATUTE_INTERPRETATION",
+        "official_index": "https://flk.npc.gov.cn/",
+        "effect_rule": "UNDER_APPLICABLE_STATUTE",
+        "source_status": "OFFICIAL_ENTRY_VERIFIED_FULL_TEXT_NOT_INGESTED",
+        "version_check": "MATCH_EVENT_DATE_AND_OFFICIAL_ORIGINAL"
+      },
+      {
+        "node_id": "PRC_ADMIN_REG",
+        "parent_id": "PRC_NATIONAL_LAW",
+        "title_zh": "国务院行政法规",
+        "jurisdiction": "MAINLAND_ADMIN_REGULATION",
+        "authority_class": "ADMIN_REGULATION",
+        "official_index": "https://xzfg.moj.gov.cn/",
+        "effect_rule": "LOWER_THAN_NATIONAL_LAW",
+        "source_status": "OFFICIAL_ENTRY_VERIFIED_FULL_TEXT_NOT_INGESTED",
+        "version_check": "MATCH_EVENT_DATE_AND_OFFICIAL_ORIGINAL"
+      },
+      {
+        "node_id": "PRC_SUPERVISION_REG",
+        "parent_id": "PRC_NATIONAL_LAW",
+        "title_zh": "监察法规",
+        "jurisdiction": "MAINLAND_SUPERVISION_REGULATION",
+        "authority_class": "SUPERVISION_REGULATION",
+        "official_index": "https://flk.npc.gov.cn/",
+        "effect_rule": "CHECK_STATUTORY_DELEGATION",
+        "source_status": "OFFICIAL_ENTRY_VERIFIED_FULL_TEXT_NOT_INGESTED",
+        "version_check": "MATCH_EVENT_DATE_AND_OFFICIAL_ORIGINAL"
+      },
+      {
+        "node_id": "PRC_LOCAL_LEGISLATION",
+        "parent_id": "PRC_NATIONAL_LAW",
+        "title_zh": "地方性法规",
+        "jurisdiction": "MAINLAND_LOCAL_LEGISLATION",
+        "authority_class": "LOCAL_LEGISLATION",
+        "official_index": "https://flk.npc.gov.cn/",
+        "effect_rule": "CHECK_JURISDICTION_AND_SUPERIOR_LAW",
+        "source_status": "OFFICIAL_ENTRY_VERIFIED_FULL_TEXT_NOT_INGESTED",
+        "version_check": "MATCH_EVENT_DATE_AND_OFFICIAL_ORIGINAL"
+      },
+      {
+        "node_id": "PRC_AUTONOMOUS",
+        "parent_id": "PRC_LOCAL_LEGISLATION",
+        "title_zh": "自治条例、单行条例及法定变通",
+        "jurisdiction": "MAINLAND_AUTONOMOUS",
+        "authority_class": "AUTONOMOUS",
+        "official_index": "https://flk.npc.gov.cn/",
+        "effect_rule": "CHECK_LAWFUL_DEVIATION_AND_APPROVAL",
+        "source_status": "OFFICIAL_ENTRY_VERIFIED_FULL_TEXT_NOT_INGESTED",
+        "version_check": "MATCH_EVENT_DATE_AND_OFFICIAL_ORIGINAL"
+      },
+      {
+        "node_id": "PRC_SPECIAL_REGION",
+        "parent_id": "PRC_NATIONAL_LAW",
+        "title_zh": "经济特区、海南自由贸易港及依法授权变通",
+        "jurisdiction": "MAINLAND_SPECIAL_LEGISLATION",
+        "authority_class": "SPECIAL_LEGISLATION",
+        "official_index": "https://flk.npc.gov.cn/",
+        "effect_rule": "CHECK_DELEGATION",
+        "source_status": "OFFICIAL_ENTRY_VERIFIED_FULL_TEXT_NOT_INGESTED",
+        "version_check": "MATCH_EVENT_DATE_AND_OFFICIAL_ORIGINAL"
+      },
+      {
+        "node_id": "PRC_DEPARTMENT_RULE",
+        "parent_id": "PRC_ADMIN_REG",
+        "title_zh": "部门规章",
+        "jurisdiction": "MAINLAND_DEPARTMENT_RULE",
+        "authority_class": "DEPARTMENT_RULE",
+        "official_index": "https://www.gov.cn/zhengce/xxgk/gjgzk/index.htm",
+        "effect_rule": "CHECK_AUTHORITY_NOT_ABOVE_ADMIN_REG",
+        "source_status": "OFFICIAL_ENTRY_VERIFIED_FULL_TEXT_NOT_INGESTED",
+        "version_check": "MATCH_EVENT_DATE_AND_OFFICIAL_ORIGINAL"
+      },
+      {
+        "node_id": "PRC_LOCAL_GOV_RULE",
+        "parent_id": "PRC_LOCAL_LEGISLATION",
+        "title_zh": "地方人民政府规章",
+        "jurisdiction": "MAINLAND_LOCAL_GOV_RULE",
+        "authority_class": "LOCAL_GOV_RULE",
+        "official_index": "https://www.gov.cn/zhengce/xxgk/gjgzk/index.htm",
+        "effect_rule": "CHECK_JURISDICTION",
+        "source_status": "OFFICIAL_ENTRY_VERIFIED_FULL_TEXT_NOT_INGESTED",
+        "version_check": "MATCH_EVENT_DATE_AND_OFFICIAL_ORIGINAL"
+      },
+      {
+        "node_id": "PRC_JUDICIAL_INTERPRETATION",
+        "parent_id": "PRC_NATIONAL_LAW",
+        "title_zh": "最高法、最高检司法解释",
+        "jurisdiction": "MAINLAND_JUDICIAL_INTERPRETATION",
+        "authority_class": "JUDICIAL_INTERPRETATION",
+        "official_index": "https://flk.npc.gov.cn/",
+        "effect_rule": "INTERPRETATION_NOT_SEPARATE_CRIMINALIZATION",
+        "source_status": "OFFICIAL_ENTRY_VERIFIED_FULL_TEXT_NOT_INGESTED",
+        "version_check": "MATCH_EVENT_DATE_AND_OFFICIAL_ORIGINAL"
+      },
+      {
+        "node_id": "PRC_COURT_JUDICIAL_RULES",
+        "parent_id": "PRC_JUDICIAL_INTERPRETATION",
+        "title_zh": "法院司法责任、审判执行规范",
+        "jurisdiction": "MAINLAND_JUDICIAL_NORM",
+        "authority_class": "JUDICIAL_NORM",
+        "official_index": "https://www.court.gov.cn/",
+        "effect_rule": "VERIFY_TYPE_AND_AUTHORITY",
+        "source_status": "OFFICIAL_ENTRY_VERIFIED_FULL_TEXT_NOT_INGESTED",
+        "version_check": "MATCH_EVENT_DATE_AND_OFFICIAL_ORIGINAL"
+      },
+      {
+        "node_id": "PRC_PROSECUTORIAL_RULES",
+        "parent_id": "PRC_JUDICIAL_INTERPRETATION",
+        "title_zh": "检察办案、监督与内部规范",
+        "jurisdiction": "MAINLAND_PROCURATORIAL_NORM",
+        "authority_class": "PROCURATORIAL_NORM",
+        "official_index": "https://www.spp.gov.cn/",
+        "effect_rule": "VERIFY_TYPE_AND_AUTHORITY",
+        "source_status": "OFFICIAL_ENTRY_VERIFIED_FULL_TEXT_NOT_INGESTED",
+        "version_check": "MATCH_EVENT_DATE_AND_OFFICIAL_ORIGINAL"
+      },
+      {
+        "node_id": "PRC_ADMIN_NORM",
+        "parent_id": "PRC_ADMIN_REG",
+        "title_zh": "行政规范性文件、政府公报",
+        "jurisdiction": "MAINLAND_NORMATIVE_DOCUMENT",
+        "authority_class": "SUBSTATUTORY_POLICY",
+        "official_index": "https://www.gov.cn/zhengce/zhengcewenjianku/",
+        "effect_rule": "NOT_INDEPENDENT_STATUTORY_PENALTY_BASIS",
+        "source_status": "OFFICIAL_ENTRY_VERIFIED_FULL_TEXT_NOT_INGESTED",
+        "version_check": "MATCH_EVENT_DATE_AND_OFFICIAL_ORIGINAL"
+      },
+      {
+        "node_id": "PRC_MILITARY_LAWS",
+        "parent_id": "PRC_NATIONAL_LAW",
+        "title_zh": "国防法、军事设施保护法、军人地位权益保障等国家法律",
+        "jurisdiction": "MAINLAND_MILITARY_LAW",
+        "authority_class": "STATUTE",
+        "official_index": "https://www.mod.gov.cn/gfbw/fgwx/flfg/index.html",
+        "effect_rule": "OFFICIAL_APPLICABILITY_GATE",
+        "source_status": "OFFICIAL_ENTRY_VERIFIED_FULL_TEXT_NOT_INGESTED",
+        "version_check": "MATCH_EVENT_DATE_AND_OFFICIAL_ORIGINAL"
+      },
+      {
+        "node_id": "PRC_MILITARY_REG",
+        "parent_id": "PRC_MILITARY_LAWS",
+        "title_zh": "中央军委军事法规、共同条令及军事规章",
+        "jurisdiction": "MAINLAND_MILITARY_REGULATION",
+        "authority_class": "MILITARY_REGULATION",
+        "official_index": "https://www.mod.gov.cn/gfbw/fgwx/flfg/index.html",
+        "effect_rule": "VERIFY_ISSUER_PUBLICATION_AND_SERVICE_STATUS",
+        "source_status": "OFFICIAL_ENTRY_VERIFIED_FULL_TEXT_NOT_INGESTED",
+        "version_check": "MATCH_EVENT_DATE_AND_OFFICIAL_ORIGINAL"
+      },
+      {
+        "node_id": "PRC_PARTY_INTERNAL",
+        "parent_id": null,
+        "title_zh": "中国共产党党章与党内法规",
+        "jurisdiction": "PARTY_INTERNAL",
+        "authority_class": "PARTY_NORM",
+        "official_index": "https://www.12371.cn/2023/12/27/ARTI1703689211048182.shtml",
+        "effect_rule": "SEPARATE_NORMATIVE_SYSTEM_NOT_STATUTORY_RANK",
+        "source_status": "OFFICIAL_ENTRY_VERIFIED_FULL_TEXT_NOT_INGESTED",
+        "version_check": "MATCH_EVENT_DATE_AND_OFFICIAL_ORIGINAL"
+      },
+      {
+        "node_id": "PRC_PARTY_DISCIPLINE",
+        "parent_id": "PRC_PARTY_INTERNAL",
+        "title_zh": "纪律处分、组织处理及巡视监督",
+        "jurisdiction": "PARTY_DISCIPLINE",
+        "authority_class": "PARTY_NORM",
+        "official_index": "https://www.12371.cn/2023/12/27/ARTI1703689211048182.shtml",
+        "effect_rule": "ONLY_VERIFIED_PARTY_ROLE",
+        "source_status": "OFFICIAL_ENTRY_VERIFIED_FULL_TEXT_NOT_INGESTED",
+        "version_check": "MATCH_EVENT_DATE_AND_OFFICIAL_ORIGINAL"
+      },
+      {
+        "node_id": "HKSAR_BASIC_LAW",
+        "parent_id": "PRC_CONSTITUTION",
+        "title_zh": "香港基本法及香港适用全国性法律",
+        "jurisdiction": "HKSAR_CONSTITUTIONAL",
+        "authority_class": "CONSTITUTIONAL_SEPARATE_SYSTEM",
+        "official_index": "https://www.doj.gov.hk/sc/about/orgchart_ldd_published_version.html",
+        "effect_rule": "BASIC_LAW_ANNEX_AND_APPLICABILITY_GATE",
+        "source_status": "OFFICIAL_ENTRY_VERIFIED_FULL_TEXT_NOT_INGESTED",
+        "version_check": "MATCH_EVENT_DATE_AND_OFFICIAL_ORIGINAL"
+      },
+      {
+        "node_id": "HKSAR_ORDINANCES",
+        "parent_id": "HKSAR_BASIC_LAW",
+        "title_zh": "香港主体条例与附属法例",
+        "jurisdiction": "HKSAR_STATUTE",
+        "authority_class": "HKSAR_PRIMARY_SECONDARY",
+        "official_index": "https://www.elegislation.gov.hk/",
+        "effect_rule": "CERTIFIED_ELEGISLATION_TEXT_AND_HISTORY",
+        "source_status": "OFFICIAL_ENTRY_VERIFIED_FULL_TEXT_NOT_INGESTED",
+        "version_check": "MATCH_EVENT_DATE_AND_OFFICIAL_ORIGINAL"
+      },
+      {
+        "node_id": "HKSAR_COMMON_LAW",
+        "parent_id": "HKSAR_BASIC_LAW",
+        "title_zh": "香港普通法、衡平法及判例",
+        "jurisdiction": "HKSAR_CASE_LAW",
+        "authority_class": "COMMON_LAW",
+        "official_index": "https://www.judiciary.hk/",
+        "effect_rule": "JUDGMENT_RATIO_AND_PRECEDENT_GATE",
+        "source_status": "OFFICIAL_ENTRY_VERIFIED_FULL_TEXT_NOT_INGESTED",
+        "version_check": "MATCH_EVENT_DATE_AND_OFFICIAL_ORIGINAL"
+      },
+      {
+        "node_id": "HKSAR_DOJ_PROSECUTION",
+        "parent_id": "HKSAR_BASIC_LAW",
+        "title_zh": "香港刑事检控及律政司指引",
+        "jurisdiction": "HKSAR_PROSECUTION",
+        "authority_class": "PROSECUTION_POLICY",
+        "official_index": "https://www.doj.gov.hk/sc/",
+        "effect_rule": "NOT_EQUIVALENT_TO_STATUTE",
+        "source_status": "OFFICIAL_ENTRY_VERIFIED_FULL_TEXT_NOT_INGESTED",
+        "version_check": "MATCH_EVENT_DATE_AND_OFFICIAL_ORIGINAL"
+      }
+    ],
+    "indexed_instruments": [
+      {
+        "instrument_id": "INST:001",
+        "node_id": "PRC_CONSTITUTION",
+        "title_zh": "中华人民共和国宪法",
+        "official_lookup": "https://flk.npc.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:002",
+        "node_id": "PRC_NATIONAL_LAW",
+        "title_zh": "中华人民共和国立法法",
+        "official_lookup": "https://flk.npc.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:003",
+        "node_id": "PRC_NATIONAL_LAW",
+        "title_zh": "中华人民共和国民法典",
+        "official_lookup": "https://flk.npc.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:004",
+        "node_id": "PRC_NATIONAL_LAW",
+        "title_zh": "中华人民共和国刑法",
+        "official_lookup": "https://flk.npc.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:005",
+        "node_id": "PRC_NATIONAL_LAW",
+        "title_zh": "中华人民共和国刑事诉讼法",
+        "official_lookup": "https://flk.npc.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:006",
+        "node_id": "PRC_NATIONAL_LAW",
+        "title_zh": "中华人民共和国民事诉讼法",
+        "official_lookup": "https://flk.npc.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:007",
+        "node_id": "PRC_NATIONAL_LAW",
+        "title_zh": "中华人民共和国行政诉讼法",
+        "official_lookup": "https://flk.npc.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:008",
+        "node_id": "PRC_NATIONAL_LAW",
+        "title_zh": "中华人民共和国行政处罚法",
+        "official_lookup": "https://flk.npc.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:009",
+        "node_id": "PRC_NATIONAL_LAW",
+        "title_zh": "中华人民共和国行政复议法",
+        "official_lookup": "https://flk.npc.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:010",
+        "node_id": "PRC_NATIONAL_LAW",
+        "title_zh": "中华人民共和国治安管理处罚法",
+        "official_lookup": "https://flk.npc.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:011",
+        "node_id": "PRC_NATIONAL_LAW",
+        "title_zh": "中华人民共和国国家赔偿法",
+        "official_lookup": "https://flk.npc.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:012",
+        "node_id": "PRC_NATIONAL_LAW",
+        "title_zh": "中华人民共和国行政强制法",
+        "official_lookup": "https://flk.npc.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:013",
+        "node_id": "PRC_NATIONAL_LAW",
+        "title_zh": "中华人民共和国人民法院组织法",
+        "official_lookup": "https://flk.npc.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:014",
+        "node_id": "PRC_NATIONAL_LAW",
+        "title_zh": "中华人民共和国人民检察院组织法",
+        "official_lookup": "https://flk.npc.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:015",
+        "node_id": "PRC_NATIONAL_LAW",
+        "title_zh": "中华人民共和国监察法",
+        "official_lookup": "https://flk.npc.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:016",
+        "node_id": "PRC_NATIONAL_LAW",
+        "title_zh": "中华人民共和国公务员法",
+        "official_lookup": "https://flk.npc.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:017",
+        "node_id": "PRC_NATIONAL_LAW",
+        "title_zh": "中华人民共和国公职人员政务处分法",
+        "official_lookup": "https://flk.npc.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:018",
+        "node_id": "PRC_NATIONAL_LAW",
+        "title_zh": "中华人民共和国法官法",
+        "official_lookup": "https://flk.npc.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:019",
+        "node_id": "PRC_NATIONAL_LAW",
+        "title_zh": "中华人民共和国检察官法",
+        "official_lookup": "https://flk.npc.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:020",
+        "node_id": "PRC_NATIONAL_LAW",
+        "title_zh": "中华人民共和国律师法",
+        "official_lookup": "https://flk.npc.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:021",
+        "node_id": "PRC_NATIONAL_LAW",
+        "title_zh": "中华人民共和国公司法",
+        "official_lookup": "https://flk.npc.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:022",
+        "node_id": "PRC_NATIONAL_LAW",
+        "title_zh": "中华人民共和国劳动法",
+        "official_lookup": "https://flk.npc.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:023",
+        "node_id": "PRC_NATIONAL_LAW",
+        "title_zh": "中华人民共和国劳动合同法",
+        "official_lookup": "https://flk.npc.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:024",
+        "node_id": "PRC_NATIONAL_LAW",
+        "title_zh": "中华人民共和国人民警察法",
+        "official_lookup": "https://flk.npc.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:025",
+        "node_id": "PRC_NATIONAL_LAW",
+        "title_zh": "中华人民共和国国防法",
+        "official_lookup": "https://flk.npc.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:026",
+        "node_id": "PRC_NATIONAL_LAW",
+        "title_zh": "中华人民共和国军人地位和权益保障法",
+        "official_lookup": "https://flk.npc.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:027",
+        "node_id": "PRC_NATIONAL_LAW",
+        "title_zh": "中华人民共和国军事设施保护法",
+        "official_lookup": "https://flk.npc.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:028",
+        "node_id": "PRC_NATIONAL_LAW",
+        "title_zh": "中华人民共和国兵役法",
+        "official_lookup": "https://flk.npc.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:029",
+        "node_id": "PRC_NATIONAL_LAW",
+        "title_zh": "中华人民共和国国防动员法",
+        "official_lookup": "https://flk.npc.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:030",
+        "node_id": "PRC_NATIONAL_LAW",
+        "title_zh": "中华人民共和国仲裁法",
+        "official_lookup": "https://flk.npc.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:031",
+        "node_id": "PRC_LAW_INTERPRETATION",
+        "title_zh": "全国人民代表大会常务委员会法律解释及相关决定",
+        "official_lookup": "https://flk.npc.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:032",
+        "node_id": "PRC_ADMIN_REG",
+        "title_zh": "中华人民共和国监察法实施条例",
+        "official_lookup": "https://xzfg.moj.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:033",
+        "node_id": "PRC_ADMIN_REG",
+        "title_zh": "行政执法监督条例（版本及正式名称待核）",
+        "official_lookup": "https://xzfg.moj.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:034",
+        "node_id": "PRC_SUPERVISION_REG",
+        "title_zh": "中华人民共和国监察法实施条例（法规性质及版本核实）",
+        "official_lookup": "https://flk.npc.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:035",
+        "node_id": "PRC_LOCAL_LEGISLATION",
+        "title_zh": "地方性法规（按行为发生地逐项检索）",
+        "official_lookup": "https://flk.npc.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:036",
+        "node_id": "PRC_AUTONOMOUS",
+        "title_zh": "自治条例与单行条例（按民族自治地方逐项检索）",
+        "official_lookup": "https://flk.npc.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:037",
+        "node_id": "PRC_SPECIAL_REGION",
+        "title_zh": "经济特区法规及依法授权变通（按行为发生地核验）",
+        "official_lookup": "https://flk.npc.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:038",
+        "node_id": "PRC_DEPARTMENT_RULE",
+        "title_zh": "公安部、司法部及其他部委规章（按行为及部门职权检索）",
+        "official_lookup": "https://www.gov.cn/zhengce/xxgk/gjgzk/index.htm",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:039",
+        "node_id": "PRC_LOCAL_GOV_RULE",
+        "title_zh": "地方人民政府规章（按行为发生地检索）",
+        "official_lookup": "https://www.gov.cn/zhengce/xxgk/gjgzk/index.htm",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:040",
+        "node_id": "PRC_JUDICIAL_INTERPRETATION",
+        "title_zh": "最高人民法院关于适用中华人民共和国民事诉讼法的解释",
+        "official_lookup": "https://flk.npc.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:041",
+        "node_id": "PRC_JUDICIAL_INTERPRETATION",
+        "title_zh": "两高关于办理虚假诉讼刑事案件适用法律若干问题的解释",
+        "official_lookup": "https://flk.npc.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:042",
+        "node_id": "PRC_COURT_JUDICIAL_RULES",
+        "title_zh": "人民法院司法责任追究规则（有效文本与行为日待核）",
+        "official_lookup": "https://www.court.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:043",
+        "node_id": "PRC_PROSECUTORIAL_RULES",
+        "title_zh": "人民检察院刑事诉讼规则",
+        "official_lookup": "https://www.spp.gov.cn/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:044",
+        "node_id": "PRC_ADMIN_NORM",
+        "title_zh": "各部门公开规范性文件（法律效力须逐项辨认）",
+        "official_lookup": "https://www.gov.cn/zhengce/zhengcewenjianku/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:045",
+        "node_id": "PRC_MILITARY_LAWS",
+        "title_zh": "中华人民共和国国防法",
+        "official_lookup": "https://www.mod.gov.cn/gfbw/fgwx/flfg/index.html",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:046",
+        "node_id": "PRC_MILITARY_LAWS",
+        "title_zh": "中华人民共和国军人地位和权益保障法",
+        "official_lookup": "https://www.mod.gov.cn/gfbw/fgwx/flfg/index.html",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:047",
+        "node_id": "PRC_MILITARY_REG",
+        "title_zh": "中国人民解放军纪律条令",
+        "official_lookup": "https://www.mod.gov.cn/gfbw/fgwx/flfg/index.html",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:048",
+        "node_id": "PRC_MILITARY_REG",
+        "title_zh": "中国人民解放军内务条令",
+        "official_lookup": "https://www.mod.gov.cn/gfbw/fgwx/flfg/index.html",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:049",
+        "node_id": "PRC_MILITARY_REG",
+        "title_zh": "中国人民解放军队列条令",
+        "official_lookup": "https://www.mod.gov.cn/gfbw/fgwx/flfg/index.html",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:050",
+        "node_id": "PRC_PARTY_INTERNAL",
+        "title_zh": "中国共产党章程",
+        "official_lookup": "https://www.12371.cn/2023/12/27/ARTI1703689211048182.shtml",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:051",
+        "node_id": "PRC_PARTY_INTERNAL",
+        "title_zh": "中国共产党党内法规制定条例",
+        "official_lookup": "https://www.12371.cn/2023/12/27/ARTI1703689211048182.shtml",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:052",
+        "node_id": "PRC_PARTY_DISCIPLINE",
+        "title_zh": "中国共产党纪律处分条例",
+        "official_lookup": "https://www.12371.cn/2023/12/27/ARTI1703689211048182.shtml",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:053",
+        "node_id": "PRC_PARTY_DISCIPLINE",
+        "title_zh": "中国共产党问责条例",
+        "official_lookup": "https://www.12371.cn/2023/12/27/ARTI1703689211048182.shtml",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:054",
+        "node_id": "PRC_PARTY_DISCIPLINE",
+        "title_zh": "中国共产党巡视工作条例",
+        "official_lookup": "https://www.12371.cn/2023/12/27/ARTI1703689211048182.shtml",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:055",
+        "node_id": "HKSAR_BASIC_LAW",
+        "title_zh": "中华人民共和国香港特别行政区基本法",
+        "official_lookup": "https://www.doj.gov.hk/sc/about/orgchart_ldd_published_version.html",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:056",
+        "node_id": "HKSAR_BASIC_LAW",
+        "title_zh": "基本法附件三列明在香港实施的全国性法律（逐项核对）",
+        "official_lookup": "https://www.doj.gov.hk/sc/about/orgchart_ldd_published_version.html",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:057",
+        "node_id": "HKSAR_ORDINANCES",
+        "title_zh": "香港法例（主体条例及附属法例，按章号及条文检索）",
+        "official_lookup": "https://www.elegislation.gov.hk/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:058",
+        "node_id": "HKSAR_ORDINANCES",
+        "title_zh": "法例发布条例（第614章）",
+        "official_lookup": "https://www.elegislation.gov.hk/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:059",
+        "node_id": "HKSAR_COMMON_LAW",
+        "title_zh": "香港司法机构判例及普通法（按争点、判决时间检索）",
+        "official_lookup": "https://www.judiciary.hk/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "INST:060",
+        "node_id": "HKSAR_DOJ_PROSECUTION",
+        "title_zh": "香港律政司检控政策及实务指引",
+        "official_lookup": "https://www.doj.gov.hk/sc/",
+        "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
+        "temporal_validity": "VERIFY_PER_ACT",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      }
+    ],
+    "research_systems": [
+      {
+        "system_id": "CIVIL_CONTRACT",
+        "source_node_id": "PRC_NATIONAL_LAW",
+        "primary_domain": "UNIT_CIVIL",
+        "triggers": [
+          "合同",
+          "履行",
+          "代理",
+          "授权",
+          "签约",
+          "违约",
+          "民事",
+          "交易",
+          "合同效力"
+        ],
+        "legal_question": "合同效力、职务代理、表见代理、履行及诉请基础",
+        "competent_recipient": "受诉法院；依法确定审级",
+        "claimant_instrument": "民事起诉、抗辩、反诉、证据申请或再审申请",
+        "nonexclusive": true,
+        "discovery_status": "OFFICIAL_ARTICLE_NOT_YET_FETCHED"
+      },
+      {
+        "system_id": "CIVIL_TORT_PROPERTY",
+        "source_node_id": "PRC_NATIONAL_LAW",
+        "primary_domain": "UNIT_CIVIL",
+        "triggers": [
+          "占有",
+          "财产",
+          "侵权",
+          "损害",
+          "赔偿",
+          "物权",
+          "房屋",
+          "付款",
+          "转账"
+        ],
+        "legal_question": "侵权损害、财产归属、因果关系及单位责任",
+        "competent_recipient": "有管辖权的民事法院",
+        "claimant_instrument": "侵权或返还请求、保全及损失赔偿",
+        "nonexclusive": true,
+        "discovery_status": "OFFICIAL_ARTICLE_NOT_YET_FETCHED"
+      },
+      {
+        "system_id": "COMPANY_FIDUCIARY",
+        "source_node_id": "PRC_NATIONAL_LAW",
+        "primary_domain": "ORGANIZATIONAL",
+        "triggers": [
+          "董事",
+          "高管",
+          "股东",
+          "公司",
+          "职务侵占",
+          "经理",
+          "利益输送"
+        ],
+        "legal_question": "岗位忠实勤勉义务、损害归属及关联交易",
+        "competent_recipient": "公司内部治理及依法有权法院、监督机关",
+        "claimant_instrument": "追责、证据保全及适格诉讼",
+        "nonexclusive": true,
+        "discovery_status": "OFFICIAL_ARTICLE_NOT_YET_FETCHED"
+      },
+      {
+        "system_id": "CRIMINAL_PROPERTY",
+        "source_node_id": "PRC_NATIONAL_LAW",
+        "primary_domain": "PERSONAL_CRIMINAL",
+        "triggers": [
+          "欺骗",
+          "虚构",
+          "款项",
+          "转账",
+          "侵占",
+          "盗窃",
+          "非法占有",
+          "挪用",
+          "诈骗"
+        ],
+        "legal_question": "全部财产犯罪候选及各自财产性质、主观目的和处分链",
+        "competent_recipient": "公安机关；特殊犯罪按主体管辖核验",
+        "claimant_instrument": "报案、控告、刑事立案监督及追赃救济",
+        "nonexclusive": true,
+        "discovery_status": "OFFICIAL_ARTICLE_NOT_YET_FETCHED"
+      },
+      {
+        "system_id": "CRIMINAL_JUSTICE",
+        "source_node_id": "PRC_NATIONAL_LAW",
+        "primary_domain": "PERSONAL_CRIMINAL",
+        "triggers": [
+          "另诉",
+          "反诉",
+          "立案",
+          "虚假",
+          "证据",
+          "枉法",
+          "裁判",
+          "证人",
+          "伪造"
+        ],
+        "legal_question": "妨害司法秩序及司法工作人员职务犯罪逐一检索",
+        "competent_recipient": "有侦查权公安、检察或监察机关按罪名分轨",
+        "claimant_instrument": "控告及证据保全、立案监督，不排斥民事救济",
+        "nonexclusive": true,
+        "discovery_status": "OFFICIAL_ARTICLE_NOT_YET_FETCHED"
+      },
+      {
+        "system_id": "JUDICIAL_PROCEDURE",
+        "source_node_id": "PRC_NATIONAL_LAW",
+        "primary_domain": "UNIT_CIVIL",
+        "triggers": [
+          "立案",
+          "另诉",
+          "反诉",
+          "审级",
+          "再审",
+          "上诉",
+          "判决",
+          "送达",
+          "审理"
+        ],
+        "legal_question": "起诉条件、重复起诉、反诉、审级继承、再审期限",
+        "competent_recipient": "对应审级人民法院及检察机关",
+        "claimant_instrument": "程序异议、卷宗调取、再审及检察监督",
+        "nonexclusive": true,
+        "discovery_status": "OFFICIAL_ARTICLE_NOT_YET_FETCHED"
+      },
+      {
+        "system_id": "JUDICIAL_ROLE_DUTY",
+        "source_node_id": "PRC_COURT_JUDICIAL_RULES",
+        "primary_domain": "ORGANIZATIONAL",
+        "triggers": [
+          "法官",
+          "书记员",
+          "庭长",
+          "法院",
+          "送达",
+          "分案",
+          "裁判",
+          "审批"
+        ],
+        "legal_question": "司法工作人员法定职责、禁止行为、个人责任及内部监督",
+        "competent_recipient": "有权法院督察、检察、监察机关",
+        "claimant_instrument": "职务责任线索与司法程序纠错",
+        "nonexclusive": true,
+        "discovery_status": "OFFICIAL_ARTICLE_NOT_YET_FETCHED"
+      },
+      {
+        "system_id": "PROCURATOR_ROLE_DUTY",
+        "source_node_id": "PRC_PROSECUTORIAL_RULES",
+        "primary_domain": "ORGANIZATIONAL",
+        "triggers": [
+          "检察",
+          "不起诉",
+          "不立案",
+          "侦查",
+          "监督"
+        ],
+        "legal_question": "检察履职权限、刑事程序权利、监督及违法责任",
+        "competent_recipient": "有权检察机关及相应监督机关",
+        "claimant_instrument": "检察监督申请、控告申诉及依法监督",
+        "nonexclusive": true,
+        "discovery_status": "OFFICIAL_ARTICLE_NOT_YET_FETCHED"
+      },
+      {
+        "system_id": "ADMINISTRATIVE_AUTHORITY",
+        "source_node_id": "PRC_NATIONAL_LAW",
+        "primary_domain": "ORGANIZATIONAL",
+        "triggers": [
+          "行政",
+          "机关",
+          "审批",
+          "履职",
+          "行政许可",
+          "处罚",
+          "检查"
+        ],
+        "legal_question": "依法行政、法定职责、不得滥权、主动履职及责任",
+        "competent_recipient": "行政复议机关、有管辖权法院、监督机关",
+        "claimant_instrument": "履责申请、复议、行政诉讼或监督",
+        "nonexclusive": true,
+        "discovery_status": "OFFICIAL_ARTICLE_NOT_YET_FETCHED"
+      },
+      {
+        "system_id": "PUBLIC_SECURITY_PENALTY",
+        "source_node_id": "PRC_NATIONAL_LAW",
+        "primary_domain": "ORGANIZATIONAL",
+        "triggers": [
+          "治安",
+          "公安",
+          "扰乱",
+          "殴打",
+          "恐吓",
+          "侵害",
+          "处罚"
+        ],
+        "legal_question": "治安管理处罚法、公安职权及刑行衔接",
+        "competent_recipient": "具有管辖权的公安机关或行政复议、法院",
+        "claimant_instrument": "报案、治安调查及必要复议和诉讼",
+        "nonexclusive": true,
+        "discovery_status": "OFFICIAL_ARTICLE_NOT_YET_FETCHED"
+      },
+      {
+        "system_id": "ADMINISTRATIVE_PENALTY",
+        "source_node_id": "PRC_NATIONAL_LAW",
+        "primary_domain": "ORGANIZATIONAL",
+        "triggers": [
+          "行政处罚",
+          "罚款",
+          "没收",
+          "执法",
+          "调查取证",
+          "听证"
+        ],
+        "legal_question": "行政处罚种类、权限、程序及法定救济",
+        "competent_recipient": "作出处罚机关、复议机关或法院",
+        "claimant_instrument": "陈述申辩、听证、复议或行政诉讼",
+        "nonexclusive": true,
+        "discovery_status": "OFFICIAL_ARTICLE_NOT_YET_FETCHED"
+      },
+      {
+        "system_id": "EXECUTION_CIVIL",
+        "source_node_id": "PRC_NATIONAL_LAW",
+        "primary_domain": "UNIT_CIVIL",
+        "triggers": [
+          "执行",
+          "查封",
+          "冻结",
+          "拒执",
+          "执行异议",
+          "强制执行"
+        ],
+        "legal_question": "执行职权、案外人权利、异议复议及拒执行为",
+        "competent_recipient": "有管辖权执行法院及相关侦查机关",
+        "claimant_instrument": "执行异议、复议、监督与财产保全",
+        "nonexclusive": true,
+        "discovery_status": "OFFICIAL_ARTICLE_NOT_YET_FETCHED"
+      },
+      {
+        "system_id": "PUBLIC_OFFICE_SUPERVISION",
+        "source_node_id": "PRC_SUPERVISION_REG",
+        "primary_domain": "ORGANIZATIONAL",
+        "triggers": [
+          "公务员",
+          "公职",
+          "工作人员",
+          "监察",
+          "职务",
+          "失职",
+          "利益输送"
+        ],
+        "legal_question": "监察对象身份、职务违法、政务处分及职务犯罪",
+        "competent_recipient": "有权纪委监委及其他依法有权机关",
+        "claimant_instrument": "职务违法犯罪检举、监督及权利保护",
+        "nonexclusive": true,
+        "discovery_status": "OFFICIAL_ARTICLE_NOT_YET_FETCHED"
+      },
+      {
+        "system_id": "PARTY_DISCIPLINE",
+        "source_node_id": "PRC_PARTY_DISCIPLINE",
+        "primary_domain": "ORGANIZATIONAL",
+        "triggers": [
+          "党员",
+          "党组织",
+          "党纪",
+          "党员干部",
+          "违纪"
+        ],
+        "legal_question": "党员身份及行为日适用党纪条文、组织与处分职责",
+        "competent_recipient": "有权党的纪律检查机关",
+        "claimant_instrument": "纪检举报、调查责任及监督",
+        "nonexclusive": true,
+        "discovery_status": "OFFICIAL_ARTICLE_NOT_YET_FETCHED"
+      },
+      {
+        "system_id": "MILITARY_DISCIPLINE",
+        "source_node_id": "PRC_MILITARY_REG",
+        "primary_domain": "ORGANIZATIONAL",
+        "triggers": [
+          "军人",
+          "现役",
+          "军队",
+          "军官",
+          "军籍",
+          "政治工作",
+          "军事单位"
+        ],
+        "legal_question": "军人身份、军队条令、军事司法、纪检监察职权",
+        "competent_recipient": "依法有权军队纪检监察、军事检察或主管机关",
+        "claimant_instrument": "军队内部监督、纪律违法及涉嫌犯罪线索审查",
+        "nonexclusive": true,
+        "discovery_status": "OFFICIAL_ARTICLE_NOT_YET_FETCHED"
+      },
+      {
+        "system_id": "STATE_COMPENSATION",
+        "source_node_id": "PRC_NATIONAL_LAW",
+        "primary_domain": "UNIT_CIVIL",
+        "triggers": [
+          "国家赔偿",
+          "错误拘留",
+          "违法扣押",
+          "违法执行",
+          "赔偿"
+        ],
+        "legal_question": "国家赔偿主体、受理条件及申请救济",
+        "competent_recipient": "赔偿义务机关及有权审查机关",
+        "claimant_instrument": "依法提出国家赔偿申请及相关监督",
+        "nonexclusive": true,
+        "discovery_status": "OFFICIAL_ARTICLE_NOT_YET_FETCHED"
+      },
+      {
+        "system_id": "HK_CONSTITUTIONAL_JURISDICTION",
+        "source_node_id": "HKSAR_BASIC_LAW",
+        "primary_domain": "ORGANIZATIONAL",
+        "triggers": [
+          "香港",
+          "HKSAR",
+          "Hong Kong",
+          "跨境香港",
+          "港方法院"
+        ],
+        "legal_question": "香港法律适用及基本法附件三、区域管辖和跨境协助",
+        "competent_recipient": "依香港法律及具体事项核验有权机关",
+        "claimant_instrument": "香港依法可提出的申诉、诉讼及司法复核（需具体法源）",
+        "nonexclusive": true,
+        "discovery_status": "OFFICIAL_ARTICLE_NOT_YET_FETCHED"
+      },
+      {
+        "system_id": "HK_CIVIL_AND_CRIMINAL",
+        "source_node_id": "HKSAR_ORDINANCES",
+        "primary_domain": "UNIT_CIVIL",
+        "triggers": [
+          "香港",
+          "HKSAR",
+          "Hong Kong",
+          "香港合同",
+          "香港刑事"
+        ],
+        "legal_question": "香港条例、普通法、民事、刑事及程序独立核验",
+        "competent_recipient": "香港法院、执法机关及律政司依职权界定",
+        "claimant_instrument": "香港适用的民刑救济及证据申请",
+        "nonexclusive": true,
+        "discovery_status": "OFFICIAL_ARTICLE_NOT_YET_FETCHED"
+      },
+      {
+        "system_id": "HK_COMMON_LAW_PRECEDENT",
+        "source_node_id": "HKSAR_COMMON_LAW",
+        "primary_domain": "UNIT_CIVIL",
+        "triggers": [
+          "香港",
+          "HKSAR",
+          "Hong Kong",
+          "common law"
+        ],
+        "legal_question": "香港判例效力、判决要旨、先例及适用时点",
+        "competent_recipient": "香港法院",
+        "claimant_instrument": "依法引用判例、提出诉讼主张及相关救济",
+        "nonexclusive": true,
+        "discovery_status": "OFFICIAL_ARTICLE_NOT_YET_FETCHED"
+      }
+    ],
+    "coverage_limitation": "STRUCTURAL_OFFICIAL_ENTRY_MAP_NOT_COMPLETE_OFFICIAL_LEGISLATIVE_TEXT_CORPUS",
+    "official_text_fetch_required_for_citation": true,
+    "date_version_authority_gate": true,
+    "hong_kong_only_on_fact_trigger": true,
+    "party_not_equated_to_state_statute": true,
+    "each_public_office_requires_statutory_power": true,
+    "no_offense_first_limitation": true,
+    "normative_relationships": [
+      {
+        "from_node": "PRC_CONSTITUTION",
+        "to_node": "PRC_NATIONAL_LAW",
+        "relation": "SUPREMACY",
+        "clink": "宪法第5条→立法法第98、99条",
+        "verification": "LAW_TEXT_VERSION_PENDING"
+      },
+      {
+        "from_node": "PRC_NATIONAL_LAW",
+        "to_node": "PRC_ADMIN_REG",
+        "relation": "LEGAL_RANK",
+        "clink": "立法法第99条：法律效力高于行政法规",
+        "verification": "LAW_TEXT_VERSION_PENDING"
+      },
+      {
+        "from_node": "PRC_ADMIN_REG",
+        "to_node": "PRC_LOCAL_LEGISLATION",
+        "relation": "LEGAL_RANK",
+        "clink": "立法法第99条：行政法规效力高于地方性法规",
+        "verification": "LAW_TEXT_VERSION_PENDING"
+      },
+      {
+        "from_node": "PRC_LOCAL_LEGISLATION",
+        "to_node": "PRC_LOCAL_GOV_RULE",
+        "relation": "LOCAL_LEGAL_RANK",
+        "clink": "立法法第100条：地方性法规与本级、下级地方政府规章",
+        "verification": "LAW_TEXT_VERSION_PENDING"
+      },
+      {
+        "from_node": "PRC_DEPARTMENT_RULE",
+        "to_node": "PRC_LOCAL_GOV_RULE",
+        "relation": "SAME_RANK_WITH_COMPETENCE",
+        "clink": "立法法第102条：部门规章与地方政府规章同等效力、各权限范围适用",
+        "verification": "LAW_TEXT_VERSION_PENDING"
+      },
+      {
+        "from_node": "PRC_AUTONOMOUS",
+        "to_node": "PRC_NATIONAL_LAW",
+        "relation": "STATUTORY_EXCEPTION_GATE",
+        "clink": "立法法第101条：合法变通适用而非笼统下位无效",
+        "verification": "LAW_TEXT_VERSION_PENDING"
+      },
+      {
+        "from_node": "PRC_JUDICIAL_INTERPRETATION",
+        "to_node": "PRC_NATIONAL_LAW",
+        "relation": "INTERPRETS_NOT_CREATES_OFFENSE",
+        "clink": "同一条文关联有权司法解释、裁判事实及版本",
+        "verification": "LAW_TEXT_VERSION_PENDING"
+      },
+      {
+        "from_node": "HKSAR_BASIC_LAW",
+        "to_node": "PRC_CONSTITUTION",
+        "relation": "SPECIAL_ADMINISTRATIVE_REGION_CONSTITUTIONAL_FRAMEWORK",
+        "clink": "宪法第31条、香港基本法及附件三分别核验",
+        "verification": "LAW_TEXT_VERSION_PENDING"
+      },
+      {
+        "from_node": "HKSAR_ORDINANCES",
+        "to_node": "HKSAR_BASIC_LAW",
+        "relation": "HKSAR_STATUTE_WITH_INDEPENDENT_APPLICABILITY",
+        "clink": "香港法例发布条例第614章第5条：经核证电子法例的正式用途",
+        "verification": "HKSAR_OFFICIAL_VERIFIED_ENTRY_ARTICLE_NOT_INGESTED"
+      },
+      {
+        "from_node": "PRC_PARTY_DISCIPLINE",
+        "to_node": "PRC_NATIONAL_LAW",
+        "relation": "PARALLEL_ACCOUNTABILITY_NOT_SAME_RANK",
+        "clink": "党纪与国家法律依人员身份和行为并行审查，不替代刑法",
+        "verification": "LAW_TEXT_VERSION_PENDING"
+      },
+      {
+        "from_node": "PRC_MILITARY_REG",
+        "to_node": "PRC_NATIONAL_LAW",
+        "relation": "ROLE_BASED_PARALLEL_AUTHORITY",
+        "clink": "军人身份和行为时点→军队条令及军事司法、监督法定职权",
+        "verification": "LAW_TEXT_VERSION_PENDING"
+      }
+    ],
+    "notable_temporal_gates": [
+      {
+        "instrument": "中华人民共和国治安管理处罚法",
+        "amended": "2025-06-27",
+        "effective_from": "2026-01-01",
+        "older_version_check_required": true,
+        "official_detail": "https://flk.npc.gov.cn/"
+      },
+      {
+        "instrument": "中国共产党纪律处分条例",
+        "revised": "2023-12-19",
+        "effective_from": "2024-01-01",
+        "older_version_check_required": true,
+        "official_detail": "https://www.12371.cn/2023/12/27/ARTI1703689211048182.shtml"
+      },
+      {
+        "instrument": "香港电子版法例",
+        "historical_versions": "FROM_1997-06-30",
+        "certified_text_rule": "第614章第5条",
+        "official_detail": "https://www.elegislation.gov.hk/"
+      }
+    ]
+  },
+  "official_source_providers": [
+    {
+      "provider_id": "NPC_FLK",
+      "name_zh": "国家法律法规数据库",
+      "jurisdiction": "MAINLAND",
+      "source_class": "LAW_ORIGINAL",
+      "verified_entry_url": "https://flk.npc.gov.cn/search",
+      "law_source_tree_node": "PRC_CONSTITUTION",
+      "priority": 10,
+      "metadata_status": "OFFICIAL_PORTAL_CONFIRMED_FULL_CORPUS_AND_HISTORY_NOT_INGESTED",
+      "update_policy": "ON_DEMAND_VERIFY_DATE_VERSION_AND_STATUS",
+      "original_full_text_ingested": false
+    },
+    {
+      "provider_id": "MOJ_ADMIN_REG",
+      "name_zh": "司法部国家行政法规库",
+      "jurisdiction": "MAINLAND",
+      "source_class": "ADMIN_REG_ORIGINAL",
+      "verified_entry_url": "https://xzfg.moj.gov.cn/",
+      "law_source_tree_node": "PRC_ADMIN_REG",
+      "priority": 15,
+      "metadata_status": "OFFICIAL_PORTAL_CONFIRMED_FULL_CORPUS_AND_HISTORY_NOT_INGESTED",
+      "update_policy": "ON_DEMAND_VERIFY_DATE_VERSION_AND_STATUS",
+      "original_full_text_ingested": false
+    },
+    {
+      "provider_id": "STATE_RULES",
+      "name_zh": "国务院国家规章库",
+      "jurisdiction": "MAINLAND",
+      "source_class": "DEPARTMENT_LOCAL_GOV_RULE",
+      "verified_entry_url": "https://www.gov.cn/zhengce/xxgk/gjgzk/index.htm",
+      "law_source_tree_node": "PRC_DEPARTMENT_RULE",
+      "priority": 20,
+      "metadata_status": "OFFICIAL_PORTAL_CONFIRMED_FULL_CORPUS_AND_HISTORY_NOT_INGESTED",
+      "update_policy": "ON_DEMAND_VERIFY_DATE_VERSION_AND_STATUS",
+      "original_full_text_ingested": false
+    },
+    {
+      "provider_id": "SPC_LAW",
+      "name_zh": "最高人民法院",
+      "jurisdiction": "MAINLAND",
+      "source_class": "JUDICIAL_INTERPRETATION",
+      "verified_entry_url": "https://www.court.gov.cn/",
+      "law_source_tree_node": "PRC_COURT_JUDICIAL_RULES",
+      "priority": 25,
+      "metadata_status": "OFFICIAL_PORTAL_CONFIRMED_FULL_CORPUS_AND_HISTORY_NOT_INGESTED",
+      "update_policy": "ON_DEMAND_VERIFY_DATE_VERSION_AND_STATUS",
+      "original_full_text_ingested": false
+    },
+    {
+      "provider_id": "SPC_GUIDING",
+      "name_zh": "最高人民法院指导性案例",
+      "jurisdiction": "MAINLAND",
+      "source_class": "COURT_GUIDING_CASE",
+      "verified_entry_url": "https://www.court.gov.cn/fabu/gengduo/151.html",
+      "law_source_tree_node": "PRC_COURT_JUDICIAL_RULES",
+      "priority": 50,
+      "metadata_status": "OFFICIAL_PORTAL_CONFIRMED_FULL_CORPUS_AND_HISTORY_NOT_INGESTED",
+      "update_policy": "ON_DEMAND_VERIFY_DATE_VERSION_AND_STATUS",
+      "original_full_text_ingested": false
+    },
+    {
+      "provider_id": "SPC_CASE_LIBRARY",
+      "name_zh": "人民法院案例库",
+      "jurisdiction": "MAINLAND",
+      "source_class": "COURT_GUIDING_AND_REFERENCE_CASE",
+      "verified_entry_url": "https://rmfyalk.court.gov.cn/",
+      "law_source_tree_node": "PRC_COURT_JUDICIAL_RULES",
+      "priority": 55,
+      "metadata_status": "OFFICIAL_PORTAL_CONFIRMED_FULL_CORPUS_AND_HISTORY_NOT_INGESTED",
+      "update_policy": "ON_DEMAND_VERIFY_DATE_VERSION_AND_STATUS",
+      "original_full_text_ingested": false
+    },
+    {
+      "provider_id": "SPC_TYPICAL",
+      "name_zh": "最高人民法院典型案例",
+      "jurisdiction": "MAINLAND",
+      "source_class": "COURT_TYPICAL_CASE",
+      "verified_entry_url": "https://www.court.gov.cn/zixun/gengduo/104.html",
+      "law_source_tree_node": "PRC_COURT_JUDICIAL_RULES",
+      "priority": 65,
+      "metadata_status": "OFFICIAL_PORTAL_CONFIRMED_FULL_CORPUS_AND_HISTORY_NOT_INGESTED",
+      "update_policy": "ON_DEMAND_VERIFY_DATE_VERSION_AND_STATUS",
+      "original_full_text_ingested": false
+    },
+    {
+      "provider_id": "SPP_LAW",
+      "name_zh": "最高人民检察院",
+      "jurisdiction": "MAINLAND",
+      "source_class": "PROCURATORIAL_LAW_AND_INTERPRETATION",
+      "verified_entry_url": "https://www.spp.gov.cn/",
+      "law_source_tree_node": "PRC_PROSECUTORIAL_RULES",
+      "priority": 25,
+      "metadata_status": "OFFICIAL_PORTAL_CONFIRMED_FULL_CORPUS_AND_HISTORY_NOT_INGESTED",
+      "update_policy": "ON_DEMAND_VERIFY_DATE_VERSION_AND_STATUS",
+      "original_full_text_ingested": false
+    },
+    {
+      "provider_id": "SPP_GUIDING",
+      "name_zh": "最高人民检察院指导性案例",
+      "jurisdiction": "MAINLAND",
+      "source_class": "PROSECUTORIAL_GUIDING_CASE",
+      "verified_entry_url": "https://www.spp.gov.cn/spp/jczdal/",
+      "law_source_tree_node": "PRC_PROSECUTORIAL_RULES",
+      "priority": 50,
+      "metadata_status": "OFFICIAL_PORTAL_CONFIRMED_FULL_CORPUS_AND_HISTORY_NOT_INGESTED",
+      "update_policy": "ON_DEMAND_VERIFY_DATE_VERSION_AND_STATUS",
+      "original_full_text_ingested": false
+    },
+    {
+      "provider_id": "MOD_LAWS",
+      "name_zh": "中华人民共和国国防部法规文献",
+      "jurisdiction": "MAINLAND_MILITARY",
+      "source_class": "MILITARY_REGULATIONS",
+      "verified_entry_url": "https://www.mod.gov.cn/gfbw/fgwx/flfg/index.html",
+      "law_source_tree_node": "PRC_MILITARY_LAWS",
+      "priority": 25,
+      "metadata_status": "OFFICIAL_PORTAL_CONFIRMED_FULL_CORPUS_AND_HISTORY_NOT_INGESTED",
+      "update_policy": "ON_DEMAND_VERIFY_DATE_VERSION_AND_STATUS",
+      "original_full_text_ingested": false
+    },
+    {
+      "provider_id": "MOD_INTERPRETATION",
+      "name_zh": "国防部司法解释及法规文献",
+      "jurisdiction": "MAINLAND_MILITARY",
+      "source_class": "MILITARY_JUDICIAL_RESEARCH",
+      "verified_entry_url": "https://www.mod.gov.cn/gfbw/fgwx/index.html",
+      "law_source_tree_node": "PRC_MILITARY_REG",
+      "priority": 35,
+      "metadata_status": "OFFICIAL_PORTAL_CONFIRMED_FULL_CORPUS_AND_HISTORY_NOT_INGESTED",
+      "update_policy": "ON_DEMAND_VERIFY_DATE_VERSION_AND_STATUS",
+      "original_full_text_ingested": false
+    },
+    {
+      "provider_id": "MPS",
+      "name_zh": "公安部法律规范",
+      "jurisdiction": "MAINLAND",
+      "source_class": "MINISTRY_ISSUED_RULE",
+      "verified_entry_url": "https://www.mps.gov.cn/",
+      "law_source_tree_node": "PRC_DEPARTMENT_RULE",
+      "priority": 40,
+      "metadata_status": "OFFICIAL_ISSUER_OR_GOVERNMENT_RESEARCH_URL_DIRECT_VERIFICATION_PENDING",
+      "update_policy": "ON_DEMAND_VERIFY_DATE_VERSION_AND_STATUS",
+      "original_full_text_ingested": false
+    },
+    {
+      "provider_id": "MOJ",
+      "name_zh": "司法部法律规范",
+      "jurisdiction": "MAINLAND",
+      "source_class": "MINISTRY_ISSUED_RULE",
+      "verified_entry_url": "https://www.moj.gov.cn/",
+      "law_source_tree_node": "PRC_DEPARTMENT_RULE",
+      "priority": 40,
+      "metadata_status": "OFFICIAL_PORTAL_CONFIRMED_FULL_CORPUS_AND_HISTORY_NOT_INGESTED",
+      "update_policy": "ON_DEMAND_VERIFY_DATE_VERSION_AND_STATUS",
+      "original_full_text_ingested": false
+    },
+    {
+      "provider_id": "MSS_GOV",
+      "name_zh": "国家安全领域国务院发布文献",
+      "jurisdiction": "MAINLAND",
+      "source_class": "MINISTRY_ISSUED_RULE",
+      "verified_entry_url": "https://www.gov.cn/zhengce/",
+      "law_source_tree_node": "PRC_DEPARTMENT_RULE",
+      "priority": 42,
+      "metadata_status": "OFFICIAL_ISSUER_OR_GOVERNMENT_RESEARCH_URL_DIRECT_VERIFICATION_PENDING",
+      "update_policy": "ON_DEMAND_VERIFY_DATE_VERSION_AND_STATUS",
+      "original_full_text_ingested": false
+    },
+    {
+      "provider_id": "MCA",
+      "name_zh": "民政部法律规范",
+      "jurisdiction": "MAINLAND",
+      "source_class": "MINISTRY_ISSUED_RULE",
+      "verified_entry_url": "https://www.mca.gov.cn/",
+      "law_source_tree_node": "PRC_DEPARTMENT_RULE",
+      "priority": 45,
+      "metadata_status": "OFFICIAL_ISSUER_OR_GOVERNMENT_RESEARCH_URL_DIRECT_VERIFICATION_PENDING",
+      "update_policy": "ON_DEMAND_VERIFY_DATE_VERSION_AND_STATUS",
+      "original_full_text_ingested": false
+    },
+    {
+      "provider_id": "MOF",
+      "name_zh": "财政部政策法规",
+      "jurisdiction": "MAINLAND",
+      "source_class": "MINISTRY_ISSUED_RULE",
+      "verified_entry_url": "https://www.mof.gov.cn/zhengwuxinxi/zhengcefabu/",
+      "law_source_tree_node": "PRC_DEPARTMENT_RULE",
+      "priority": 50,
+      "metadata_status": "OFFICIAL_PORTAL_CONFIRMED_FULL_CORPUS_AND_HISTORY_NOT_INGESTED",
+      "update_policy": "ON_DEMAND_VERIFY_DATE_VERSION_AND_STATUS",
+      "original_full_text_ingested": false
+    },
+    {
+      "provider_id": "SAMR",
+      "name_zh": "市场监管总局政策法规",
+      "jurisdiction": "MAINLAND",
+      "source_class": "MINISTRY_ISSUED_RULE",
+      "verified_entry_url": "https://www.samr.gov.cn/zw/flfg/",
+      "law_source_tree_node": "PRC_DEPARTMENT_RULE",
+      "priority": 50,
+      "metadata_status": "OFFICIAL_PORTAL_CONFIRMED_FULL_CORPUS_AND_HISTORY_NOT_INGESTED",
+      "update_policy": "ON_DEMAND_VERIFY_DATE_VERSION_AND_STATUS",
+      "original_full_text_ingested": false
+    },
+    {
+      "provider_id": "MEM",
+      "name_zh": "应急管理部法律法规",
+      "jurisdiction": "MAINLAND",
+      "source_class": "MINISTRY_ISSUED_RULE",
+      "verified_entry_url": "https://www.mem.gov.cn/fw/flfgbz/fg/",
+      "law_source_tree_node": "PRC_DEPARTMENT_RULE",
+      "priority": 50,
+      "metadata_status": "OFFICIAL_PORTAL_CONFIRMED_FULL_CORPUS_AND_HISTORY_NOT_INGESTED",
+      "update_policy": "ON_DEMAND_VERIFY_DATE_VERSION_AND_STATUS",
+      "original_full_text_ingested": false
+    },
+    {
+      "provider_id": "CCDI",
+      "name_zh": "中央纪委国家监委公开法规",
+      "jurisdiction": "MAINLAND",
+      "source_class": "PARTY_SUPERVISION_AND_DISCIPLINE",
+      "verified_entry_url": "https://www.ccdi.gov.cn/",
+      "law_source_tree_node": "PRC_PARTY_DISCIPLINE",
+      "priority": 50,
+      "metadata_status": "OFFICIAL_PORTAL_CONFIRMED_FULL_CORPUS_AND_HISTORY_NOT_INGESTED",
+      "update_policy": "ON_DEMAND_VERIFY_DATE_VERSION_AND_STATUS",
+      "original_full_text_ingested": false
+    },
+    {
+      "provider_id": "CCP_RULES",
+      "name_zh": "共产党员网党内法规",
+      "jurisdiction": "MAINLAND",
+      "source_class": "PARTY_REGULATION",
+      "verified_entry_url": "https://www.12371.cn/",
+      "law_source_tree_node": "PRC_PARTY_INTERNAL",
+      "priority": 50,
+      "metadata_status": "OFFICIAL_PORTAL_CONFIRMED_FULL_CORPUS_AND_HISTORY_NOT_INGESTED",
+      "update_policy": "ON_DEMAND_VERIFY_DATE_VERSION_AND_STATUS",
+      "original_full_text_ingested": false
+    },
+    {
+      "provider_id": "HK_DOJ",
+      "name_zh": "香港律政司",
+      "jurisdiction": "HKSAR",
+      "source_class": "DOJ_LAW_AND_POLICY",
+      "verified_entry_url": "https://www.doj.gov.hk/sc/",
+      "law_source_tree_node": "HKSAR_DOJ_PROSECUTION",
+      "priority": 25,
+      "metadata_status": "OFFICIAL_PORTAL_CONFIRMED_FULL_CORPUS_AND_HISTORY_NOT_INGESTED",
+      "update_policy": "ON_DEMAND_VERIFY_DATE_VERSION_AND_STATUS",
+      "original_full_text_ingested": false
+    },
+    {
+      "provider_id": "HK_ELEG",
+      "name_zh": "电子版香港法例",
+      "jurisdiction": "HKSAR",
+      "source_class": "HKSAR_ENACTED_LAW",
+      "verified_entry_url": "https://www.elegislation.gov.hk/",
+      "law_source_tree_node": "HKSAR_ORDINANCES",
+      "priority": 10,
+      "metadata_status": "OFFICIAL_PORTAL_CONFIRMED_FULL_CORPUS_AND_HISTORY_NOT_INGESTED",
+      "update_policy": "ON_DEMAND_VERIFY_DATE_VERSION_AND_STATUS",
+      "original_full_text_ingested": false
+    },
+    {
+      "provider_id": "HK_OPEN_DATA",
+      "name_zh": "香港律政司法例开放数据",
+      "jurisdiction": "HKSAR",
+      "source_class": "CERTIFIED_CURRENT_XML_ZIP",
+      "verified_entry_url": "https://data.gov.hk/sc-data/dataset/hk-doj-hkel-legislation-current",
+      "law_source_tree_node": "HKSAR_ORDINANCES",
+      "priority": 20,
+      "metadata_status": "OFFICIAL_PORTAL_CONFIRMED_FULL_CORPUS_AND_HISTORY_NOT_INGESTED",
+      "update_policy": "ON_DEMAND_VERIFY_DATE_VERSION_AND_STATUS",
+      "original_full_text_ingested": false
+    },
+    {
+      "provider_id": "HK_LEG_HISTORY",
+      "name_zh": "电子版香港法例历史文本",
+      "jurisdiction": "HKSAR",
+      "source_class": "HISTORICAL_LAW_RESEARCH",
+      "verified_entry_url": "https://www.doj.gov.hk/sc/about/orgchart_ldd_published_version.html",
+      "law_source_tree_node": "HKSAR_ORDINANCES",
+      "priority": 25,
+      "metadata_status": "OFFICIAL_PORTAL_CONFIRMED_FULL_CORPUS_AND_HISTORY_NOT_INGESTED",
+      "update_policy": "ON_DEMAND_VERIFY_DATE_VERSION_AND_STATUS",
+      "original_full_text_ingested": false
+    },
+    {
+      "provider_id": "HK_JUDICIARY",
+      "name_zh": "香港司法机构判例",
+      "jurisdiction": "HKSAR",
+      "source_class": "JUDGMENT_PRECEDENT",
+      "verified_entry_url": "https://www.judiciary.hk/",
+      "law_source_tree_node": "HKSAR_COMMON_LAW",
+      "priority": 55,
+      "metadata_status": "OFFICIAL_PORTAL_CONFIRMED_FULL_CORPUS_AND_HISTORY_NOT_INGESTED",
+      "update_policy": "ON_DEMAND_VERIFY_DATE_VERSION_AND_STATUS",
+      "original_full_text_ingested": false
+    },
+    {
+      "provider_id": "STATE_COUNCIL",
+      "name_zh": "国务院及国务院政策文件库",
+      "jurisdiction": "MAINLAND",
+      "source_class": "STATE_COUNCIL_REGULATIONS_AND_OFFICIAL_DOCUMENTS",
+      "verified_entry_url": "https://sousuo.www.gov.cn/zcwjk/policyDocumentLibrary",
+      "law_source_tree_node": "PRC_ADMIN_REG",
+      "priority": 95,
+      "metadata_status": "OFFICIAL_STATE_COUNCIL_PORTAL_CONFIRMED_DOCUMENT_FULLTEXT_AND_HISTORIC_EFFECT_PENDING",
+      "update_policy": "ON_DEMAND_VERIFY_ISSUER_DOCUMENT_CATEGORY_EFFECTIVE_DATE_AND_VERSION",
+      "original_full_text_ingested": false
+    }
+  ],
+  "joint_issuance_policy": {
+    "source_cluster": "TWO_HIGHS_AND_ISSUING_MINISTRIES",
+    "fixed_four_ministries_assumed": false,
+    "instruction": "Collect every actually named issuing agency from the original instrument and preserve their joint signatures. Do not invent a fixed definition of 四部 for unrelated instruments.",
+    "potential_authority_ids": [
+      "SPC_LAW",
+      "SPP_LAW",
+      "MPS",
+      "MOJ",
+      "MSS_GOV",
+      "MCA",
+      "MOF",
+      "SAMR",
+      "MEM",
+      "MOD_LAWS"
+    ],
+    "issuer_authenticity_required": true,
+    "research_coverage_group_ref": "institutional_research_group",
+    "specific_document_signatories_override_research_group": true
+  },
+  "official_case_examples": [
+    {
+      "case_key": "SPC_GUIDING_278",
+      "provider_id": "SPC_GUIDING",
+      "case_type": "COURT_GUIDING",
+      "case_no": "指导性案例278号",
+      "title": "恶意提起知识产权诉讼损害责任纠纷｜公开法源索引",
+      "official_url": "https://www.court.gov.cn/fabu/gengduo/151.html",
+      "published_on": "2026-02-28",
+      "matched_signals": [
+        "恶意提起诉讼",
+        "诉讼损害责任"
+      ],
+      "validity": "CASE_GUIDANCE_ONLY_ORIGINAL_TEXT_AND_SIMILARITY_REQUIRE_FETCH"
+    },
+    {
+      "case_key": "SPP_GUIDING_247",
+      "provider_id": "SPP_GUIDING",
+      "case_type": "PROCURATORIAL_GUIDING",
+      "case_no": "检例第247号",
+      "title": "受贿案｜公开法源索引",
+      "official_url": "https://www.spp.gov.cn/xwfbh/wsfbt/202604/t20260413_725750.shtml",
+      "published_on": "2026-04-13",
+      "matched_signals": [
+        "职务便利",
+        "受贿",
+        "虚增交易环节"
+      ],
+      "validity": "CASE_GUIDANCE_ONLY_ORIGINAL_TEXT_AND_SIMILARITY_REQUIRE_FETCH"
+    }
+  ],
+  "case_guidance_deactivations": [
+    {
+      "provider_id": "SPC_GUIDING",
+      "case_nos": [
+        "指导性案例123号",
+        "指导性案例136号",
+        "指导性案例139号",
+        "指导性案例204号"
+      ],
+      "not_to_refer_from": "2026-08-15",
+      "official_url": "https://www.court.gov.cn/zixun/xiangqing/508031.html",
+      "verification_required": true
+    }
+  ],
+  "source_providers_not_complete_text_database": true,
+  "institutional_research_group": {
+    "label_zh": "两高＋四部＋国务院（用户法源接入范围）",
+    "research_order": [
+      "SPP_LAW",
+      "SPC_LAW",
+      "MPS",
+      "MSS_GOV",
+      "MOJ",
+      "MOD_LAWS",
+      "STATE_COUNCIL"
+    ],
+    "two_highs": [
+      "SPP_LAW",
+      "SPC_LAW"
+    ],
+    "four_ministries_for_research": [
+      "MPS",
+      "MSS_GOV",
+      "MOJ",
+      "MOD_LAWS"
+    ],
+    "state_council_last": "STATE_COUNCIL",
+    "formal_joint_issuance_name_distinguished": "两高三部指最高法、最高检、公安部、国家安全部、司法部；加国防部是本项目来源覆盖，不自动等于任何文件的共同署名。",
+    "not_normative_effect_hierarchy": true,
+    "actual_issuers_from_each_original": true,
+    "original_text_and_date_version_not_automatically_verified": true
+  }
+}

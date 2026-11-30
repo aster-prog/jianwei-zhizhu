@@ -1,0 +1,352 @@
+{
+  "snapshot_date": "2026-10-26",
+  "method": "Verified public releases feed a separate policy/case analogy overlay attached to the zero-root action graph; NEVER change original fact/proof/legal obligation. Date of release determines practical attention, not date of conduct or law version.",
+  "withdrawn_guiding_case_ids": [
+    "SPC-GUIDE-123",
+    "SPC-GUIDE-136",
+    "SPC-GUIDE-139",
+    "SPC-GUIDE-204"
+  ],
+  "withdrawal_source": "https://www.court.gov.cn/zixun/xiangqing/508031.html",
+  "sources": [
+    {
+      "source_id": "SPC-20261021-JUDICIAL-DUTY",
+      "issuer": "SUPREME_PEOPLES_COURT",
+      "publication_kind": "TYPICAL_CASES",
+      "title": "人民法院追究司法责任与保护依法履职典型案例",
+      "published_at": "2026-10-21",
+      "official_url": "https://www.court.gov.cn/zixun/xiangqing/514781.html",
+      "source_original_level": "OFFICIAL_FULL_PUBLICATION",
+      "topics": [
+        "审判责任",
+        "监督管理",
+        "虚假结案",
+        "不履行法定职责"
+      ],
+      "fact_triggers": [
+        "虚假结案",
+        "拖延办案",
+        "司法责任",
+        "审判委员会",
+        "违反审判",
+        "司法鉴定",
+        "监督管理失职",
+        "法官违法"
+      ],
+      "candidate_practical_route": "按具体法院工作人员职责、过错及监督权限申请司法责任审查；另独立保留法定诉讼救济",
+      "legal_holding": "不得据典型案例直接认定本案司法人员违法，也不得用公开案例替代行为时法源",
+      "category": "JUDICIAL_ACCOUNTABILITY"
+    },
+    {
+      "source_id": "SPC-20261021-REGULATION",
+      "issuer": "SUPREME_PEOPLES_COURT",
+      "publication_kind": "OFFICIAL_REGULATORY_RELEASE",
+      "title": "人民法院司法责任追究条例印发通知（法发〔2026〕11号）",
+      "published_at": "2026-10-21",
+      "official_url": "https://www.court.gov.cn/zixun/xiangqing/514791.html",
+      "source_original_level": "OFFICIAL_TEXT_AVAILABLE_ARTICLE_AND_EFFECTIVE_DATE_TO_CHECK",
+      "topics": [
+        "司法责任追究",
+        "监督失职"
+      ],
+      "fact_triggers": [
+        "司法责任",
+        "虚假结案",
+        "法官违法",
+        "监督管理失职",
+        "违法评估",
+        "拖延办案"
+      ],
+      "candidate_practical_route": "核行为时间、条例条款和适用主体，区分司法责任程序与上诉再审及国家赔偿程序",
+      "legal_holding": "发布信息本身不替代具体有效条款、程序权限或认定",
+      "category": "JUDICIAL_ACCOUNTABILITY"
+    },
+    {
+      "source_id": "SPC-20260928-TRANSFER",
+      "issuer": "SUPREME_PEOPLES_COURT",
+      "publication_kind": "TYPICAL_CASES",
+      "title": "人民法院司法改革案例选编（十六）暨提级管辖典型案例",
+      "published_at": "2026-09-28",
+      "official_url": "https://www.court.gov.cn/zixun/xiangqing/513181.html",
+      "source_original_level": "OFFICIAL_FULL_PUBLICATION",
+      "topics": [
+        "提级管辖",
+        "程序权利",
+        "裁判规则统一"
+      ],
+      "fact_triggers": [
+        "提级管辖",
+        "提级审理",
+        "重大影响",
+        "统一法律适用",
+        "再审提审",
+        "管辖争议"
+      ],
+      "candidate_practical_route": "依据具体提级管辖法定条件、案件类型和有权机关争取提级审理或监督，禁止以关注度代替法定标准",
+      "legal_holding": "提级案例不产生当事人当然提级请求获准权",
+      "category": "PROCEDURAL_LEVERAGE"
+    },
+    {
+      "source_id": "SPC-20260223-SUBSIDIARY",
+      "issuer": "SUPREME_PEOPLES_COURT",
+      "publication_kind": "TYPICAL_CASES",
+      "title": "实质性化解矛盾纠纷典型案例（第二批）",
+      "published_at": "2026-02-23",
+      "official_url": "https://www.court.gov.cn/zixun/xiangqing/489591.html",
+      "source_original_level": "OFFICIAL_FULL_PUBLICATION",
+      "topics": [
+        "程序空转",
+        "备位诉讼请求",
+        "实质解纷"
+      ],
+      "fact_triggers": [
+        "合同无效",
+        "备位请求",
+        "程序空转",
+        "重复起诉",
+        "诉讼请求",
+        "实质化解"
+      ],
+      "candidate_practical_route": "在符合程序和诉讼标的条件时设置主备位诉请并请求实质审理，防止反复诉讼",
+      "legal_holding": "典型做法不取代具体请求权基础与管辖规范",
+      "category": "PROCEDURAL_LEVERAGE"
+    },
+    {
+      "source_id": "SPC-GUIDE-278",
+      "issuer": "SUPREME_PEOPLES_COURT",
+      "publication_kind": "GUIDING_CASE",
+      "title": "指导性案例278号：因恶意提起知识产权诉讼损害责任纠纷",
+      "published_at": "2026-02-28",
+      "official_url": "https://www.court.gov.cn/fabu/gengduo/151.html",
+      "source_original_level": "OFFICIAL_INDEX_ONLY_FULL_CASE_AND_RELEVANT_HOLDING_TO_VERIFY",
+      "topics": [
+        "恶意诉讼",
+        "侵权责任"
+      ],
+      "fact_triggers": [
+        "恶意提起知识产权诉讼",
+        "恶意诉讼",
+        "知识产权恶意",
+        "滥用诉权"
+      ],
+      "candidate_practical_route": "先获取指导案例全文及裁判要旨，对照案件行为与争点后提出类案理由；禁止以索引代替全文",
+      "legal_holding": "索引仅证明存在，不据此虚构裁判规则",
+      "category": "ABUSIVE_LITIGATION",
+      "required_subject_domain_any": [
+        "知识产权",
+        "专利",
+        "商标",
+        "著作权",
+        "版权",
+        "不正当竞争"
+      ]
+    },
+    {
+      "source_id": "SPP-20260202-ABUSIVE-ENFORCEMENT",
+      "issuer": "SUPREME_PEOPLES_PROCURATORATE",
+      "publication_kind": "TYPICAL_CASES",
+      "title": "违规异地执法和趋利性执法司法专项监督典型案例",
+      "published_at": "2026-02-02",
+      "official_url": "https://www.spp.gov.cn/spp/xwfbh/dxal/202602/t20260202_717802.shtml",
+      "source_original_level": "OFFICIAL_FULL_PUBLICATION",
+      "topics": [
+        "虚假诉讼",
+        "违规查封",
+        "立案监督",
+        "趋利性执法"
+      ],
+      "fact_triggers": [
+        "虚假诉讼",
+        "违规查封",
+        "违法冻结",
+        "违法保全",
+        "趋利性执法",
+        "拒不立案",
+        "超期查封",
+        "程序违法",
+        "涉企执行"
+      ],
+      "candidate_practical_route": "按具体监督事项区分民事检察监督、刑事立案监督、行政监督与涉企财产措施纠错，明确检察监督权限",
+      "legal_holding": "专项监督趋势不等同受理、立案或监督成功",
+      "category": "FALSE_LITIGATION_AND_SUPERVISION"
+    },
+    {
+      "source_id": "SPP-20260302-FAKE-CASE",
+      "issuer": "SUPREME_PEOPLES_PROCURATORATE",
+      "publication_kind": "TYPICAL_CASES",
+      "title": "持续深化检护民生专项行动典型案例",
+      "published_at": "2026-03-02",
+      "official_url": "https://www.spp.gov.cn/xwfbh/wsfbt/202603/t20260302_721229.shtml",
+      "source_original_level": "OFFICIAL_FULL_PUBLICATION",
+      "topics": [
+        "虚假诉讼监督",
+        "确认劳动关系",
+        "买卖合同"
+      ],
+      "fact_triggers": [
+        "虚假诉讼",
+        "伪造证据",
+        "虚构劳动关系",
+        "虚假买卖合同",
+        "恶意串通"
+      ],
+      "candidate_practical_route": "沿伪造、意思表示、诉请形成和已实现的法律效果对照典型案例，申请相应检察监督或程序救济",
+      "legal_holding": "不得以异常自动推定虚假诉讼罪成立",
+      "category": "FALSE_LITIGATION_AND_SUPERVISION"
+    },
+    {
+      "source_id": "SPP-20260629-ABUSE",
+      "issuer": "SUPREME_PEOPLES_PROCURATORATE",
+      "publication_kind": "TYPICAL_CASES",
+      "title": "检察机关惩治知识产权恶意诉讼典型案例",
+      "published_at": "2026-06-29",
+      "official_url": "https://www.spp.gov.cn/xwfbh/wsfbt/202606/t20260629_730692.shtml",
+      "source_original_level": "OFFICIAL_FULL_PUBLICATION",
+      "topics": [
+        "恶意诉讼",
+        "检察监督",
+        "诉权滥用"
+      ],
+      "fact_triggers": [
+        "恶意诉讼",
+        "知识产权",
+        "虚假诉讼",
+        "滥用诉权"
+      ],
+      "candidate_practical_route": "核权利基础、起诉意图及案外利益节点，依具体权限请求民事检察监督",
+      "legal_holding": "恶意诉讼须结合特定法律关系与行为事实，不因诉讼不利就推定恶意",
+      "category": "ABUSIVE_LITIGATION",
+      "required_subject_domain_any": [
+        "知识产权",
+        "专利",
+        "商标",
+        "著作权",
+        "版权",
+        "不正当竞争"
+      ]
+    },
+    {
+      "source_id": "SPP-GUIDE-252",
+      "issuer": "SUPREME_PEOPLES_PROCURATORATE",
+      "publication_kind": "GUIDING_CASE",
+      "title": "检例第252号：行政机关怠于申请强制执行行政公益诉讼案",
+      "published_at": "2026-03-03",
+      "official_url": "https://www.spp.gov.cn/xwfbh/wsfbt/202603/t20260303_721406.shtml",
+      "source_original_level": "OFFICIAL_FULL_PUBLICATION",
+      "topics": [
+        "不履行法定职责",
+        "公益诉讼可诉性"
+      ],
+      "fact_triggers": [
+        "行政机关怠于履职",
+        "未申请强制执行",
+        "公益损害",
+        "行政不作为"
+      ],
+      "candidate_practical_route": "仅在具备检察公益诉讼法定主体、公共利益损害与催告等条件时参照，不混同个人民事请求",
+      "legal_holding": "公益诉讼可诉性不自动迁移至私人赔偿诉讼",
+      "category": "PUBLIC_DUTY"
+    },
+    {
+      "source_id": "MPS-20260917-NETLAW",
+      "issuer": "MINISTRY_PUBLIC_SECURITY",
+      "publication_kind": "DEPARTMENT_TYPICAL_CASES",
+      "title": "公安部净网2026专项行动打击网络违法犯罪典型案例",
+      "published_at": "2026-09-17",
+      "official_url": "https://www.xinhuanet.com/legal/20260917/e13f0c7109cf42208ccb677ce1548687/c.html",
+      "source_original_level": "GOVERNMENT_RELEASE_REPRINT_SOURCE_MPS_ORIGIN",
+      "topics": [
+        "侵犯个人信息",
+        "网络暴力",
+        "伪造信息"
+      ],
+      "fact_triggers": [
+        "个人信息泄露",
+        "网络暴力",
+        "网络谣言",
+        "非法获取个人信息",
+        "网络敲诈",
+        "公民信息"
+      ],
+      "candidate_practical_route": "核公安机关具体刑事或治安管辖和客观行为证据，公共打击重点不代替构罪门槛",
+      "legal_holding": "公安部通报案件状态不等于本案有罪证明",
+      "category": "NETWORK_OFFENSE"
+    },
+    {
+      "source_id": "MPS-20260929-NEWBLACK",
+      "issuer": "MINISTRY_PUBLIC_SECURITY",
+      "publication_kind": "DEPARTMENT_TYPICAL_CASES",
+      "title": "公安部新型涉黑恶犯罪典型案例",
+      "published_at": "2026-09-29",
+      "official_url": "https://gaj.gz.gov.cn/gaxw/gzdt/content/post_11030116.html",
+      "source_original_level": "GOVERNMENT_SITE_REPRINT_SOURCE_MPS_ORIGIN",
+      "topics": [
+        "套路贷",
+        "软暴力催收",
+        "恶意索赔"
+      ],
+      "fact_triggers": [
+        "套路贷",
+        "软暴力",
+        "敲诈勒索",
+        "恶意索赔",
+        "强迫交易",
+        "胁迫"
+      ],
+      "candidate_practical_route": "区分民事请求、违法行为及具体刑事构成；优先争取在先权利及财产救济",
+      "legal_holding": "同类专项打击不代替行为、罪数、主观和情节证明",
+      "category": "COERCION_OFFENSE"
+    },
+    {
+      "source_id": "MOJ-20260129-ENFORCEMENT",
+      "issuer": "MINISTRY_JUSTICE",
+      "publication_kind": "DEPARTMENT_TYPICAL_CASES",
+      "title": "司法部规范涉企行政执法专项行动第四批典型案例",
+      "published_at": "2026-01-29",
+      "official_url": "https://www.moj.gov.cn/pub/sfbgwapp/bnywapp/202601/t20260129_531167.html",
+      "source_original_level": "OFFICIAL_FULL_PUBLICATION",
+      "topics": [
+        "违法扣押",
+        "越权执法",
+        "行政执法监督"
+      ],
+      "fact_triggers": [
+        "违法扣押",
+        "越权执法",
+        "违规收费",
+        "行政不作为",
+        "乱罚款",
+        "超期扣押",
+        "滥用职权",
+        "违法查封"
+      ],
+      "candidate_practical_route": "按行政执法监督机构职权要求查纠违规扣押、超越职权或不履职；与诉讼举证责任分轨",
+      "legal_holding": "专项整治案例不改变复议、行政诉讼的法定申请门槛",
+      "category": "ADMINISTRATIVE_SUPERVISION"
+    },
+    {
+      "source_id": "MOJ-20260817-ENFORCEMENT",
+      "issuer": "MINISTRY_JUSTICE",
+      "publication_kind": "DEPARTMENT_TYPICAL_CASES",
+      "title": "司法部规范涉企行政执法为民办实事典型案例第五批",
+      "published_at": "2026-08-17",
+      "official_url": "https://www.moj.gov.cn/pub/sfbgwapp/bnywapp/202608/t20260817_538579.html",
+      "source_original_level": "OFFICIAL_FULL_PUBLICATION",
+      "topics": [
+        "权责边界",
+        "执法协调监督"
+      ],
+      "fact_triggers": [
+        "权责不清",
+        "行政执法",
+        "执法标准不一",
+        "违法扣押",
+        "违规收费",
+        "行政不作为"
+      ],
+      "candidate_practical_route": "以部门法定职权和既有具体行为争取行政执法协调监督，不凭机关通报创造新救济",
+      "legal_holding": "公开工作口径不是独立的处罚或赔偿法律依据",
+      "category": "ADMINISTRATIVE_SUPERVISION"
+    }
+  ]
+}

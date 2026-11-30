@@ -1,0 +1,1870 @@
+{
+  "version": "JWZ_HUMAN_RIGHT_MASTER_EXACT_DUTY_V1120",
+  "effective_rule": "Use case-occurrence-date versions of authentic law; statute names and articles identify investigative candidates, never presumed guilt.",
+  "routes": {
+    "CRIMINAL_307_1": {
+      "name": "False civil litigation; actor/agent/judicial co-participation",
+      "articles": [
+        "PRC Criminal Law Article 307-1",
+        "2018 SPC/SPP false-litigation interpretation Articles 1, 2, 5, 6, 7, 8",
+        "2021 joint Opinions on Criminal Punishment of False Litigation"
+      ],
+      "official_url": "https://www.court.gov.cn/zixun/xiangqing/120681.html",
+      "guard": "Prove fabricated civil legal relationship or other statutory fictional fact used to INITIATE litigation. False evidence within genuine disputed legal relations requires separate Article 307 and other offenses analysis; wrong pleading/loss is insufficient.",
+      "trigger_node_types": [
+        "FILE_CLAIM",
+        "FILE_COUNTERCLAIM",
+        "CHOOSE_SEPARATE_ACTION",
+        "SELECT_LITIGATION_PARTY",
+        "SELECT_CLAIM",
+        "SUBMIT_PLEADING"
+      ],
+      "claimant_theory": "Review who knew the earlier same-source claim, deliberately selected a fresh proceeding or sham party/legal relation, and who designed the claim or assisted filing.",
+      "required_originals": [
+        "both original complaints, registration receipts and amendments",
+        "earlier summons/service proof",
+        "agency mandates, communication chronology",
+        "original transaction and disputed relation records"
+      ],
+      "desired_effect": "Request separate verification of false-litigation criminal elements while retaining civil correction and company responsibility.",
+      "action": "依法请求再审核对两案诉请与主体选择；对捏造民事法律关系及通谋的有据线索依法移送有管辖权机关核查"
+    },
+    "CRIMINAL_307": {
+      "name": "Interference with witnesses and destruction/fabrication of evidence",
+      "articles": [
+        "PRC Criminal Law Article 307",
+        "2018 SPC/SPP false-litigation interpretation Articles 6-7"
+      ],
+      "official_url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_890f1333b6284c3cbb225c3cd2647c4b.html",
+      "guard": "Document actual evidence tampering or witness interference and intentional participation; contradictory proof alone does not establish this offense.",
+      "trigger_node_types": [
+        "SUBMIT_EXHIBIT",
+        "CHANGE_FACT_ACCOUNT",
+        "SUBMIT_PLEADING"
+      ],
+      "claimant_theory": "Trace the creator, approver, filer and adopter of disputed evidence across both cases and compare its origins and dates.",
+      "required_originals": [
+        "original evidence carriers and metadata",
+        "court evidence exchange and cross-examination records",
+        "communications and proven custody records"
+      ],
+      "desired_effect": "Challenge source authenticity and obtain investigation of possible evidence-fabrication conduct independently of false-litigation elements.",
+      "action": "调取原始证据、复制与接收日志；依法分别提出证据质证及涉嫌伪造证据行为核查请求"
+    },
+    "CRIMINAL_399_2": {
+      "name": "Civil or administrative perversion of law in adjudication",
+      "articles": [
+        "PRC Criminal Law Article 399 paragraph 2",
+        "PRC Civil Procedure Law 2023 Article 211 items 4, 5, 7, 9, 13",
+        "2022 SPC Civil Procedure Interpretation Article 392"
+      ],
+      "official_url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_890f1333b6284c3cbb225c3cd2647c4b.html",
+      "guard": "Requires judicial officer status, deliberate departure from facts and law during civil/administrative adjudication and serious circumstances. Professional status is knowledge baseline, not automatic criminal intent. For Civil 211 item 13 check separate disciplinary/final-criminal-document confirmation threshold; do not block other independent 211 claims.",
+      "trigger_node_types": [
+        "COURT_ACCEPTANCE",
+        "PROCEDURAL_DECISION",
+        "JUDICIAL_REVIEW",
+        "AUTO_WITHDRAWAL_DECISION",
+        "JUDGMENT",
+        "COURT_REVIEW_PROMISED"
+      ],
+      "claimant_theory": "Prioritize notice/knowledge, professional legal duty, available lawful options, deliberate chosen action, serious result and independent explanation in judicial actor sequence.",
+      "required_originals": [
+        "case assignment and judicial team roster",
+        "prior objection and service or file-access receipts",
+        "court procedural directions and approvals",
+        "full hearing recording, original evidence and decision-making records"
+      ],
+      "desired_effect": "Seek independent civil-procedure correction and separately examine potential intentional official wrongdoing with exact elements.",
+      "action": "先提出未经质证、辩论权受限及审判基础纠错请求；另按职责管辖提供司法人员涉嫌故意违法线索请求核查"
+    },
+    "CRIMINAL_397": {
+      "name": "Public officer abuse of power or dereliction",
+      "articles": [
+        "PRC Criminal Law Article 397",
+        "Judicial/administrative organizational competence law by act date"
+      ],
+      "official_url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_890f1333b6284c3cbb225c3cd2647c4b.html",
+      "guard": "Requires qualifying office, act/omission in official powers, culpability, legally required loss threshold and causal proof; must check crime-article priority where special rules apply.",
+      "trigger_node_types": [
+        "COURT_ACCEPTANCE",
+        "PROCEDURAL_DECISION",
+        "AUTO_WITHDRAWAL_DECISION"
+      ],
+      "claimant_theory": "Compare individual statutory duties and prohibited acts against actual choices, notice and their legally relevant consequences.",
+      "required_originals": [
+        "appointment/office authority and internal approvals",
+        "original procedural records",
+        "proof of legally relevant loss and causation"
+      ],
+      "desired_effect": "Preserve rights and competent official-supervision/criminal-inquiry candidates without equating procedural defect with guilt.",
+      "action": "按岗位职责、机关职权、实际决定及损害，向有权机关分别提出程序救济与职务违法犯罪线索"
+    }
+  },
+  "precondition_order": [
+    "actor_identity_and_role_source",
+    "candidate_six_role_obligations",
+    "related_case_corpus_scan_by_actor_and_source",
+    "original_procedure_and_actor_choices",
+    "element_specific_norm_graph",
+    "claimant_first_remedy",
+    "same_fact_three_domains_and_final_gate"
+  ],
+  "source_tiers": {
+    "primary_norms": [
+      "flk.npc.gov.cn",
+      "court.gov.cn",
+      "spp.gov.cn",
+      "gov.cn",
+      "moj.gov.cn",
+      "12388.gov.cn",
+      "mod.gov.cn"
+    ],
+    "official_action": [
+      "人民法院",
+      "人民检察院",
+      "公安机关",
+      "司法行政机关",
+      "监察机关"
+    ],
+    "news_discovery_only": [
+      "xinhuanet.com",
+      "people.com.cn"
+    ],
+    "rule": "News publication never creates the legal force or substitutes for original authority."
+  },
+  "role_preconditions": {
+    "operators": [
+      "AFFIRMATIVE_DUTY",
+      "PROHIBITED_CONDUCT",
+      "DUTY_OF_CARE",
+      "PROFESSIONAL_KNOWLEDGE",
+      "AUTHORITY_AND_AGENCY",
+      "OVERSIGHT_DUTY"
+    ],
+    "activation": "BEFORE_EVENT_OR_ISSUE",
+    "status": "CONDITION_CANDIDATE_NOT_PROVED_BREACH",
+    "case_search": "DYNAMIC_VERIFIED_ACTOR_AND_SHARED_TRANSACTION_SOURCE_NOT_A_FIXED_CASE_COUNT"
+  },
+  "all_participant_origin": {
+    "activation": "BEFORE_ROLE_DUTY_AND_BEFORE_PROCEDURE",
+    "participant_categories": [
+      "PLAINTIFF",
+      "DEFENDANT",
+      "APPLICANT",
+      "RESPONDENT",
+      "THIRD_PARTY",
+      "LEGAL_AGENT",
+      "WITNESS",
+      "EXPERT",
+      "JUDICIAL_PERSONNEL",
+      "CLERK",
+      "OTHER_ACTOR"
+    ],
+    "preserve_raw_human_actions_even_if_unrecognized": true,
+    "unknown_actor_requires_source_action": true,
+    "duty_and_rights_first": "PRIVATE_PARTY_RIGHTS_DIFFER_FROM_PUBLIC_POWER_AUTHORITY",
+    "terminal_conservation": "EVERY_RAW_ACTOR_ACTION_TO_CLAIMANT_REQUEST_AND_3_LIABILITY_DOMAINS_CANDIDATES",
+    "authority_candidates": [
+      {
+        "article": "第五十二条、第五十四条、第六十七条",
+        "source": "https://cicc.court.gov.cn/html/1/218/62/83/443.html",
+        "role": "PARTY",
+        "validity": "民事案件2023修正且行为时适用核验"
+      },
+      {
+        "article": "第六十一条、第六十二条",
+        "source": "https://cicc.court.gov.cn/html/1/218/62/83/443.html",
+        "role": "AGENT",
+        "validity": "民事案件2023修正且行为时适用核验"
+      },
+      {
+        "article": "第七十五条、第七十六条",
+        "source": "https://cicc.court.gov.cn/html/1/218/62/83/443.html",
+        "role": "WITNESS",
+        "validity": "民事案件2023修正且行为时适用核验"
+      }
+    ]
+  },
+  "procedure_evidence_router": {
+    "provider": "scripts/procedure_evidence_engine.py",
+    "source_registry": "rules/procedure_evidence_registry.json",
+    "activation": "AFTER_ALL_PARTICIPANT_ACTIONS_BEFORE_FRAMED_ISSUES",
+    "case_type_and_phase": "CIVIL_CRIMINAL_ADMINISTRATIVE_ENFORCEMENT_STATE_COMPENSATION_SUPERVISION",
+    "per_action_fields": [
+      "case_id",
+      "actor_id",
+      "human_action_id",
+      "procedure",
+      "fact_to_prove",
+      "burden",
+      "proof_standard",
+      "admissibility",
+      "source_root",
+      "original_proof",
+      "claimant_request",
+      "liability_path_ids"
+    ],
+    "forbidden": [
+      "criminal_guilt_standard_as_crime_lead_threshold",
+      "civil_burden_transferred_to_criminal",
+      "administrative_agency_burden_shift_to_plaintiff_by_default",
+      "cross_case_same_document_as_independent_proof",
+      "posthoc_evidence_automatically_proves_earlier_procedure",
+      "terminal_evidence_route_silent_loss"
+    ],
+    "provenance_and_version": "OFFICIAL_CHINESE_ORIGINAL_AND_EVENT_DATE_CHECK_REQUIRED; NO_UNVERIFIED_LEGAL_CONCLUSIONS"
+  },
+  "cross_procedure_initiation_vs_disposition": {
+    "implementation": "scripts/procedure_evidence_engine.py",
+    "input": "actor first original record and related case/source roots",
+    "procedural_initiation": "Party submission/receipt/filing and competent authority threshold; no merits presumption",
+    "state_decision": "Independent court/procuratorate/public security/supervision competence and applicable determination proof",
+    "source_and_target": "One original source action reused only after independent target rule, source authenticity, legal collection, hearing/contestation and evidence proof check",
+    "conservation": "Original actor ID, action ID, source root, receiving procedure, specific claimant requests, 3 domains to terminal output",
+    "no_real_external_data_transfer_implied": true
+  },
+  "person_to_procedure_conduction": {
+    "activation": "MANDATORY_BEFORE_LEGAL_CLASSIFICATION",
+    "identity_key": [
+      "case_id",
+      "record_id",
+      "source_field"
+    ],
+    "additional_identity_check": [
+      "action_id",
+      "canonical_actor_capacity_ids"
+    ],
+    "preserve_connected_originals": true,
+    "stop_on_missing_original_actor_action": true,
+    "distinct_carriers_not_deduplicated_by_record_number": true,
+    "unrelated_discovered_cases_remain_candidates": true,
+    "three_liability_routes_must_remain_open": true
+  },
+  "rights_origin": {
+    "activation": "BEFORE_PROCEDURE_EVENT_CLASSIFICATION",
+    "legal_gate": "CLAIMED_RIGHT_OR_STATUTORY_OFFICE_POWER_ONLY_NOT_PROVEN_BY_JUDGMENT",
+    "priority": "ACTOR_AND_PREEXISTING_INTEREST_BEFORE_PROCEDURAL_SHELL",
+    "right_vs_power": "PUBLIC_OFFICIAL_STATUTORY_COMPETENCE_IS_NOT_PERSONAL_LITIGATION_ENTITLEMENT",
+    "procedure_rights": "STAGE_CONDITIONAL_AFTER_TRIGGER_NEVER_AUTOMATICALLY_MATURE",
+    "source_rule": "RIGHT_HOLDER_ORIGINAL_TRANSACTION_AND_MANDATE_SOURCE_INDEPENDENT_OF_COURT_FORM",
+    "roles": {
+      "PARTY": [
+        [
+          "SUBSTANTIVE_INTEREST_PRESERVATION",
+          "DISPUTE_EXISTS",
+          "CLAIMED_INTEREST_SUBJECT_TO_ORIGINALS"
+        ],
+        [
+          "ACCESS_TO_JUDICIAL_RELIEF",
+          "STATUTORY_FILING_CONDITIONS",
+          "PROCEDURAL_ENTRY_SUBJECT_TO_STANDING_AND_FORUM"
+        ],
+        [
+          "DEFENCE_AND_RESPONSE",
+          "ADVERSE_CLAIM_OR_NOTICE",
+          "OPPORTUNITY_MUST_BE_REAL"
+        ],
+        [
+          "EVIDENCE_PRODUCTION_AND_CHALLENGE",
+          "EVIDENTIARY_STAGE_OR_APPLICATION",
+          "DISCLOSURE_AND_PARTICIPATION_NEED_PROOF"
+        ],
+        [
+          "REVIEW_AND_CORRECTION",
+          "ADVERSE_DECISION_AND_REVIEW_ELIGIBILITY",
+          "DEADLINE_AND_REVIEW_SCOPE_NEED_PROOF"
+        ]
+      ],
+      "LEGAL_REPRESENTATIVE": [
+        [
+          "REPRESENTED_PERSON_RIGHTS",
+          "VALID_REPRESENTATIVE_STATUS",
+          "NOT_AUTO_AUTHORIZED"
+        ]
+      ],
+      "LITIGATION_AGENT": [
+        [
+          "REPRESENTATIVE_EXERCISE_GATE",
+          "VALID_MANDATE_AND_SCOPE",
+          "REPRESENTED_PERSON_RIGHT_IS_NOT_AGENT_PERSONAL_RIGHT"
+        ]
+      ],
+      "LAWYER": [
+        [
+          "REPRESENTATIVE_EXERCISE_GATE",
+          "VALID_MANDATE_AND_SCOPE",
+          "PROFESSIONAL_DUTIES_APPLY_INDEPENDENTLY"
+        ]
+      ],
+      "WITNESS": [
+        [
+          "TRUTHFUL_TESTIMONY_AND_PROTECTION",
+          "ACTUAL_WITNESS_STATUS",
+          "TESTIMONY_RIGHTS_AND_DUTIES_REQUIRE_APPLICABLE_PROCEDURE"
+        ]
+      ],
+      "EXPERT": [
+        [
+          "INDEPENDENT_EXPERT_OPINION",
+          "QUALIFIED_APPOINTMENT_AND_TASK",
+          "NO_INFERENCE_OF_EXPERT_FACT_FROM_JOB_NAME"
+        ]
+      ],
+      "COURT_OFFICIAL": [
+        [
+          "OFFICIAL_POWER_NOT_PRIVATE_ENTITLEMENT",
+          "CURRENT_LAWFUL_OFFICE_AND_DELEGATION",
+          "CHECK_STATUTORY_COMPETENCE_AND_PARTY_RIGHTS"
+        ]
+      ],
+      "PUBLIC_OFFICIAL": [
+        [
+          "OFFICIAL_POWER_NOT_PRIVATE_ENTITLEMENT",
+          "CURRENT_LAWFUL_OFFICE_AND_DELEGATION",
+          "CHECK_STATUTORY_COMPETENCE_AND_PARTY_RIGHTS"
+        ]
+      ],
+      "UNCLASSIFIED": [
+        [
+          "PARTICIPATION_RIGHTS_PENDING_IDENTITY",
+          "ORIGINAL_ROLE_AND_LEGAL_RELATION",
+          "PRESERVE_IDENTITY_AND_RIGHT_TO_REVIEW"
+        ]
+      ]
+    },
+    "terminal_gate": "EVERY_RIGHT_TO_REQUEST_AND_EVERY_ACTION_TO_ORIGIN_RIGHT_OR_EXPLICIT_UNKNOWN_GAP"
+  },
+  "human_right_master_contract": {
+    "origin": "PRE_EXISTING_RIGHT_AND_IDENTIFIABLE_PERSON",
+    "activation_order": [
+      "legal_relation_and_substantive_interest",
+      "all_party_and_nonparty_person_identities",
+      "statutory_authority_and_role_duties",
+      "actual_knowledge_instructions_and_choices",
+      "human_action_event_ledger",
+      "procedures_as_derived_actions",
+      "per_procedure_evidence_burden_and_proof",
+      "cross_procedure_transfer_and_initiation_threshold",
+      "official_disposition_and_legal_effect",
+      "claimant_procedural_attack_defense",
+      "parallel_liability",
+      "final_delivery"
+    ],
+    "identity_policy": "PERSON_ONLY_WITH_VERIFIED_CROSS_CASE_IDENTITY_OTHERWISE_UNMERGED_CANDIDATES",
+    "source_policy": "ONE_ACTOR_ACTION_ID_FOR_ALL_VIEWS_SOURCE_ROOT_DUPLICATES_NOT_INDEPENDENT_EVIDENCE",
+    "procedure_policy": "NO_FILING_OR_FORMAL_PROCEDURE_SHELL_MAY_FILTER_INITIAL_PEOPLE_RIGHTS_OR_ACTS",
+    "source_event_to_responsibility": "ALL_CANONICAL_HUMAN_ACT_IDS_GENERATE_SHARED_THREE_DOMAIN_EVENT_ROUTES",
+    "responsibility_domains": [
+      "PERSONAL_CRIMINAL",
+      "UNIT_CIVIL",
+      "ORGANIZATIONAL"
+    ],
+    "responsibility_stages": [
+      "intake",
+      "fact_network",
+      "liability",
+      "strategy",
+      "final_output"
+    ],
+    "termination_policy": "NO_SILENT_DROP_VERIFIED_OUTCOME_OR_VERIFIED_LEGAL_EXCLUSION_REQUIRED",
+    "status_anti_self_proof": "UNVERIFIED_KNOWLEDGE_INTENT_GUILT_RIGHT_VALIDITY_AND_COURT_LEGALITY_REMAIN_CANDIDATES",
+    "rights_terminal": "EACH_RIGHT_AND_EACH_REAL_ACTION_REACH_ACTOR_SOURCE_PROOF_NORM_RELIEF_AND_OPEN_DOMAIN_ROUTES",
+    "start_attack": "FILING_OBJECTION_COMPLAINT_EVIDENCE_APPLICATION_AND_PREPARATORY_CHOICE_ARE_PERSONS_STRATEGIC_ACTS_NOT_OFFICIAL_ADJUDICATION",
+    "foreign_scope": {
+      "multinational": "TRIGGER_FOREIGN_PROCEDURAL_REVIEW_WHEN_CASE_FACTS_RECORD_DISTINCT_NATIONALITIES",
+      "interregional": "HK_MACAU_TAIWAN_INDEPENDENT_FACT_DEPENDENT_PROCEDURE_ROUTE",
+      "domestic": "NO_UNCONDITIONAL_FOREIGN_SUBSTANTIVE_LAW_LOADING",
+      "legal_effect": "SOURCE_AND_APPLICABILITY_REVIEW_REQUIRED_NO_AUTOMATIC_FOREIGN_VERDICT"
+    },
+    "effectiveness": "CHECK_ORIGINAL_AUTHORITY_LEGAL_VERSION_ROLE_TENURE_AND_JURISDICTION",
+    "one_controller": "python scripts/choice_chain_core.py --input case.json --full",
+    "continuous_behavior_causality": "BY_CONFIRMED_PERSONAL_ID_OR_SHARED_ROOT_OR_EXPLICIT_SOURCE_LINK_ONLY",
+    "cross_case_transmission": "EVERY_CONNECTED_ACTION_REACHES_RIGHTS_PROOF_ORIGINAL_LAW_OPEN_THREE_DOMAINS_AND_FINAL_REQUEST",
+    "inference_boundary": "SAME_PERSON_SOURCE_OR_CHRONOLOGY_IS_INVESTIGATION_GATE_NOT_AUTOMATIC_KNOWLEDGE_INTENT_OR_COLLUSION",
+    "strategy_delivery": "EACH_MUTUAL_EDGE_HAS_SOURCE_ANCHOR_BOTH_CHOICES_RECIPROCAL_RIGHT_IDS_EVIDENCE_ROUTE_LAW_CANDIDATES_REMEDY_AND_THREE_ROUTES",
+    "source_text_first": "ORIGINAL_BEHAVIORAL_CONTEXT_PRECEDES_CODED_PROCEDURE_EVENT_LABEL",
+    "intra_action_capacity": "ONE_ORIGINAL_ACT_MANY_DISTINCT_PEOPLE_AGENT_INSTRUCTOR_DECIDER_EXECUTOR_WITNESS_WITHOUT_MERGING_AUTHORITY_OR_INTENT",
+    "maintenance_stack": [
+      "Python",
+      "English structured rules",
+      "JSON Schema 2020-12",
+      "verbatim Chinese legal sources"
+    ],
+    "exact_person_duty_liability": {
+      "execution": "RIGHT_PERSON_DUTY_OPERATOR_ACTION_NORM_STATUTORY_ELEMENT_EXACT_EVENT_LIABILITY_TO_CLAIMANT_REQUEST",
+      "project_routes": "INVENTORY_ONLY_NEVER_EXACT_ACTOR_ROUTE",
+      "person_duty_aggregate": "OWN_ACTOR_ALL_EVENTS_ONLY_WITH_EVENT_SPECIFIC_SUBGRAPH",
+      "norm_consequence": "SPECIFIC_ROUTE_AND_ACTUAL_ACTION_GUARDS_MUST_BE_REVIEWED_NO_AUTOMATIC_SANCTION",
+      "mutual_influence": "SAME_PERSON_OR_SAME_ORIGINAL_SOURCE_NEIGHBOR_EVIDENCE_FOR_KNOWLEDGE_AND_CHOICE_NOT_GUILT_TRANSFER",
+      "backtrace": "PER_ROUTE_BACK_TO_ACTOR_DUTY_LAW_ORIGINAL_EVIDENCE_AND_CONCRETE_REQUEST",
+      "fail_condition": "ANY_EVENT_LAW_DUTY_SANCTION_TERMINAL_SCOPE_CHANGE_OR_BRANCH_SUBSTITUTION"
+    }
+  },
+  "pdf_structural_order": {
+    "contract_id": "JWZ_PDF_ORDERED_DERIVATION_20261025",
+    "original_pdf": "结构分析(3).pdf",
+    "original_pdf_sha256": "92237c44150d873ebbad216a2973d161e2ed53c657c8c809c023470d58ad3fde",
+    "count": 13,
+    "source_position_is_primary_not_repeated_chinese_section_number": true,
+    "successor_must_inherit_every_completed_predecessor": true,
+    "no_downstream_activation_without_all_subitems": true,
+    "pass_does_not_establish_legal_merits": true,
+    "stages": [
+      {
+        "stage_id": "PDF01",
+        "index": 1,
+        "source_heading": "一",
+        "source_page": 1,
+        "title": "不是总结，而是重构问题",
+        "depends_on": [],
+        "required_subitems": [
+          "PDF01:claim_lock",
+          "PDF01:semantic_completion",
+          "PDF01:multi_intent_rewrite",
+          "PDF01:question_expansion",
+          "PDF01:true_dispute"
+        ]
+      },
+      {
+        "stage_id": "PDF02",
+        "index": 2,
+        "source_heading": "二",
+        "source_page": 1,
+        "title": "材料片段重新聚合",
+        "depends_on": [
+          "PDF01"
+        ],
+        "required_subitems": [
+          "PDF02:ranked_context",
+          "PDF02:adjacent_merge",
+          "PDF02:original_scope",
+          "PDF02:chronological_facts",
+          "PDF02:actors_law_relation"
+        ]
+      },
+      {
+        "stage_id": "PDF03",
+        "index": 3,
+        "source_heading": "三",
+        "source_page": 1,
+        "title": "复杂任务分解与来源独立性审计",
+        "depends_on": [
+          "PDF02"
+        ],
+        "required_subitems": [
+          "PDF03:subtask_graph",
+          "PDF03:factual_dependency",
+          "PDF03:independent_sources",
+          "PDF03:conflicting_sources",
+          "PDF03:original_recheck"
+        ]
+      },
+      {
+        "stage_id": "PDF04",
+        "index": 4,
+        "source_heading": "四",
+        "source_page": 1,
+        "title": "真实案件检验与五层论证",
+        "depends_on": [
+          "PDF03"
+        ],
+        "required_subitems": [
+          "PDF04:case_chronology",
+          "PDF04:true_issue",
+          "PDF04:transaction_characterization",
+          "PDF04:claim_formation",
+          "PDF04:abnormal_knowledge",
+          "PDF04:proof_action",
+          "PDF04:responsibility_review"
+        ]
+      },
+      {
+        "stage_id": "PDF05",
+        "index": 5,
+        "source_heading": "五",
+        "source_page": 2,
+        "title": "法条联想Clink",
+        "depends_on": [
+          "PDF04"
+        ],
+        "required_subitems": [
+          "PDF05:clause_links_case",
+          "PDF05:judicial_interpretation_links",
+          "PDF05:article_level_relation"
+        ]
+      },
+      {
+        "stage_id": "PDF06",
+        "index": 6,
+        "source_heading": "六",
+        "source_page": 2,
+        "title": "判决决定性节点反查",
+        "depends_on": [
+          "PDF05"
+        ],
+        "required_subitems": [
+          "PDF06:judgment_structure",
+          "PDF06:reverse_decisive_node",
+          "PDF06:original_facts_and_evidence"
+        ]
+      },
+      {
+        "stage_id": "PDF07",
+        "index": 7,
+        "source_heading": "六",
+        "source_page": 2,
+        "title": "法规历史效力变迁",
+        "depends_on": [
+          "PDF06"
+        ],
+        "required_subitems": [
+          "PDF07:historical_version",
+          "PDF07:asof_date_applicability",
+          "PDF07:new_old_comparison"
+        ]
+      },
+      {
+        "stage_id": "PDF08",
+        "index": 8,
+        "source_heading": "七",
+        "source_page": 2,
+        "title": "交叉责任并行",
+        "depends_on": [
+          "PDF07"
+        ],
+        "required_subitems": [
+          "PDF08:personal_criminal",
+          "PDF08:unit_civil",
+          "PDF08:organizational_role"
+        ]
+      },
+      {
+        "stage_id": "PDF09",
+        "index": 9,
+        "source_heading": "八",
+        "source_page": 2,
+        "title": "类案可比性与法院回应",
+        "depends_on": [
+          "PDF08"
+        ],
+        "required_subitems": [
+          "PDF09:case_matching",
+          "PDF09:behavioral_similarity",
+          "PDF09:legal_version_similarity",
+          "PDF09:key_issue_similarity",
+          "PDF09:official_case_reference"
+        ]
+      },
+      {
+        "stage_id": "PDF10",
+        "index": 10,
+        "source_heading": "九",
+        "source_page": 2,
+        "title": "多源观点共同命题与程序身份",
+        "depends_on": [
+          "PDF09"
+        ],
+        "required_subitems": [
+          "PDF10:multiple_opinions",
+          "PDF10:common_reasoning",
+          "PDF10:procedural_identity",
+          "PDF10:conditions_preserved"
+        ]
+      },
+      {
+        "stage_id": "PDF11",
+        "index": 11,
+        "source_heading": "十",
+        "source_page": 3,
+        "title": "责任全路径拓展",
+        "depends_on": [
+          "PDF10"
+        ],
+        "required_subitems": [
+          "PDF11:staff_authority",
+          "PDF11:actual_unit_behavior",
+          "PDF11:agency_or_reliance",
+          "PDF11:parallel_responsibility"
+        ]
+      },
+      {
+        "stage_id": "PDF12",
+        "index": 12,
+        "source_heading": "十一",
+        "source_page": 3,
+        "title": "实体策略与诉讼效果",
+        "depends_on": [
+          "PDF11"
+        ],
+        "required_subitems": [
+          "PDF12:protected_effect",
+          "PDF12:candidate_route_comparison",
+          "PDF12:evidentiary_advantage",
+          "PDF12:rebuttal",
+          "PDF12:procedural_action"
+        ]
+      },
+      {
+        "stage_id": "PDF13",
+        "index": 13,
+        "source_heading": "十二",
+        "source_page": 3,
+        "title": "防止正确术语错误归责",
+        "depends_on": [
+          "PDF12"
+        ],
+        "required_subitems": [
+          "PDF13:no_concept_substitution",
+          "PDF13:complete_network",
+          "PDF13:targeted_actions"
+        ]
+      }
+    ]
+  },
+  "fact_conditioned_relief_rules": {
+    "contract_id": "JWZ_ORIGINAL_FACT_TO_LAW_TO_RELIEF_V2_COMPLEX_GUIDING_CASES",
+    "policy": "CONJUNCTIVE_OBSERVED_ACTS_NOT_CLAIM_KEYWORD_OR_GUIDING_CASE_ID",
+    "rules": [
+      {
+        "id": "PARTIAL_PAYMENT_RETAINS_ORIGINAL_DEBT_AND_INDEPENDENT_SETTLEMENT_BREACH",
+        "required_terms": [
+          "和解",
+          "未依约"
+        ],
+        "at_least_one": [
+          "首期",
+          "300万元",
+          "部分履行"
+        ],
+        "law_at_event": [
+          "中华人民共和国合同法第6条",
+          "中华人民共和国合同法第114条"
+        ],
+        "successor_law": [
+          "中华人民共和国民法典第7条",
+          "中华人民共和国民法典第585条"
+        ],
+        "domains": [
+          "UNIT_CIVIL"
+        ],
+        "request": "依法请求执行未清偿的原生效债权，并依有效和解约定独立请求违约金；已付部分应抵扣实际清偿数额而非抵销全债",
+        "opposition": "对方可能以和解、部分付款、保全解除及违约金过高抗辩；逐项查明清偿额、约定、履行时点和诚信恶意",
+        "competent_body": "有管辖权的执行法院及违约金请求受诉法院",
+        "instrument": "原判执行申请／和解违约金请求及证据目录"
+      },
+      {
+        "id": "SUBROGATION_EXECUTION_TERMINATION_NOT_PAYMENT_OR_DEBT_EXTINCTION",
+        "required_terms": [
+          "代位权",
+          "终结本次执行"
+        ],
+        "at_least_one": [
+          "未实际清偿",
+          "未实际履行",
+          "未获清偿",
+          "未实际"
+        ],
+        "law_at_event": [
+          "最高人民法院关于适用〈中华人民共和国合同法〉若干问题的解释（一）第20条"
+        ],
+        "successor_law": [
+          "中华人民共和国民法典第537条"
+        ],
+        "domains": [
+          "UNIT_CIVIL"
+        ],
+        "request": "代位权执行终本但实际未受偿的，保全债权存续并核实剩余金额，依法向原债务人另行主张本金及相应利息",
+        "opposition": "对方可能主张代位权判决已使原债权消灭或重复诉讼；以实际清偿及终本裁定区分债权存续和双重受偿",
+        "competent_body": "依法有管辖权的民事法院",
+        "instrument": "原债务人给付之诉／执行终本及未清偿证据"
+      },
+      {
+        "id": "EARLIER_ENFORCEMENT_PRIORITY_NOTICE_PRESERVES_RIGHT_AT_TIME",
+        "required_terms": [
+          "优先受偿权",
+          "拍卖"
+        ],
+        "at_least_one": [
+          "联系函",
+          "执行法院",
+          "执行程序"
+        ],
+        "law_at_event": [
+          "中华人民共和国合同法第286条",
+          "建设工程价款优先受偿权相关行为时司法解释"
+        ],
+        "successor_law": [
+          "中华人民共和国民法典第807条"
+        ],
+        "domains": [
+          "UNIT_CIVIL"
+        ],
+        "request": "审查承包人此前向执行法院提出的优先受偿权主张及行为时除斥期间，申请确认该权利已经依法行使并参与价款分配",
+        "opposition": "发包人可能以起诉时间超过期限抗辩；应核执行法院接收早期联系函的真实日期、内容及权利主张效力",
+        "competent_body": "执行法院与有管辖权的民事法院",
+        "instrument": "优先受偿权主张确认／执行分配申请及既有送达凭据"
+      },
+      {
+        "id": "ABNORMAL_FUNDS_AND_RELATED_ACTORS_TRIGGER_ORIGINAL_EVIDENCE_INQUIRY",
+        "required_terms": [
+          "借款",
+          "转出"
+        ],
+        "at_least_one": [
+          "虚构",
+          "案外人",
+          "关联"
+        ],
+        "law_at_event": [
+          "中华人民共和国民事诉讼法行为时有效关于虚假诉讼制裁之条款"
+        ],
+        "successor_law": [
+          "中华人民共和国民事诉讼法现行相关规定（具体条款及版本待核）"
+        ],
+        "domains": [
+          "UNIT_CIVIL",
+          "ORGANIZATIONAL",
+          "PERSONAL_CRIMINAL"
+        ],
+        "request": "提出原始银行流水、关联人实际控制及共同代理身份调查，审查异常资金回流及诉讼请求矛盾；按独立要件分别请求民事制裁、损害救济及有权机关审查",
+        "opposition": "当事人可能以双方承认借款及已有转账作为真实性抗辩；追查资金最终流向、交易实质及独立证据，不把异常直接推定为犯罪",
+        "competent_body": "审理或再审法院；存在独立涉嫌犯罪线索时另核有权机关",
+        "instrument": "调查取证申请／虚假诉讼审查及民事程序救济申请"
+      },
+      {
+        "id": "CONCEALED_PUBLIC_OFFICE_BRIBE_AND_POST_DISCOVERY_RESTITUTION",
+        "required_terms": [
+          "职务便利",
+          "未实际出资",
+          "收受"
+        ],
+        "at_least_one": [
+          "合办公司",
+          "利润",
+          "低价购房"
+        ],
+        "law_at_event": [
+          "中华人民共和国刑法第三百八十五条第一款（核对应时版本）"
+        ],
+        "successor_law": [
+          "中华人民共和国刑法第三百八十五条第一款（核对现行版本）"
+        ],
+        "domains": [
+          "PERSONAL_CRIMINAL",
+          "ORGANIZATIONAL",
+          "UNIT_CIVIL"
+        ],
+        "request": "核查国家工作人员职权、请托与谋利、公司真实出资经营、利益转移及退还时动机；依法向有权机关提交受贿线索、追缴所得与关联单位履职/民事权益审查申请；事后掩饰性退还不当然消灭原犯罪责任，民事及组织归责另核独立构成",
+        "opposition": "被指向人员或辩方可能称真实合伙收益、已补价、未实际谋利；核实职务事项、出资记录、账簿、利益转移节点、补价时间及知悉被调查的独立材料，不能仅凭交易异常认定犯罪",
+        "competent_body": "依法具有职务犯罪调查及审判职权的监察、检察、审判机关，组织与民事责任另依管辖确定",
+        "instrument": "职务犯罪线索及原始账证调取申请／追赃及组织履职责任审查申请",
+        "require_event_connection": true
+      },
+      {
+        "id": "COVERT_ASSET_DIVERSION_AFTER_JUDGMENT_AND_PROSECUTION_SUPERVISION",
+        "required_terms": [
+          "生效判决",
+          "终结本次执行",
+          "银行汇票"
+        ],
+        "at_least_one": [
+          "背书转让",
+          "变更法定代表人",
+          "隐瞒到期收入"
+        ],
+        "law_at_event": [
+          "中华人民共和国刑法第三百一十三条（行为时有效版本及拒执要件待核）",
+          "人民检察院刑事诉讼规则立案监督条款（行为时版本待核）"
+        ],
+        "successor_law": [
+          "中华人民共和国刑法第三百一十三条（现行版本待核）"
+        ],
+        "domains": [
+          "PERSONAL_CRIMINAL",
+          "UNIT_CIVIL",
+          "ORGANIZATIONAL"
+        ],
+        "request": "核原生效判决、执行查控结果、企业更名及实控人、应收款银行汇票及背书最终去向；既争取恢复执行/追索单位债务，亦就涉嫌拒执依法提请刑事立案监督；对经营者个人与企业责任分别审查",
+        "opposition": "对方可能称终本意味着无财产、汇票是合法经营结算、负责人更换属于正常经营；核原件与裁判生效时间、冻结通知、真实应收款、实控链和执行能力，不凭汇票单一形式推定犯罪",
+        "competent_body": "执行法院及有权公安机关、人民检察院",
+        "instrument": "恢复执行与财产调查申请／涉嫌拒执线索及不立案监督申请",
+        "required_typed_terms": [
+          {
+            "term": "银行汇票",
+            "event_type": "CONTRACT_PERFORMANCE"
+          },
+          {
+            "term": "背书转让",
+            "event_type": "CONTRACT_PERFORMANCE"
+          }
+        ],
+        "require_event_connection": true,
+        "require_distinct_typed_actions": true
+      },
+      {
+        "id": "FALSE_CIVIL_LITIGATION_JUDICIAL_BRIBERY_PARALLEL_CORRECTION",
+        "required_terms": [
+          "虚假诉讼",
+          "不予立案",
+          "受贿"
+        ],
+        "at_least_one": [
+          "民事判决",
+          "撤销虚假民事判决",
+          "审判人员"
+        ],
+        "law_at_event": [
+          "中华人民共和国民事诉讼法行为时虚假诉讼及再审监督条款待核",
+          "中华人民共和国刑法第三百零七条之一及受贿罪相关条款（行为时生效版本待核）"
+        ],
+        "successor_law": [
+          "中华人民共和国民事诉讼法现行审判监督及程序救济条款待核",
+          "最高人民法院关于审理涉及刑事犯罪的民事纠纷案件若干问题的规定第三至五条（2026-09-22施行；仅满足现行适用条件时用）"
+        ],
+        "domains": [
+          "PERSONAL_CRIMINAL",
+          "UNIT_CIVIL",
+          "ORGANIZATIONAL"
+        ],
+        "request": "对涉虚假诉讼与司法人员受贿的独立行为、单位受损和不立案理由分轨核实；依法提请检察立案监督、民事审判监督与执行财产保全纠正、岗位责任审查，不以一项刑事定性掩盖单位损失及民事救济",
+        "opposition": "对方可能以已有民事裁判或商事争议否认刑事线索；核虚构基础债权、申请行为、审判人员个体行为、收受财物证据及检察立案监督记录，不凭相邻案卷推定共谋",
+        "competent_body": "有权人民检察院、相关法院及纪检监察或职务犯罪调查机关（须逐项核权限）",
+        "instrument": "刑事立案监督申请／虚假诉讼检察监督与再审救济申请／审判人员履职线索报告",
+        "require_event_connection": true
+      },
+      {
+        "id": "CONTRACT_PERFORMANCE_NEGATES_UNSUPPORTED_FRAUD_CHARGE_NOT_CIVIL_DEBT",
+        "required_terms": [
+          "建设工程施工合同",
+          "合同诈骗",
+          "项目审批"
+        ],
+        "at_least_one": [
+          "投入",
+          "实际经营",
+          "补充协议"
+        ],
+        "law_at_event": [
+          "中华人民共和国刑法第二百二十四条（签约及追诉时版本待核）",
+          "人民检察院刑事诉讼规则立案监督条款（行为时版本待核）"
+        ],
+        "successor_law": [
+          "中华人民共和国刑法第二百二十四条（现行版本核对）",
+          "最高人民法院关于审理涉及刑事犯罪的民事纠纷案件若干问题的规定第三至五条（2026-09-22施行；不得溯及2010年签约）"
+        ],
+        "domains": [
+          "PERSONAL_CRIMINAL",
+          "UNIT_CIVIL",
+          "ORGANIZATIONAL"
+        ],
+        "request": "审核真实工程项目、项目审批、履约能力、工程投入和保证金用途；对明显不符合非法占有目的的错误刑事立案依法申请检察撤案监督，同时保留保证金返还等民事请求、合同违约救济及监督侦查挂案程序",
+        "opposition": "一方可能以保证金未返还证明诈骗，另一方可能以工程真实免除民事债务；分别核非法占有目的与公司民事债务，审查签约时认知、钱款流向及后续持续侦查情况",
+        "competent_body": "有权人民检察院（刑事立案监督）、公安机关（撤案或继续侦查）及有管辖权的民事法院",
+        "instrument": "监督撤销错误刑事立案申请／工程履行账证调取及保证金返还民事请求",
+        "require_event_connection": true
+      },
+      {
+        "id": "MILITARY_AIRPORT_PARTIAL_ADMIN_DUTY_TO_JUDICIAL_PUBLIC_INTEREST",
+        "required_terms": [
+          "军用机场",
+          "检察建议",
+          "仍有",
+          "行政公益诉讼"
+        ],
+        "at_least_one": [
+          "净空",
+          "养鸽放飞"
+        ],
+        "required_typed_terms": [
+          {
+            "term": "检察建议",
+            "event_type": "SUBMIT_PLEADING"
+          },
+          {
+            "term": "行政公益诉讼",
+            "event_type": "FILE_CLAIM"
+          }
+        ],
+        "required_actor_role_conjunctions": [
+          {
+            "term": "军用机场",
+            "role_any": [
+              "军事检察院检察官"
+            ]
+          },
+          {
+            "term": "仍有",
+            "role_any": [
+              "镇政府行政工作人员"
+            ]
+          }
+        ],
+        "require_event_connection": true,
+        "require_distinct_typed_actions": true,
+        "law_at_event": [
+          "行政诉讼法第二十五条第四款（具体版本待核）",
+          "人民检察院公益诉讼办案规则及军事设施保护相关原文（行为时版本待核）"
+        ],
+        "successor_law": [
+          "现行行政公益诉讼、军事设施净空保护规范（版本及权限待核）"
+        ],
+        "domains": [
+          "ORGANIZATIONAL",
+          "UNIT_CIVIL",
+          "PERSONAL_CRIMINAL"
+        ],
+        "request": "军地检察机关提出检察建议后，若具体地方政府仍未全面履行机场净空保护职责，按法定管辖请求行政公益诉讼判令全面履职及后续监督；军事检察机关依法协作，原民刑责任仅在独立构成成立时继续审查",
+        "opposition": "对方可能称已有部分整改或已有检察建议；对照持续风险、法定监管手段、起诉资格及行政公益损害，不把公共利益保护误构为地方人员犯罪",
+        "competent_body": "有权地方检察机关、军事检察机关按协作权限、行政公益诉讼受诉法院",
+        "instrument": "行政公益诉讼起诉书、检察建议履职追踪与军地协作原件"
+      },
+      {
+        "id": "FORGED_SOLDIER_ID_TO_EVADE_CIVIL_LIMIT_WITH_SEPARATE_CRIMINAL_REVIEW",
+        "required_terms": [
+          "限制消费令",
+          "伪造军官证",
+          "立案监督"
+        ],
+        "at_least_one": [
+          "冒充军人",
+          "军人保障卡"
+        ],
+        "required_typed_terms": [
+          {
+            "term": "伪造军官证",
+            "event_type": "INSTITUTION_ACT"
+          },
+          {
+            "term": "立案监督",
+            "event_type": "PROCEDURAL_DECISION"
+          }
+        ],
+        "required_actor_role_conjunctions": [
+          {
+            "term": "伪造军官证",
+            "role_any": [
+              "社会企业负责人"
+            ]
+          }
+        ],
+        "require_event_connection": true,
+        "require_distinct_typed_actions": true,
+        "law_at_event": [
+          "刑法第三百七十五条等有关武装部队证件犯罪条款（行为时有效版本及准确罪名待核）",
+          "刑事诉讼法立案监督有关条款（当时版本待核）"
+        ],
+        "successor_law": [
+          "现行刑法及刑诉法对应条款（有效版本待核）"
+        ],
+        "domains": [
+          "PERSONAL_CRIMINAL",
+          "UNIT_CIVIL",
+          "ORGANIZATIONAL"
+        ],
+        "request": "民事限制消费令后购买、使用假军官证应分别核实行为主体、主观故意、文书真伪、乘机记录及刑事立案监督；民事清偿与执行措施独立保留；不得推定伪造证件者具有现役军人身份、自动移交军事纪律机关",
+        "opposition": "行为人或称仅购买纪念证件、行政处分已足够或债务已经解决；核原证真伪、购证记录、乘机次数、执行送达及刑事立案合法程序",
+        "competent_body": "有权普通公安、检察及人民法院；军事管辖需独立身份和权限证据",
+        "instrument": "执行限制消费材料、伪造证件真伪核验、立案监督申请及民事执行跟踪"
+      },
+      {
+        "id": "REAL_ACTIVE_SOLDIER_CIVIL_INJURY_MILITARY_PROCURACY_SUPPORT_LAWSUIT",
+        "required_terms": [
+          "现役军人",
+          "拒绝理赔",
+          "支持起诉"
+        ],
+        "at_least_one": [
+          "伤残",
+          "交通事故",
+          "损害赔偿"
+        ],
+        "required_typed_terms": [
+          {
+            "term": "支持起诉意见书",
+            "event_type": "SUBMIT_PLEADING"
+          }
+        ],
+        "required_actor_role_conjunctions": [
+          {
+            "term": "现役军人",
+            "role_any": [
+              "现役军人"
+            ]
+          },
+          {
+            "term": "支持起诉",
+            "role_any": [
+              "军事检察院检察官"
+            ]
+          }
+        ],
+        "require_event_connection": true,
+        "law_at_event": [
+          "民法典侵权责任编及道路交通安全法、保险法相应行为时条款待核",
+          "民事支持起诉及军地检察协作权限有效规范待核"
+        ],
+        "successor_law": [
+          "现行侵权责任、保险理赔及民事检察支持起诉规范（逐条核验）"
+        ],
+        "domains": [
+          "UNIT_CIVIL",
+          "ORGANIZATIONAL",
+          "PERSONAL_CRIMINAL"
+        ],
+        "request": "对现役军人事故损失和保险拒赔先保全伤情、保险合同、责任认定及理赔记录；依法争取民事赔偿、检察支持起诉、军地协调及调解落实，不因受害人服役身份生成军事纪律或军队保卫侦查的刑事申请",
+        "opposition": "责任方或称赔偿额度有误、责任不在保险范围或已完成调解；核保单、责任、损失、和解履行及不得重复受偿，不将拒赔自动评价为犯罪",
+        "competent_body": "民事受诉法院、依法可支持起诉的军地检察机关、适格保险人",
+        "instrument": "民事支持起诉申请、伤情与保险原件调取、赔偿请求及履行核验"
+      },
+      {
+        "id": "EXECUTION_TRANSFER_WITH_GOV_ASSISTANCE_AND_COURT_INACTION_PARALLEL_REMEDY",
+        "required_terms": [
+          "协助执行通知书",
+          "未履行协助执行",
+          "执行人员",
+          "拒不执行判决"
+        ],
+        "at_least_one": [
+          "征迁补偿款",
+          "拆迁补偿款",
+          "转移财产"
+        ],
+        "required_typed_terms": [
+          {
+            "term": "协助执行通知书",
+            "event_type": "PROCEDURAL_DECISION"
+          },
+          {
+            "term": "未履行协助执行",
+            "event_type": "INSTITUTION_ACT"
+          }
+        ],
+        "required_actor_role_conjunctions": [
+          {
+            "term": "未履行协助执行",
+            "role_any": [
+              "街道办事处工作人员"
+            ]
+          },
+          {
+            "term": "执行人员",
+            "role_any": [
+              "人民法院执行人员"
+            ]
+          }
+        ],
+        "require_event_connection": true,
+        "require_distinct_typed_actions": true,
+        "law_at_event": [
+          "中华人民共和国刑法第313条（行为时有效版本待核）",
+          "中华人民共和国民事诉讼法2017年修正第210、235条及行为时执行协助规范（逐项待核）"
+        ],
+        "successor_law": [
+          "中华人民共和国民事诉讼法2023年修正第221、246条等现行相关条款（依适用条件核实）"
+        ],
+        "domains": [
+          "UNIT_CIVIL",
+          "PERSONAL_CRIMINAL",
+          "ORGANIZATIONAL"
+        ],
+        "request": "银行流水显示民事执行款项经案外账户转移，法院已发协助执行通知书而具体行政机关未履行，执行人员亦未及时追回或移送线索时，应并行审查继续追缴执行款、债务人拒执刑事线索、对执行人员消极履职的监督和对行政机关协助义务的检察建议；不得从个别怠职自动推定受贿、徇私或共同犯罪",
+        "opposition": "对方可能称委托案外人收款合法、法院已终本或追缴款项已返还；逐时核判决生效、协助执行送达、资金最终控制、追缴、怠于执行及独立主观证据；履行后不当然抹除旧责任",
+        "competent_body": "执行法院、有权人民检察院、依法有管辖权的普通公安机关及协助执行行政机关",
+        "instrument": "民事执行监督及追回款申请、涉嫌拒执刑事立案监督申请、协助执行机关履职监督建议"
+      },
+      {
+        "id": "FAKE_COURT_DOC_AND_NONEXISTENT_PROCEDURE_VERIFICATION",
+        "required_terms": [
+          "法院"
+        ],
+        "at_least_one": [
+          "伪造",
+          "自行编造",
+          "虚构",
+          "假的",
+          "虚假"
+        ],
+        "required_typed_terms": [
+          {
+            "event_type": "CHANGE_FACT_ACCOUNT",
+            "term": "法院"
+          },
+          {
+            "event_type": "SUBMIT_EXHIBIT",
+            "term": "法院"
+          }
+        ],
+        "require_distinct_typed_actions": true,
+        "require_event_connection": true,
+        "law_at_event": [
+          "中华人民共和国刑法第二百八十条第一款",
+          "中华人民共和国刑法第二百六十六条",
+          "行为时适用的民事诉讼法立案、送达、裁判文书制作及执行规定（条款核证）"
+        ],
+        "successor_law": [
+          "刑法第二百八十条第一款",
+          "刑法第二百六十六条",
+          "现行民事诉讼法与司法文书、电子用印管理规范（有效版本核证）"
+        ],
+        "domains": [
+          "PERSONAL_CRIMINAL",
+          "UNIT_CIVIL",
+          "ORGANIZATIONAL"
+        ],
+        "request": "逐份核验案号、法院立案及审判系统记录、真实开庭笔录、送达回证、电子用印与签章、调解/判决原件；对不存在的所谓裁判不得按真实生效裁判请求再审或执行；另行请求伪造公文与诈骗线索审查及相应财产返还赔偿，真实另案单独保留",
+        "opposition": "对方可能以文书复印件、假电子章、事后补立案、退费或谅解辩称程序真实或责任已灭；按行为发生先后比对法院原始档案及来源，事后真实诉讼不追认先前伪造行为；犯罪与各类民事责任分审",
+        "competent_body": "被冒用名义的人民法院核查文书真实性；有管辖权公安、检察机关审查犯罪线索；适格民事法院审理财产返还和赔偿",
+        "instrument": "司法程序与公文真实性核验申请／伪造公文及诈骗线索材料／独立民事返还赔偿请求"
+      }
+    ],
+    "parasitic_weight_contract": {
+      "baseline": "JWZ_APPROVED_ORIGINAL_RIGHT_ACT_LAW_LEDGER_ONLY",
+      "weight_on": "matched_original_acts_typed_behaviors_exact_role_and_proven_event_connection",
+      "cannot_change": [
+        "original_case_claim",
+        "action_ids",
+        "actor_ids",
+        "original_rights",
+        "three_liability_domains",
+        "five_stage_route_ids",
+        "pdf_13_stage_dependencies"
+      ],
+      "effective_scope": "rank_optional_candidates_only_not_law_or_court_finding",
+      "no_source_multiplication": true,
+      "never_skip_pending_liability": true,
+      "scoring_weights": {
+        "distinct_original_act": 1,
+        "typed_behavior_conjunct": 4,
+        "exact_actor_role_conjunct": 3,
+        "verified_event_connection": 3,
+        "original_act_cap": 6
+      },
+      "calibration_scope": "2026-10-25 synthetic source-independence and route-conservation regression; candidate order only",
+      "weight_change_never_changes_domain_or_path_state": true
+    }
+  },
+  "criminal_charge_sentence_calibration": {
+    "rule_id": "CHARGE_PERSON_ERA_SENTENCE_RECONCILIATION_20261025",
+    "actor_acts_and_effective_law_must_precede_sentencing": true,
+    "published_disposition_must_be_held_out_of_engine_input": true,
+    "all_minima_conditional_not_automatic_guilt": true,
+    "same_case_or_explicit_evidenced_identity_only": true,
+    "judicial_cases": [
+      {
+        "code": "OFFICE_ABUSE",
+        "charge_zh": "滥用职权罪",
+        "article": "中华人民共和国刑法第三百九十七条",
+        "source_url": "https://hrss.jl.gov.cn/flfg/gjflfg/201609/t20160901_2424592.html",
+        "needed": [
+          [
+            "利用职务",
+            "职务便利",
+            "法院副院长"
+          ],
+          [
+            "虚假",
+            "虚构",
+            "伪造"
+          ],
+          [
+            "调解书",
+            "裁判",
+            "判决"
+          ],
+          [
+            "损失",
+            "违规",
+            "低价过户"
+          ]
+        ],
+        "official_role": [
+          "审判",
+          "法官",
+          "副院长",
+          "法院工作人员"
+        ],
+        "min_actions": 3,
+        "available_at": "1997-10-01",
+        "punishment_if_aggravated": {
+          "min_months": 36,
+          "max_months": 84,
+          "basis": "397条一般情节特别严重，若徇私舞弊另查5至10年分支"
+        },
+        "caveat": "需核定国家机关工作人员身份、职权内行为、损害及因果，不能以虚假调解书当然归罪",
+        "historical_statutory_tiers": [
+          {
+            "valid_from": "1997-10-01",
+            "valid_before": null,
+            "law_version": "刑法第三百九十七条",
+            "conditions": "情节特别严重且不适用徇私舞弊分款",
+            "imprisonment_months_min": 36,
+            "imprisonment_months_max": 84,
+            "source_url": "https://hrss.jl.gov.cn/flfg/gjflfg/201609/t20160901_2424592.html"
+          },
+          {
+            "valid_from": "1997-10-01",
+            "valid_before": null,
+            "law_version": "刑法第三百九十七条",
+            "conditions": "徇私舞弊情节特别严重，另须单独证成",
+            "imprisonment_months_min": 60,
+            "imprisonment_months_max": 120,
+            "source_url": "https://hrss.jl.gov.cn/flfg/gjflfg/201609/t20160901_2424592.html"
+          }
+        ],
+        "statutory_sentence_catalog": [
+          {
+            "tier_id": "397_GENERAL",
+            "valid_from": "1997-10-01",
+            "valid_before": null,
+            "law_version": "刑法第397条第1款",
+            "conditions": "滥用职权且致重大损失，一般档",
+            "imprisonment_months_min": 6,
+            "imprisonment_months_max": 36,
+            "other_lawful_penalty_types": [
+              "拘役"
+            ],
+            "official_source_url": "https://hrss.jl.gov.cn/flfg/gjflfg/201609/t20160901_2424592.html",
+            "statutory_option_only_not_predicted_tier": true
+          },
+          {
+            "tier_id": "397_SERIOUS",
+            "valid_from": "1997-10-01",
+            "valid_before": null,
+            "law_version": "刑法第397条第1款",
+            "conditions": "情节特别严重",
+            "imprisonment_months_min": 36,
+            "imprisonment_months_max": 84,
+            "other_lawful_penalty_types": [],
+            "official_source_url": "https://hrss.jl.gov.cn/flfg/gjflfg/201609/t20160901_2424592.html",
+            "statutory_option_only_not_predicted_tier": true
+          },
+          {
+            "tier_id": "397_SELF_INTEREST",
+            "valid_from": "1997-10-01",
+            "valid_before": null,
+            "law_version": "刑法第397条第2款",
+            "conditions": "徇私舞弊实施前款行为，独立核实主观情节",
+            "imprisonment_months_min": 6,
+            "imprisonment_months_max": 60,
+            "other_lawful_penalty_types": [
+              "拘役"
+            ],
+            "official_source_url": "https://hrss.jl.gov.cn/flfg/gjflfg/201609/t20160901_2424592.html",
+            "statutory_option_only_not_predicted_tier": true
+          },
+          {
+            "tier_id": "397_SELF_INTEREST_SERIOUS",
+            "valid_from": "1997-10-01",
+            "valid_before": null,
+            "law_version": "刑法第397条第2款",
+            "conditions": "徇私舞弊且情节特别严重",
+            "imprisonment_months_min": 60,
+            "imprisonment_months_max": 120,
+            "other_lawful_penalty_types": [],
+            "official_source_url": "https://hrss.jl.gov.cn/flfg/gjflfg/201609/t20160901_2424592.html",
+            "statutory_option_only_not_predicted_tier": true
+          }
+        ]
+      },
+      {
+        "code": "ACCEPT_BRIBE",
+        "charge_zh": "受贿罪",
+        "article": "中华人民共和国刑法第三百八十五、三百八十六、三百八十三条",
+        "source_url": "https://www.audit.gov.cn/n7/n34/n58/c109675/content.html",
+        "needed": [
+          [
+            "收受",
+            "非法收受"
+          ],
+          [
+            "财物",
+            "款项",
+            "贿赂"
+          ]
+        ],
+        "official_role": [
+          "审判",
+          "法官",
+          "副院长",
+          "国家工作人员",
+          "行政机关工作人员"
+        ],
+        "min_actions": 1,
+        "available_at": "1997-10-01",
+        "punishment_if_aggravated": null,
+        "caveat": "受贿数额及徇私情节、行为时383条版本缺失不得给出貌似精确的法定区间",
+        "statutory_sentence_catalog": [
+          {
+            "tier_id": "383_1997_UNDER_5000",
+            "valid_from": "1997-10-01",
+            "valid_before": "2015-11-01",
+            "law_version": "1997年刑法第383条（第386条转引）",
+            "conditions": "受贿数额不满五千元且情节较重",
+            "imprisonment_months_min": 6,
+            "imprisonment_months_max": 24,
+            "other_lawful_penalty_types": [
+              "拘役"
+            ],
+            "official_source_url": "https://www.spp.gov.cn/spp/fl/201802/t20180206_364975.shtml",
+            "statutory_option_only_not_predicted_tier": true
+          },
+          {
+            "tier_id": "383_1997_5K_50K",
+            "valid_from": "1997-10-01",
+            "valid_before": "2015-11-01",
+            "law_version": "1997年刑法第383条（第386条转引）",
+            "conditions": "受贿数额五千元以上、不满五万元",
+            "imprisonment_months_min": 12,
+            "imprisonment_months_max": 84,
+            "other_lawful_penalty_types": [
+              "可以依法适用减轻等法定情形"
+            ],
+            "official_source_url": "https://www.spp.gov.cn/spp/fl/201802/t20180206_364975.shtml",
+            "statutory_option_only_not_predicted_tier": true
+          },
+          {
+            "tier_id": "383_1997_5K_50K_AGGR",
+            "valid_from": "1997-10-01",
+            "valid_before": "2015-11-01",
+            "law_version": "1997年刑法第383条（第386条转引）",
+            "conditions": "五千元以上不满五万元且情节严重",
+            "imprisonment_months_min": 84,
+            "imprisonment_months_max": 120,
+            "other_lawful_penalty_types": [],
+            "official_source_url": "https://www.spp.gov.cn/spp/fl/201802/t20180206_364975.shtml",
+            "statutory_option_only_not_predicted_tier": true
+          },
+          {
+            "tier_id": "383_1997_50K_100K",
+            "valid_from": "1997-10-01",
+            "valid_before": "2015-11-01",
+            "law_version": "1997年刑法第383条（第386条转引）",
+            "conditions": "五万元以上、不满十万元",
+            "imprisonment_months_min": 60,
+            "imprisonment_months_max": 180,
+            "other_lawful_penalty_types": [
+              "情节特别严重可无期徒刑",
+              "可以并处没收财产"
+            ],
+            "official_source_url": "https://www.spp.gov.cn/spp/fl/201802/t20180206_364975.shtml",
+            "statutory_option_only_not_predicted_tier": true,
+            "fixed_term_upper_bound_from_criminal_law_art45": true
+          },
+          {
+            "tier_id": "383_1997_100K_PLUS",
+            "valid_from": "1997-10-01",
+            "valid_before": "2015-11-01",
+            "law_version": "1997年刑法第383条（第386条转引）",
+            "conditions": "十万元以上",
+            "imprisonment_months_min": 120,
+            "imprisonment_months_max": 180,
+            "other_lawful_penalty_types": [
+              "无期徒刑",
+              "情节特别严重可死刑",
+              "没收财产"
+            ],
+            "official_source_url": "https://www.spp.gov.cn/spp/fl/201802/t20180206_364975.shtml",
+            "statutory_option_only_not_predicted_tier": true,
+            "fixed_term_upper_bound_from_criminal_law_art45": true
+          },
+          {
+            "tier_id": "383_2015_LARGE",
+            "valid_from": "2015-11-01",
+            "valid_before": null,
+            "law_version": "2015刑法修正案（九）第383条（第386条转引）",
+            "conditions": "数额较大或者其他较重情节；具体阈值另查行为时解释",
+            "imprisonment_months_min": 6,
+            "imprisonment_months_max": 36,
+            "other_lawful_penalty_types": [
+              "拘役",
+              "并处罚金"
+            ],
+            "official_source_url": "https://www.cac.gov.cn/2015-09/02/c_1116453392.htm",
+            "statutory_option_only_not_predicted_tier": true,
+            "interpretation_after_2016_04_18": "https://www.court.gov.cn/fabu/xiangqing/19612.html"
+          },
+          {
+            "tier_id": "383_2015_HUGE",
+            "valid_from": "2015-11-01",
+            "valid_before": null,
+            "law_version": "2015刑法修正案（九）第383条（第386条转引）",
+            "conditions": "数额巨大或者其他严重情节",
+            "imprisonment_months_min": 36,
+            "imprisonment_months_max": 120,
+            "other_lawful_penalty_types": [
+              "罚金",
+              "没收财产"
+            ],
+            "official_source_url": "https://www.cac.gov.cn/2015-09/02/c_1116453392.htm",
+            "statutory_option_only_not_predicted_tier": true,
+            "interpretation_after_2016_04_18": "https://www.court.gov.cn/fabu/xiangqing/19612.html"
+          },
+          {
+            "tier_id": "383_2015_EXTREME",
+            "valid_from": "2015-11-01",
+            "valid_before": null,
+            "law_version": "2015刑法修正案（九）第383条（第386条转引）",
+            "conditions": "数额特别巨大或者其他特别严重情节",
+            "imprisonment_months_min": 120,
+            "imprisonment_months_max": 180,
+            "other_lawful_penalty_types": [
+              "无期徒刑",
+              "罚金",
+              "没收财产"
+            ],
+            "official_source_url": "https://www.cac.gov.cn/2015-09/02/c_1116453392.htm",
+            "statutory_option_only_not_predicted_tier": true,
+            "fixed_term_upper_bound_from_criminal_law_art45": true,
+            "interpretation_after_2016_04_18": "https://www.court.gov.cn/fabu/xiangqing/19612.html"
+          },
+          {
+            "tier_id": "383_2015_DEATH_EXCEPTION",
+            "valid_from": "2015-11-01",
+            "valid_before": null,
+            "law_version": "2015刑法修正案（九）第383条（第386条转引）",
+            "conditions": "数额特别巨大并造成国家和人民利益特别重大损失等极严法定条件",
+            "imprisonment_months_min": null,
+            "imprisonment_months_max": null,
+            "other_lawful_penalty_types": [
+              "无期徒刑",
+              "死刑",
+              "没收财产"
+            ],
+            "official_source_url": "https://www.cac.gov.cn/2015-09/02/c_1116453392.htm",
+            "statutory_option_only_not_predicted_tier": true,
+            "extreme_exception_requires_strict_separate_elements": true,
+            "interpretation_after_2016_04_18": "https://www.court.gov.cn/fabu/xiangqing/19612.html"
+          }
+        ]
+      },
+      {
+        "code": "PROJECT_FRAUD",
+        "charge_zh": "诈骗罪",
+        "article": "中华人民共和国刑法第二百六十六条",
+        "source_url": "https://www.spp.gov.cn/spp/fl/201802/t20180206_364975.shtml",
+        "needed": [
+          [
+            "伪造",
+            "虚增"
+          ],
+          [
+            "工程量",
+            "工程款",
+            "工程造价"
+          ],
+          [
+            "强制执行",
+            "划扣",
+            "执行款"
+          ]
+        ],
+        "official_role": [],
+        "min_actions": 2,
+        "available_at": "1997-10-01",
+        "punishment_if_aggravated": null,
+        "caveat": "只有原始欺骗—错误处分—财产损失链和非法占有目的获得证明后才认定诈骗；公开金额不能直接充当定罪金额",
+        "statutory_sentence_catalog": [
+          {
+            "tier_id": "266_LARGE",
+            "valid_from": "1997-10-01",
+            "valid_before": null,
+            "law_version": "刑法第266条",
+            "conditions": "诈骗数额较大",
+            "imprisonment_months_min": 6,
+            "imprisonment_months_max": 36,
+            "other_lawful_penalty_types": [
+              "拘役",
+              "管制",
+              "并处或者单处罚金"
+            ],
+            "official_source_url": "https://www.spp.gov.cn/spp/fl/201802/t20180206_364975.shtml",
+            "statutory_option_only_not_predicted_tier": true
+          },
+          {
+            "tier_id": "266_HUGE",
+            "valid_from": "1997-10-01",
+            "valid_before": null,
+            "law_version": "刑法第266条",
+            "conditions": "数额巨大或者其他严重情节",
+            "imprisonment_months_min": 36,
+            "imprisonment_months_max": 120,
+            "other_lawful_penalty_types": [
+              "并处罚金"
+            ],
+            "official_source_url": "https://www.spp.gov.cn/spp/fl/201802/t20180206_364975.shtml",
+            "statutory_option_only_not_predicted_tier": true
+          },
+          {
+            "tier_id": "266_EXTREMELY_HUGE",
+            "valid_from": "1997-10-01",
+            "valid_before": null,
+            "law_version": "刑法第266条",
+            "conditions": "数额特别巨大或者其他特别严重情节",
+            "imprisonment_months_min": 120,
+            "imprisonment_months_max": 180,
+            "other_lawful_penalty_types": [
+              "无期徒刑",
+              "罚金",
+              "没收财产"
+            ],
+            "official_source_url": "https://www.spp.gov.cn/spp/fl/201802/t20180206_364975.shtml",
+            "statutory_option_only_not_predicted_tier": true,
+            "over_ten_years_or_life": true,
+            "fixed_term_upper_bound_from_criminal_law_art45": true
+          }
+        ]
+      },
+      {
+        "code": "FALSE_LITIGATION",
+        "charge_zh": "虚假诉讼罪",
+        "article": "中华人民共和国刑法第三百零七条之一",
+        "source_url": "https://www.court.gov.cn/zixun/xiangqing/120671.html",
+        "needed": [
+          [
+            "捏造",
+            "伪造",
+            "虚构"
+          ],
+          [
+            "提起诉讼",
+            "起诉",
+            "诉讼"
+          ]
+        ],
+        "official_role": [],
+        "min_actions": 1,
+        "available_at": "2015-11-01",
+        "requires_dated_new_filing": true,
+        "punishment_if_aggravated": {
+          "min_months": 0,
+          "max_months": 36,
+          "basis": "307条之一普通情节，严重情节另审36至84个月"
+        },
+        "caveat": "2015-11-01之前的起诉不得直接适用新增虚假诉讼罪；另审旧法其他可能罪名及从旧兼从轻",
+        "statutory_sentence_catalog": [
+          {
+            "tier_id": "307_1_GENERAL",
+            "valid_from": "2015-11-01",
+            "valid_before": null,
+            "law_version": "2015刑法修正案（九）第307条之一",
+            "conditions": "以捏造事实提起民事诉讼且妨害司法秩序或者严重侵害他人合法权益",
+            "imprisonment_months_min": 6,
+            "imprisonment_months_max": 36,
+            "other_lawful_penalty_types": [
+              "拘役",
+              "管制",
+              "罚金"
+            ],
+            "official_source_url": "https://www.cac.gov.cn/2015-09/02/c_1116453392.htm",
+            "statutory_option_only_not_predicted_tier": true
+          },
+          {
+            "tier_id": "307_1_SERIOUS",
+            "valid_from": "2015-11-01",
+            "valid_before": null,
+            "law_version": "2015刑法修正案（九）第307条之一",
+            "conditions": "情节严重",
+            "imprisonment_months_min": 36,
+            "imprisonment_months_max": 84,
+            "other_lawful_penalty_types": [
+              "罚金"
+            ],
+            "official_source_url": "https://www.cac.gov.cn/2015-09/02/c_1116453392.htm",
+            "statutory_option_only_not_predicted_tier": true
+          }
+        ]
+      },
+      {
+        "code": "REFUSE_EXECUTION",
+        "charge_zh": "拒不执行判决、裁定罪",
+        "article": "中华人民共和国刑法第三百一十三条",
+        "source_url": "https://www.sdcourt.gov.cn/taxtfy/368956/368957/11424080/index.html",
+        "needed": [
+          [
+            "执行裁定",
+            "协助执行通知",
+            "生效裁判"
+          ],
+          [
+            "转移",
+            "隐藏"
+          ],
+          [
+            "补偿款",
+            "征迁",
+            "征收"
+          ]
+        ],
+        "official_role": [],
+        "min_actions": 2,
+        "available_at": "1997-10-01",
+        "punishment_if_aggravated": {
+          "min_months": 0,
+          "max_months": 36,
+          "basis": "313条情节严重，2015年后特别严重可按更高档；逐时点核验"
+        },
+        "caveat": "应查有能力履行而拒绝、法律生效、财产控制、转移行为及严重程度；程序失职另由其行为人审查",
+        "historical_statutory_tiers": [
+          {
+            "valid_from": "1997-10-01",
+            "valid_before": "2015-11-01",
+            "law_version": "刑法第三百一十三条（刑法修正案九以前）",
+            "conditions": "情节严重、负有执行义务、确有能力且拒绝执行",
+            "imprisonment_months_max": 36,
+            "alternative_penalties": [
+              "拘役",
+              "罚金"
+            ],
+            "source_url": "https://www.court.gov.cn/zixun/xiangqing/15885.html"
+          },
+          {
+            "valid_from": "2015-11-01",
+            "valid_before": null,
+            "law_version": "刑法第三百一十三条（2015年刑法修正案九以后）",
+            "conditions": "情节严重、负有执行义务、确有能力且拒绝执行",
+            "imprisonment_months_max": 36,
+            "alternative_penalties": [
+              "拘役",
+              "罚金"
+            ],
+            "source_url": "https://www.court.gov.cn/zixun/xiangqing/15885.html"
+          },
+          {
+            "valid_from": "2015-11-01",
+            "valid_before": null,
+            "law_version": "刑法第三百一十三条（2015年刑法修正案九以后）",
+            "conditions": "情节特别严重、需独立证实法定从重事实",
+            "imprisonment_months_min": 36,
+            "imprisonment_months_max": 84,
+            "additional_penalties": [
+              "罚金"
+            ],
+            "source_url": "https://www.court.gov.cn/zixun/xiangqing/15885.html"
+          }
+        ],
+        "later_interpretation_not_retroactive": {
+          "effective_from": "2024-12-01",
+          "title": "法释〔2024〕13号",
+          "source_url": "https://www.spp.gov.cn/spp/xwfbh/wsfbt/202411/t20241118_673533.shtml"
+        },
+        "statutory_sentence_catalog": [
+          {
+            "tier_id": "313_PRE_2015",
+            "valid_from": "1997-10-01",
+            "valid_before": "2015-11-01",
+            "law_version": "刑法第313条",
+            "conditions": "有能力执行生效判决、裁定而拒不执行，情节严重",
+            "imprisonment_months_min": 6,
+            "imprisonment_months_max": 36,
+            "other_lawful_penalty_types": [
+              "拘役",
+              "罚金"
+            ],
+            "official_source_url": "https://www.spp.gov.cn/spp/fl/201802/t20180206_364975.shtml",
+            "statutory_option_only_not_predicted_tier": true
+          },
+          {
+            "tier_id": "313_AFTER_2015",
+            "valid_from": "2015-11-01",
+            "valid_before": null,
+            "law_version": "刑法修正案（九）第313条",
+            "conditions": "有能力执行生效判决、裁定而拒不执行，情节严重",
+            "imprisonment_months_min": 6,
+            "imprisonment_months_max": 36,
+            "other_lawful_penalty_types": [
+              "拘役",
+              "罚金"
+            ],
+            "official_source_url": "https://www.cac.gov.cn/2015-09/02/c_1116453392.htm",
+            "statutory_option_only_not_predicted_tier": true
+          },
+          {
+            "tier_id": "313_AFTER_2015_EXTREME",
+            "valid_from": "2015-11-01",
+            "valid_before": null,
+            "law_version": "刑法修正案（九）第313条",
+            "conditions": "情节特别严重",
+            "imprisonment_months_min": 36,
+            "imprisonment_months_max": 84,
+            "other_lawful_penalty_types": [
+              "罚金"
+            ],
+            "official_source_url": "https://www.cac.gov.cn/2015-09/02/c_1116453392.htm",
+            "statutory_option_only_not_predicted_tier": true
+          }
+        ]
+      },
+      {
+        "code": "FORGED_STATE_DOCUMENT",
+        "charge_zh": "伪造国家机关公文罪候选",
+        "article": "中华人民共和国刑法第二百八十条第一款",
+        "source_url": "https://www.spp.gov.cn/spp/fl/201802/t20180206_364975.shtml",
+        "needed": [
+          [
+            "伪造",
+            "假冒",
+            "虚构"
+          ],
+          [
+            "法院",
+            "人民法院"
+          ],
+          [
+            "判决书",
+            "裁定书",
+            "调解书",
+            "调解协议",
+            "解封公告",
+            "开庭通知",
+            "受理回执",
+            "法院公文"
+          ]
+        ],
+        "official_role": [],
+        "min_actions": 1,
+        "available_at": "1997-10-01",
+        "punishment_if_aggravated": null,
+        "caveat": "必须证明行为人亲自或共同实施伪造国家机关公文行为及相关主客观要件；真实办案与造假行为分别建账；法院发布的案例概述不能替代原件；是否数罪并罚或牵连择重须独立核对。",
+        "statutory_sentence_catalog": [
+          {
+            "tier_id": "280_F1_GENERAL",
+            "valid_from": "1997-10-01",
+            "valid_before": null,
+            "law_version": "刑法第二百八十条第一款",
+            "conditions": "伪造、变造、买卖国家机关公文、证件、印章的一般情节",
+            "imprisonment_months_min": 0,
+            "imprisonment_months_max": 36,
+            "other_lawful_penalty_types": [
+              "拘役",
+              "管制",
+              "剥夺政治权利",
+              "并处罚金"
+            ],
+            "official_source_url": "https://www.spp.gov.cn/spp/fl/201802/t20180206_364975.shtml",
+            "statutory_option_only_not_predicted_tier": true
+          },
+          {
+            "tier_id": "280_F1_SERIOUS",
+            "valid_from": "1997-10-01",
+            "valid_before": null,
+            "law_version": "刑法第二百八十条第一款",
+            "conditions": "情节严重",
+            "imprisonment_months_min": 36,
+            "imprisonment_months_max": 120,
+            "other_lawful_penalty_types": [
+              "并处罚金"
+            ],
+            "official_source_url": "https://www.spp.gov.cn/spp/fl/201802/t20180206_364975.shtml",
+            "statutory_option_only_not_predicted_tier": true
+          }
+        ]
+      },
+      {
+        "code": "FAKE_COURT_PROCEDURE_FRAUD",
+        "charge_zh": "诈骗罪（虚构司法程序取得财物）候选",
+        "article": "中华人民共和国刑法第二百六十六条",
+        "source_url": "https://www.spp.gov.cn/spp/fl/201802/t20180206_364975.shtml",
+        "needed": [
+          [
+            "伪造",
+            "虚构",
+            "假冒"
+          ],
+          [
+            "法院",
+            "开庭",
+            "判决",
+            "调解"
+          ],
+          [
+            "费",
+            "资金",
+            "款",
+            "骗"
+          ]
+        ],
+        "official_role": [],
+        "min_actions": 2,
+        "available_at": "1997-10-01",
+        "punishment_if_aggravated": null,
+        "caveat": "需要同一实施人以假司法程序实施欺骗，并取得可核的财产处分和非法占有目的；收取真实代理费用或事后退费不自动证明诈骗；牵连择重、并罚均待要件和裁判事实核实。",
+        "statutory_sentence_catalog": [
+          {
+            "tier_id": "266_LARGE",
+            "valid_from": "1997-10-01",
+            "valid_before": null,
+            "law_version": "刑法第266条",
+            "conditions": "诈骗数额较大",
+            "imprisonment_months_min": 6,
+            "imprisonment_months_max": 36,
+            "other_lawful_penalty_types": [
+              "拘役",
+              "管制",
+              "并处或者单处罚金"
+            ],
+            "official_source_url": "https://www.spp.gov.cn/spp/fl/201802/t20180206_364975.shtml",
+            "statutory_option_only_not_predicted_tier": true
+          },
+          {
+            "tier_id": "266_HUGE",
+            "valid_from": "1997-10-01",
+            "valid_before": null,
+            "law_version": "刑法第266条",
+            "conditions": "数额巨大或者其他严重情节",
+            "imprisonment_months_min": 36,
+            "imprisonment_months_max": 120,
+            "other_lawful_penalty_types": [
+              "并处罚金"
+            ],
+            "official_source_url": "https://www.spp.gov.cn/spp/fl/201802/t20180206_364975.shtml",
+            "statutory_option_only_not_predicted_tier": true
+          },
+          {
+            "tier_id": "266_EXTREMELY_HUGE",
+            "valid_from": "1997-10-01",
+            "valid_before": null,
+            "law_version": "刑法第266条",
+            "conditions": "数额特别巨大或者其他特别严重情节",
+            "imprisonment_months_min": 120,
+            "imprisonment_months_max": 180,
+            "other_lawful_penalty_types": [
+              "无期徒刑",
+              "罚金",
+              "没收财产"
+            ],
+            "official_source_url": "https://www.spp.gov.cn/spp/fl/201802/t20180206_364975.shtml",
+            "statutory_option_only_not_predicted_tier": true,
+            "over_ten_years_or_life": true,
+            "fixed_term_upper_bound_from_criminal_law_art45": true
+          }
+        ]
+      }
+    ],
+    "person_level_output_required": true,
+    "no_group_penalty_interval_is_person_conviction": true,
+    "no_2015_amendment_or_2024_interpretation_backdated": true,
+    "single_case_public_summary_cannot_replace_original_proof": true,
+    "statutory_sentence_catalog_coverage_required": true,
+    "missing_quantum_never_erases_statutory_legal_tiers": true,
+    "practice_interval_requires_independent_elements_and_guideline": true,
+    "fake_judicial_procedure_nonbinding": "court_real_existence_then_doc_authenticity_then_actor_forgery_then_distinct_fraud_causation_then_competing_offenses_then_statutory_tiers",
+    "all_sentences_evidence_disclaimer": "最终刑期以侦查、审判机关最终取得并依法审查认定的实际证据为准。"
+  },
+  "zero_root_investigative_derivation": {
+    "source": "scripts/choice_chain_core.py::_participant_root",
+    "invariant": "ORIGINAL_SOURCE_AND_ACTOR_NOT_REPLACED",
+    "sequence": [
+      "source_record",
+      "event_specific_seed",
+      "canonical_identity_and_earlier_choices",
+      "same_source_not_independent_proof",
+      "possible criminal/civil/organizational paths",
+      "source-anchored evidence collection and contradiction tests",
+      "competent outcome"
+    ],
+    "no_preliminary_adjudication_veto": true,
+    "crime_hypothesis_priority_over_early_benefit_of_doubt": true,
+    "criminal_presumption_and_proof_standard_reserved_for_lawful_adjudication": true
+  }
+}

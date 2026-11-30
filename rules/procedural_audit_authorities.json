@@ -1,0 +1,114 @@
+{
+  "CIVIL_211_4": {
+    "law": "中华人民共和国民事诉讼法",
+    "article": "第二百一十一条第四项",
+    "version": "2023修正，2024-01-01施行",
+    "original_text": "原判决、裁定认定事实的主要证据未经质证的；",
+    "official_source": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=98636",
+    "case_application": "Principal evidence, actual hearing record, specific instance and relief stage must be verified"
+  },
+  "CIVIL_211_5": {
+    "law": "中华人民共和国民事诉讼法",
+    "article": "第二百一十一条第五项",
+    "version": "2023修正，2024-01-01施行",
+    "original_text": "对审理案件需要的主要证据，当事人因客观原因不能自行收集，书面申请人民法院调查收集，人民法院未调查收集的；",
+    "official_source": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=98636",
+    "case_application": "Proof of written request, objective inability, materiality and non-collection required"
+  },
+  "CIVIL_211_9": {
+    "law": "中华人民共和国民事诉讼法",
+    "article": "第二百一十一条第九项",
+    "version": "2023修正，2024-01-01施行",
+    "original_text": "违反法律规定，剥夺当事人辩论权利的；",
+    "official_source": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=98636",
+    "case_application": "Examine specific right, opportunity, actual behavior and effect separately"
+  },
+  "CRIMINAL_238_3": {
+    "law": "中华人民共和国刑事诉讼法",
+    "article": "第二百三十八条第三项",
+    "version": "2018修正",
+    "original_text": "剥夺或者限制了当事人的法定诉讼权利，可能影响公正审判的；",
+    "official_source": "https://www.spp.gov.cn/spp/zdgz/201810/t20181027_396818.shtml",
+    "case_application": "Only when first-instance criminal procedural defect is reviewed in second instance"
+  },
+  "CRIMINAL_253_4": {
+    "law": "中华人民共和国刑事诉讼法",
+    "article": "第二百五十三条第四项",
+    "version": "2018修正",
+    "original_text": "违反法律规定的诉讼程序，可能影响公正审判的；",
+    "official_source": "https://www.spp.gov.cn/spp/zdgz/201810/t20181027_396818.shtml",
+    "case_application": "Effective criminal judgment; party eligibility and impact on fair trial must be verified"
+  },
+  "CIVIL_211_13": {
+    "law": "中华人民共和国民事诉讼法",
+    "article": "第二百一十一条第十三项",
+    "version": "2023年修正，2024-01-01施行",
+    "original_text": "审判人员审理该案件时有贪污受贿，徇私舞弊，枉法裁判行为的。",
+    "official_source": "https://cicc.court.gov.cn/html/1/218/62/83/443.html",
+    "case_application": "For the statutory misconduct ground, 2022 SPC interpretation Article 392 requires confirmed conduct by effective criminal legal document or disciplinary decision. Independent 211(4)/(9) can be pursued on their own proof."
+  },
+  "SPC_INTERPRETATION_2022_392": {
+    "law": "最高人民法院关于适用《中华人民共和国民事诉讼法》的解释",
+    "article": "第三百九十二条",
+    "version": "2022年第二次修正，2022-04-10施行；本条援引当时民诉法第二百零七条第十三项，2023修法后对应第二百一十一条第十三项",
+    "original_text": "审判人员审理该案件时有贪污受贿、徇私舞弊、枉法裁判行为，是指已经由生效刑事法律文书或者纪律处分决定所确认的行为。",
+    "official_source": "https://www.court.gov.cn/fabu/xiangqing/353651.html",
+    "case_application": "Confirmed misconduct is a condition for standalone Civil 211(13); do not transpose to 211(4)/(9) or investigative reporting."
+  },
+  "CIVIL_211_2": {
+    "law": "中华人民共和国民事诉讼法",
+    "article": "第二百一十一条第二项",
+    "version": "2023修正，2024-01-01施行",
+    "original_text": "原判决、裁定认定的基本事实缺乏证据证明的；",
+    "official_source": "https://cicc.court.gov.cn/html/1/218/62/83/443.html",
+    "case_application": "Compare project-wide material factual predicates across both original trials and appeals; divergence alone is not no-evidence proof"
+  },
+  "CIVIL_211_6": {
+    "law": "中华人民共和国民事诉讼法",
+    "article": "第二百一十一条第六项",
+    "version": "2023修正，2024-01-01施行",
+    "original_text": "原判决、裁定适用法律确有错误的；",
+    "official_source": "https://cicc.court.gov.cn/html/1/218/62/83/443.html",
+    "case_application": "Validate material applicable law as to each judgment and ruling, notably service-default procedural disposition"
+  },
+  "CRIMINAL_CODE_399_2": {
+    "law": "中华人民共和国刑法",
+    "article": "第三百九十九条第二款",
+    "version": "行为时有效版本逐案核对",
+    "original_text": "在民事、行政审判活动中故意违背事实和法律作枉法裁判，情节严重的，处五年以下有期徒刑或者拘役；情节特别严重的，处五年以上十年有期徒刑。",
+    "official_source": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_890f1333b6284c3cbb225c3cd2647c4b.html",
+    "case_application": "Investigative only; check judicial actor actual act, deliberate factual/legal departure, intent and serious circumstances; never automatically call procedural error a crime"
+  },
+  "CRIMINAL_CODE_307_1": {
+    "law": "中华人民共和国刑法",
+    "article": "第三百零七条之一",
+    "version": "行为时有效版本逐案核对",
+    "original_text": "以捏造的事实提起民事诉讼，妨害司法秩序或者严重侵害他人合法权益的，依照本条承担刑事责任（节录，引用时须核全条原文）。",
+    "official_source": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_890f1333b6284c3cbb225c3cd2647c4b.html",
+    "case_application": "Original full article must be checked before filing; distinguish false factual allegation from intentionally fabricated civil legal relationship and third-party complicity"
+  },
+  "SPC_JUDICIAL_ACCOUNTABILITY_2026_8_13": {
+    "law": "人民法院司法责任追究条例",
+    "article": "第二条、第八条、第十一条、第十三条、第十四条",
+    "version": "法发〔2026〕11号，2026-09-01签发，2026-10-21公开发布；行为时效力需独立核定，不溯及当然定责",
+    "original_text": "人民法院司法人员应当对其履行审判职责的行为终身负责。审判工作中故意违反审判职责，或者重大过失造成严重后果的，依规依纪依法追究司法责任。",
+    "official_source": "https://www.court.gov.cn/fabu/xiangqing/514791.html",
+    "case_application": "Post tenure, panel-member allocation, intentional procedural deviation, concealment of proof, interference by supervising officials, personnel responsibility and non-retroactivity all require verification; not a substitute for criminal elements."
+  },
+  "FAKE_LITIGATION_INTERPRETATION_ART5": {
+    "law": "最高人民法院、最高人民检察院关于办理虚假诉讼刑事案件适用法律若干问题的解释",
+    "article": "第五条",
+    "version": "2018年司法解释；案件行为发生日有效性另核",
+    "original_text": "司法工作人员利用职权，与他人共同实施刑法第三百零七条之一前三款行为的，从重处罚；同时构成滥用职权罪、民事枉法裁判罪、执行判决、裁定滥用职权罪等犯罪的，依照处罚较重的规定定罪从重处罚。",
+    "official_source": "https://www.court.gov.cn/zixun/xiangqing/120681.html",
+    "case_application": "Only if fabricated litigation and actual proven joint conduct by specific judicial personnel. Sequence alone is investigative trigger, not proof."
+  },
+  "FAKE_LITIGATION_INTERPRETATION_ART6": {
+    "law": "最高人民法院、最高人民检察院关于办理虚假诉讼刑事案件适用法律若干问题的解释",
+    "article": "第六条",
+    "version": "2018年司法解释；行为时版本另核",
+    "original_text": "诉讼代理人、证人、鉴定人等诉讼参与人与他人通谋，代理提起虚假民事诉讼、故意作虚假证言或者出具虚假鉴定意见，共同实施刑法第三百零七条之一前三款行为的，依照共同犯罪的规定定罪处罚。",
+    "official_source": "https://www.court.gov.cn/zixun/xiangqing/120681.html",
+    "case_application": "Verify actual attorney mandate, original action, explicit contact, prior knowledge and fabricated civil-legal relationship."
+  }
+}

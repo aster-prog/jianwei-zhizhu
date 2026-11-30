@@ -1,0 +1,11 @@
+{
+  "displayName": "见薇知著",
+  "shortDescription": "诉讼辅助：核卷审证、辨责择诉、辅助成文。",
+  "longDescription": "依原卷核事实、审证据、辨职权、明责任，辅助程序攻防及诉讼文书。",
+  "developerName": "AstraWei",
+  "category": "Productivity",
+  "capabilities": [
+    "📚 事实证据为根，主体归责为轴，程序腾挪为谋，诉请攻防为用；诸环相承，因势成局。 🖊 根立其据，轴定其责，谋拓其势，用求其果。"
+  ],
+  "defaultPrompt": "循时序核卷审证，辨权量责，择诉攻防，辅助成文。"
+}

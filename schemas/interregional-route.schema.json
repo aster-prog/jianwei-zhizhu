@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:jwz:interregional-route:1",
+  "title": "JWZ Interregional Forum and Identity Routing",
+  "type": "object",
+  "required": [
+    "activated",
+    "triggers",
+    "party_identity_matrix",
+    "forum",
+    "primary_scope",
+    "route",
+    "substantive_handoff",
+    "legal_conclusions",
+    "routing_implemented",
+    "claimant_procedural_rights_first",
+    "rights_to_strategy_handoff_required"
+  ],
+  "properties": {
+    "activated": {
+      "const": true
+    },
+    "triggers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "party_identity_matrix": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "actor_id",
+          "nationality_as_recorded",
+          "jurisdictional_connections",
+          "must_not_infer_nationality_from_region"
+        ],
+        "properties": {
+          "actor_id": {
+            "type": "string"
+          },
+          "nationality_as_recorded": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "jurisdictional_connections": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "MAINLAND",
+                "HONG_KONG",
+                "MACAU",
+                "TAIWAN",
+                "OTHER"
+              ]
+            }
+          },
+          "must_not_infer_nationality_from_region": {
+            "const": true
+          }
+        }
+      }
+    },
+    "forum": {
+      "type": "object",
+      "required": [
+        "region",
+        "status"
+      ],
+      "properties": {
+        "region": {
+          "enum": [
+            "MAINLAND",
+            "HONG_KONG",
+            "MACAU",
+            "TAIWAN",
+            "OTHER",
+            "UNKNOWN"
+          ]
+        }
+      }
+    },
+    "primary_scope": {
+      "enum": [
+        "MAINLAND_HK_MACAU_TAIWAN",
+        "OTHER_DEFERRED"
+      ]
+    },
+    "route": {
+      "enum": [
+        "MAINLAND_CORE_WITH_INTERREGIONAL_PROCEDURE",
+        "LOCAL_FORUM_LAW_SELECTION_AND_LITIGATION",
+        "FORUM_UNRESOLVED_PRESERVE_BOTH_BRANCHES",
+        "DEFERRED_OTHER_COUNTRY"
+      ]
+    },
+    "substantive_handoff": {
+      "enum": [
+        "EXISTING_DOMESTIC_CORE",
+        "LOCAL_LAW_SELECTION_BEFORE_INTERNATIONAL_STRATEGY",
+        "PENDING"
+      ]
+    },
+    "legal_conclusions": {
+      "type": "array",
+      "maxItems": 0
+    },
+    "routing_implemented": {
+      "const": true
+    },
+    "claimant_procedural_rights_first": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "right_id",
+          "actor_id",
+          "claimant_request_first",
+          "legal_effect_to_seek",
+          "eligibility",
+          "conditions_to_verify",
+          "original_records_to_locate",
+          "actually_granted",
+          "adjudication"
+        ],
+        "properties": {
+          "right_id": {
+            "type": "string"
+          },
+          "claimant_request_first": {
+            "type": "string",
+            "minLength": 1
+          },
+          "legal_effect_to_seek": {
+            "type": "string",
+            "minLength": 1
+          },
+          "actually_granted": {
+            "const": false
+          },
+          "adjudication": {
+            "const": "NOT_ADJUDICATED"
+          }
+        }
+      }
+    },
+    "rights_to_strategy_handoff_required": {
+      "const": true
+    }
+  }
+}
