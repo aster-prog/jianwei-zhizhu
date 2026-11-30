@@ -1,6 +1,7 @@
 """Scan release text files for obvious private identifiers before publishing."""
 
 from pathlib import Path
+import json
 import re
 import sys
 
@@ -36,6 +37,20 @@ for file_path in sorted(root.rglob("*")):
         for name, pattern in compiled.items():
             if pattern.search(line):
                 findings.append((path, line_number, name))
+
+metadata = json.loads((root / "rules/public_facing_metadata_frozen.json").read_text(encoding="utf-8"))
+readme = (root / "README.md").read_text(encoding="utf-8")
+frozen = [
+    "# " + metadata["displayName"],
+    metadata["shortDescription"],
+    metadata["longDescription"],
+    metadata["capabilities"][0],
+    metadata["defaultPrompt"],
+    "Maintained by AstraWei Open Source (aster-prog) · [https://astrawei.com](https://astrawei.com)\n\nReleased for free public use under the MIT License.",
+]
+for phrase in frozen:
+    if phrase not in readme:
+        findings.append(("README.md", 0, "frozen public text missing"))
 
 for path, line_number, name in findings:
     print(f"{path}:{line_number}: {name}")
