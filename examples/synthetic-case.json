@@ -1,0 +1,26 @@
+{
+  "claim": "审查合成样例中法院是否在开庭前完成有效传票送达",
+  "case_type": "民事",
+  "claimant_actor_id": "party_a",
+  "official_law_fetch_mode": "OFFLINE_EXPLICIT",
+  "actors": {
+    "party_a": {"name": "合成当事人甲", "role": "原告"},
+    "trial_court": {"name": "合成法院甲", "role": "审判机关"}
+  },
+  "events": [
+    {
+      "id": "synthetic-a",
+      "time": "2025-01-02",
+      "actor_id": "party_a",
+      "description": "原告递交书面申请要求核对传票送达回执",
+      "source_ref": "SYNTHETIC-RECEIPT"
+    },
+    {
+      "id": "synthetic-b",
+      "time": "2025-01-04",
+      "actor_id": "trial_court",
+      "description": "法院在合成裁定中记载原告未到庭并按撤诉处理",
+      "source_ref": "SYNTHETIC-ORDER"
+    }
+  ]
+}
