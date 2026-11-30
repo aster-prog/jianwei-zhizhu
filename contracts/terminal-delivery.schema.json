@@ -1,0 +1,260 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:jwz:terminal-delivery:1",
+  "title": "JWZ Terminal Delivery Contract",
+  "type": "object",
+  "required": [
+    "contract_version",
+    "maintenance_language",
+    "protected_goal",
+    "transmission_status",
+    "delivery_ready",
+    "legally_verified",
+    "actually_filed",
+    "expected_tracks_per_event",
+    "event_ids_in_order",
+    "records",
+    "procedural_remedies_first",
+    "blocking_errors",
+    "candidate_chain_complete",
+    "substantive_assessment_status"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "JWZ_DELIVERY_V1"
+    },
+    "maintenance_language": {
+      "type": "string",
+      "minLength": 1
+    },
+    "protected_goal": {
+      "type": "string"
+    },
+    "transmission_status": {
+      "enum": [
+        "BLOCKED",
+        "CANDIDATE_CHAIN_COMPLETE"
+      ]
+    },
+    "delivery_ready": {
+      "const": false,
+      "description": "Cannot mark actual substantive legal or filing completion solely from candidate trace."
+    },
+    "legally_verified": {
+      "const": false
+    },
+    "actually_filed": {
+      "const": false
+    },
+    "expected_tracks_per_event": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "PERSONAL_CRIMINAL",
+          "UNIT_CIVIL",
+          "ORGANIZATIONAL"
+        ]
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "event_ids_in_order": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/trace"
+      }
+    },
+    "procedural_remedies_first": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "blocking_errors": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "quality_note": {
+      "type": "string"
+    },
+    "candidate_chain_complete": {
+      "type": "boolean"
+    },
+    "substantive_assessment_status": {
+      "const": "PRELIMINARY_HYPOTHESES"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "trace": {
+      "type": "object",
+      "required": [
+        "event_id",
+        "event_time",
+        "actor_id",
+        "track",
+        "fact_network_node",
+        "source_records",
+        "positive_proposition",
+        "specific_review_questions",
+        "legal_effect_candidate",
+        "claimant_request",
+        "recipient_to_verify",
+        "document_to_prepare",
+        "transmission_state",
+        "pending_reasons",
+        "legal_conclusion",
+        "filing_status",
+        "provenance_verified"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "event_time": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "actor_id": {
+          "type": "string"
+        },
+        "track": {
+          "enum": [
+            "PERSONAL_CRIMINAL",
+            "UNIT_CIVIL",
+            "ORGANIZATIONAL"
+          ]
+        },
+        "fact_network_node": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_records": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "doc_id",
+              "source_root",
+              "source_status"
+            ],
+            "properties": {
+              "doc_id": {
+                "type": "string"
+              },
+              "source_root": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source_status": {
+                "enum": [
+                  "DOCUMENT_AVAILABLE_UNVERIFIED",
+                  "ORIGINAL_NOT_LOADED"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "positive_proposition": {
+          "type": "string"
+        },
+        "specific_review_questions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "legal_effect_candidate": {
+          "type": "string"
+        },
+        "claimant_request": {
+          "type": "string"
+        },
+        "recipient_to_verify": {
+          "type": "string"
+        },
+        "document_to_prepare": {
+          "type": "string"
+        },
+        "evidence_action": {
+          "type": "string"
+        },
+        "transmission_state": {
+          "enum": [
+            "BLOCKED",
+            "PENDING_SOURCE",
+            "PENDING_LAW_VALIDATION"
+          ]
+        },
+        "pending_reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "legal_conclusion": {
+          "const": "NOT_ADJUDICATED"
+        },
+        "filing_status": {
+          "const": "NOT_FILED"
+        },
+        "provenance_verified": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "transmission_state": {
+                "enum": [
+                  "PENDING_SOURCE",
+                  "PENDING_LAW_VALIDATION"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "legal_effect_candidate": {
+                "minLength": 1
+              },
+              "claimant_request": {
+                "minLength": 1
+              },
+              "recipient_to_verify": {
+                "minLength": 1
+              },
+              "document_to_prepare": {
+                "minLength": 1
+              }
+            }
+          },
+          "else": {}
+        }
+      ]
+    }
+  }
+}

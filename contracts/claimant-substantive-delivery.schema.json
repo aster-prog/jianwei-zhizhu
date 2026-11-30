@@ -1,0 +1,237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:jwz:claimant-substantive-delivery-v2",
+  "title": "Claimant substantive priority terminal, NOT police investigation guide",
+  "type": "object",
+  "required": [
+    "contract_version",
+    "protected_goal",
+    "priority_order",
+    "tier1_exposed_prohibited_conduct_and_liability",
+    "tier2_all_actor_offense_and_entry_elements",
+    "tier3_claimant_relief_and_structural_procedure",
+    "full_zero_root_actor_ids",
+    "full_zero_root_action_ids",
+    "all_source_hypotheses_count",
+    "investigation_guide_is_invalid_delivery",
+    "legal_finding_and_filing_not_claimed",
+    "gaps_do_not_cancel_exposed_rights",
+    "official_practice_signal_atlas",
+    "procedural_genesis_and_fee_conduction"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "CLAIMANT_SUBSTANTIVE_DELIVERY_V2"
+    },
+    "protected_goal": {
+      "type": "string"
+    },
+    "priority_order": {
+      "const": [
+        "EXPOSED_PROHIBITION_LIABILITY",
+        "ALL_ACTOR_CRIMINAL_ELEMENTS",
+        "CLAIMANT_RELIEF_STRUCTURAL_LEVERAGE"
+      ]
+    },
+    "tier1_exposed_prohibited_conduct_and_liability": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "action_id",
+          "actor_ids",
+          "original_behavior",
+          "evidence_refs",
+          "normative_fit_candidates",
+          "three_responsibility_paths",
+          "not_a_legal_finding"
+        ]
+      }
+    },
+    "tier2_all_actor_offense_and_entry_elements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "actor_id",
+          "original_action_ids",
+          "fact_signal_crime_hypotheses",
+          "element_review_only_registry_hypotheses",
+          "all_offense_hypotheses_checked",
+          "no_conspiracy_or_personal_guilt_inherited_from_organization"
+        ]
+      }
+    },
+    "tier3_claimant_relief_and_structural_procedure": {
+      "type": "object",
+      "required": [
+        "law_burden_and_authority_leverage",
+        "exposed_behavior_connected_relief",
+        "every_existing_path_action_right_preserved",
+        "structural_pressure_candidates",
+        "supplementary_collection_only",
+        "recorded_action_vs_actual_filing_separate",
+        "official_practice_current_focus_routes"
+      ],
+      "properties": {
+        "supplementary_collection_only": {
+          "type": "object",
+          "required": [
+            "role",
+            "never_a_police_guide"
+          ],
+          "properties": {
+            "role": {
+              "const": "LOW_PRIORITY_NOT_A_TERMINAL_SUCCESS_REQUIREMENT"
+            },
+            "never_a_police_guide": {
+              "const": true
+            }
+          }
+        },
+        "official_practice_current_focus_routes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "signal_id",
+              "related_action_ids",
+              "source_url",
+              "practical_route_for_claimant",
+              "publication_attention",
+              "legal_requirement_not_waived",
+              "existing_exact_liability_path_ids",
+              "existing_law_article_candidates",
+              "specific_law_article_pending_when_empty",
+              "strategic_attention_not_merits_or_probability"
+            ]
+          }
+        }
+      }
+    },
+    "full_zero_root_actor_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "full_zero_root_action_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "all_source_hypotheses_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "investigation_guide_is_invalid_delivery": {
+      "const": true
+    },
+    "legal_finding_and_filing_not_claimed": {
+      "const": true
+    },
+    "gaps_do_not_cancel_exposed_rights": {
+      "const": true
+    },
+    "official_practice_signal_atlas": {
+      "type": "object",
+      "required": [
+        "sources_indexed",
+        "related_public_signals",
+        "by_original_action_id",
+        "source_release_is_separate_from_case_evidence",
+        "withdrawn_guiding_case_ids"
+      ]
+    },
+    "anomaly_parasitic_conduction": {
+      "type": "object",
+      "required": [
+        "version",
+        "source",
+        "traces",
+        "review_order",
+        "by_original_action",
+        "original_action_count_unchanged",
+        "original_route_count_unchanged"
+      ],
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "source": {
+          "const": "READ_ONLY_EXISTING_MASTER"
+        },
+        "traces": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "review_order": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "by_original_action": {
+          "type": "object"
+        },
+        "original_action_count_unchanged": {
+          "type": "integer"
+        },
+        "original_route_count_unchanged": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": true
+    },
+    "procedural_genesis_and_fee_conduction": {
+      "type": "object",
+      "required": [
+        "contract_id",
+        "nodes",
+        "by_original_action",
+        "review_order",
+        "zero_root_action_count",
+        "zero_root_route_count",
+        "nonnegotiable_separation",
+        "dependency_weight_is_review_order_only"
+      ],
+      "properties": {
+        "contract_id": {
+          "const": "JWZ_ZERO_ROOT_PROCEDURAL_GENESIS_V1"
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "node_id",
+              "root_action_ids",
+              "review_state",
+              "origin_by_action",
+              "exact_path_ids_by_domain",
+              "five_stage_exact_path_ids",
+              "fee_payment_or_refund",
+              "statutory_basis_candidate",
+              "document_requirements"
+            ]
+          }
+        },
+        "review_order": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "dependency_weight_is_review_order_only": {
+          "const": true
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}
