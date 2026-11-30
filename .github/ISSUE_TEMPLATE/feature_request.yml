@@ -1,0 +1,33 @@
+name: 功能建议 / Feature request
+description: 说明使用场景与可核验的验收条件。 Propose a testable improvement.
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: use_case
+    attributes:
+      label: 使用场景 / Use case
+      description: 用合成场景说明当前哪一步难以完成。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议行为 / Proposed behavior
+      description: 描述入口、所需输入及预期输出。
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 验收条件 / Acceptance criteria
+      description: 提供一个可以重复检查的例子或通过条件。
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: 公开材料 / Public material
+      options:
+        - label: 建议仅使用合成数据，已移除真实案号、当事人信息、卷宗、附件和密钥。
+          required: true
