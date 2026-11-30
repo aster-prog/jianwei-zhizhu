@@ -1,0 +1,341 @@
+{
+  "registry_id": "JWZ_ROLE_NORMS_V2",
+  "jurisdiction": "MAINLAND",
+  "source_policy": "OFFICIAL_ORIGINAL_FIRST_DATE_SCOPED_NO_PRIVATE_NORM_INVENTION",
+  "role_activation": {
+    "MILITARY_ACTIVE": "Explicit active-duty status or active-duty-specific title/name anchor. Organization alone cannot prove individual active-duty status.",
+    "MILITARY_AFFILIATED_UNVERIFIED": "Military employer or facility without active-duty status. Preserve review; do not apply military punishment automatically.",
+    "JUDICIAL": "Court, procuratorate and actual judicial office duties must be separated by procedural function.",
+    "CORPORATE": "Confirm director/supervisor/senior-manager qualification and service term before governance duty conclusion.",
+    "OTHER": "Search applicable statutes, official sector regulations, normative duty source and permission, then connect to sanction and claimant relief."
+  },
+  "authorities": [
+    {
+      "id": "PLA_DISCIPLINE_2025",
+      "title": "中国人民解放军纪律条令",
+      "issuer": "中央军事委员会",
+      "instrument": "军令〔2025〕19号",
+      "effective_from": "2025-04-01",
+      "effective_before": null,
+      "official_url": "https://www.mod.gov.cn/gfbw/fgwx/16372284.html",
+      "scope": "PLA military personnel and units; armed police under article 190; other persons require express scope check",
+      "norms": [
+        {
+          "article": "附件一·三大纪律第（二）项",
+          "operator": "PROHIBITED_CONDUCT",
+          "trigger": [
+            "群众",
+            "财物",
+            "拿",
+            "侵占",
+            "占有",
+            "损坏"
+          ],
+          "purpose": "不拿群众一针一线：纪律标准，不独立替代具体处分或犯罪构成"
+        },
+        {
+          "article": "第一百零一条第（四）项",
+          "operator": "PROHIBITED_CONDUCT",
+          "trigger": [
+            "群众",
+            "财产",
+            "财物",
+            "占有",
+            "侵占",
+            "拿走",
+            "搬走",
+            "扣留",
+            "损坏",
+            "赔偿",
+            "强占",
+            "拒还",
+            "返还",
+            "侵害"
+          ],
+          "purpose": "核对侵犯群众利益、私拿损坏赊欠群众财物及造成不良影响的事实要件与处分幅度"
+        },
+        {
+          "article": "第一百零一条第（一）项",
+          "operator": "AFFIRMATIVE_DUTY",
+          "trigger": [
+            "救助",
+            "救援",
+            "重大危险",
+            "严重威胁",
+            "能救不救"
+          ],
+          "purpose": "核查群众生命财产严重受威胁时能救而不救的积极救助义务"
+        },
+        {
+          "article": "第十五条",
+          "operator": "AFFIRMATIVE_DUTY",
+          "trigger": [],
+          "purpose": "依法履职、遵守工作章程、履行岗位任务"
+        },
+        {
+          "article": "第一百八十三条",
+          "operator": "OVERSIGHT_DUTY",
+          "trigger": [],
+          "purpose": "首长维护纪律领导责任，发现违纪制止与监督义务"
+        },
+        {
+          "article": "第一百八十八条",
+          "operator": "OVERSIGHT_DUTY",
+          "trigger": [],
+          "purpose": "有令不行、有禁不止、严重失职及不制止不查处不报告的主体/监督/领导责任倒查"
+        },
+        {
+          "article": "第一百七十五条、第一百八十条",
+          "operator": "AFFIRMATIVE_DUTY",
+          "trigger": [
+            "控告",
+            "举报",
+            "申诉",
+            "请求处理",
+            "不受理",
+            "推诿"
+          ],
+          "purpose": "区分检举控告人的法定身份、受理部门查明处理答复义务，不自动宣称平民享有军人特定内部申诉权"
+        },
+        {
+          "article": "第一百九十三条",
+          "operator": "DUTY_OF_CARE",
+          "trigger": [],
+          "purpose": "核查新旧纪律条令的施行日期和违纪处理过渡规则"
+        }
+      ]
+    },
+    {
+      "id": "PLA_DISCIPLINE_2018",
+      "title": "中国人民解放军纪律条令（试行）",
+      "issuer": "中央军事委员会",
+      "instrument": "军令〔2018〕59号",
+      "effective_from": "2018-05-01",
+      "effective_before": "2025-04-01",
+      "official_url": "https://www.mod.gov.cn/gfbw/zt/gfbwzt/2018_213791/xxddsdtlfb/4809755_5.html",
+      "scope": "2018-2025 historical conduct: apply original rule and 2025 article 193 transition review",
+      "norms": [
+        {
+          "article": "第十九条",
+          "operator": "PROHIBITED_CONDUCT",
+          "trigger": [],
+          "purpose": "遵守群众纪律，不侵占、损害人民群众合法权益（历史规范）"
+        },
+        {
+          "article": "附录一·三大纪律第（二）项",
+          "operator": "PROHIBITED_CONDUCT",
+          "trigger": [],
+          "purpose": "不拿群众一针一线，历史行为须核对当时处罚依据"
+        }
+      ]
+    },
+    {
+      "id": "PLA_INTERNAL_2025",
+      "title": "中国人民解放军内务条令",
+      "issuer": "中央军事委员会",
+      "instrument": "军令〔2025〕18号",
+      "effective_from": "2025-04-01",
+      "effective_before": null,
+      "official_url": "https://www.mod.gov.cn/gfbw/qwfb/16371391.html",
+      "scope": "2025-current applicable military service and specific post duties need article-level check",
+      "norms": [
+        {
+          "article": "第三章·军人职责",
+          "operator": "AFFIRMATIVE_DUTY",
+          "trigger": [],
+          "purpose": "按军人基础职责、主管人员职责逐条核对，章节导航不是可直接处罚条款"
+        },
+        {
+          "article": "第七章·与军外单位和人员的交往",
+          "operator": "DUTY_OF_CARE",
+          "trigger": [],
+          "purpose": "核查军地往来与群众财物相关岗位行为条件，待定位具体条款"
+        }
+      ]
+    },
+    {
+      "id": "PRC_COMPANY_2023",
+      "title": "中华人民共和国公司法（2023年修订）",
+      "issuer": "全国人民代表大会常务委员会",
+      "instrument": "2023年修订",
+      "effective_from": "2024-07-01",
+      "effective_before": null,
+      "official_url": "https://sdcourt.gov.cn/hzzy/365314/365346/365327/15928691/index.html",
+      "scope": "Company directors, supervisors and senior managers only after qualifying role and time verification",
+      "norms": [
+        {
+          "article": "第一百八十条",
+          "operator": "DUTY_OF_CARE",
+          "trigger": [],
+          "purpose": "忠实勤勉义务：需要确认真正担任法定主体身份"
+        },
+        {
+          "article": "第一百八十一条第（一）项",
+          "operator": "PROHIBITED_CONDUCT",
+          "trigger": [
+            "侵占",
+            "公司财产",
+            "挪用"
+          ],
+          "purpose": "核查侵占公司财产、挪用公司资金等禁止行为的相应构成"
+        }
+      ]
+    },
+    {
+      "id": "PRC_JUDGE_2019",
+      "title": "中华人民共和国法官法（2019年修订）",
+      "issuer": "全国人民代表大会常务委员会",
+      "instrument": "2019年修订",
+      "effective_from": "2019-10-01",
+      "effective_before": null,
+      "official_url": "https://fgw.sh.gov.cn/cmsres/ba/ba3e00dc12b746e2b976406314cf6e0f/efd8e542836561fe73c3d4b87b57fd82.pdf",
+      "scope": "Only actual judges and actual relevant judicial office; court clerks/prosecutors require separate norms",
+      "norms": [
+        {
+          "article": "第八条",
+          "operator": "AFFIRMATIVE_DUTY",
+          "trigger": [],
+          "purpose": "法官司法审判职责，仅依法在职权范围内负责"
+        },
+        {
+          "article": "第九条",
+          "operator": "OVERSIGHT_DUTY",
+          "trigger": [],
+          "purpose": "院长副院长及庭长等管理职责须核实际任命和履职"
+        },
+        {
+          "article": "第十条第（三）项",
+          "operator": "AFFIRMATIVE_DUTY",
+          "trigger": [],
+          "purpose": "依法保障当事人和其他诉讼参与人的诉讼权利"
+        },
+        {
+          "article": "第十条第（二）项",
+          "operator": "PROHIBITED_CONDUCT",
+          "trigger": [],
+          "purpose": "秉公办案不得徇私枉法"
+        }
+      ]
+    },
+    {
+      "id": "PRC_PUBLIC_2020",
+      "title": "中华人民共和国公职人员政务处分法",
+      "issuer": "全国人民代表大会常务委员会",
+      "instrument": "2020年通过",
+      "effective_from": "2020-07-01",
+      "effective_before": null,
+      "official_url": "https://www.ccdi.gov.cn/toutiao/202006/t20200620_220507.html",
+      "scope": "Public officials as defined by applicable statute; not every state unit employee is necessarily public officer",
+      "norms": [
+        {
+          "article": "第三十八条",
+          "operator": "PROHIBITED_CONDUCT",
+          "trigger": [],
+          "purpose": "管理服务活动侵犯管理服务对象利益行为及处分构成"
+        },
+        {
+          "article": "第三十九条第（二）项",
+          "operator": "AFFIRMATIVE_DUTY",
+          "trigger": [],
+          "purpose": "不履行或者不正确履行职责及后果"
+        },
+        {
+          "article": "第三十九条第（一）项",
+          "operator": "PROHIBITED_CONDUCT",
+          "trigger": [],
+          "purpose": "滥用职权侵害个人与组织合法权益的构成"
+        }
+      ]
+    },
+    {
+      "id": "PRC_PHYSICIAN_2021",
+      "title": "中华人民共和国医师法",
+      "issuer": "全国人民代表大会常务委员会",
+      "instrument": "2021年通过",
+      "effective_from": "2022-03-01",
+      "effective_before": null,
+      "official_url": "https://wjw.beijing.gov.cn/zwgk_20040/zcwj2022/flfg/202304/t20230407_2992842.html",
+      "scope": "Registered practicing physicians, not hospital managers merely bearing director title",
+      "norms": [
+        {
+          "article": "第二条、第三条",
+          "operator": "AFFIRMATIVE_DUTY",
+          "trigger": [],
+          "purpose": "核查医师法主体资格和法定医疗职责"
+        },
+        {
+          "article": "第三章·执业规则",
+          "operator": "DUTY_OF_CARE",
+          "trigger": [],
+          "purpose": "医学执业规则需进一步取得具体条文和行为时版本"
+        }
+      ]
+    },
+    {
+      "id": "PRC_TEACHER",
+      "title": "中华人民共和国教师法",
+      "issuer": "全国人民代表大会常务委员会",
+      "instrument": "现行公开版本（行为时变迁核实）",
+      "effective_from": "2009-08-27",
+      "effective_before": null,
+      "official_url": "https://www.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_jyfl/tnull_1314.html?xxgkhide=1",
+      "scope": "Actual teachers; school administrators without teaching appointment require separate school management norms",
+      "norms": [
+        {
+          "article": "第八条第（一）至（六）项",
+          "operator": "AFFIRMATIVE_DUTY",
+          "trigger": [],
+          "purpose": "依法履行教育、学生权益保护及制止侵害的积极义务"
+        }
+      ]
+    },
+    {
+      "id": "PRC_LAWYER_2017",
+      "title": "中华人民共和国律师法（2017年修正）",
+      "issuer": "全国人民代表大会常务委员会",
+      "instrument": "2017年修正",
+      "effective_from": "2018-01-01",
+      "effective_before": null,
+      "official_url": "https://flk.npc.gov.cn/detail?fileId=&id=2c909fdd678bf17901678bf867e80a55&title=%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E5%BE%8B%E5%B8%88%E6%B3%95&type=",
+      "scope": "Lawfully licensed and appointed attorneys; not merely legal consultants",
+      "norms": [
+        {
+          "article": "第三条",
+          "operator": "AFFIRMATIVE_DUTY",
+          "trigger": [],
+          "purpose": "依法执业以事实为根据、法律为准绳"
+        },
+        {
+          "article": "第三十八条",
+          "operator": "PROHIBITED_CONDUCT",
+          "trigger": [],
+          "purpose": "保护国家秘密、商业秘密和当事人隐私"
+        },
+        {
+          "article": "第三十九条、第四十条",
+          "operator": "PROHIBITED_CONDUCT",
+          "trigger": [],
+          "purpose": "利益冲突、违法取利及串通侵害委托人利益禁令"
+        },
+        {
+          "article": "第二十三条、第二十五条、第三十条",
+          "operator": "AFFIRMATIVE_DUTY",
+          "trigger": [],
+          "purpose": "律所执业管理、统一委托与律师维护委托人权益各自适用的职责"
+        },
+        {
+          "article": "第三十五条",
+          "operator": "DUTY_OF_CARE",
+          "trigger": [],
+          "purpose": "必要时申请调查取证及证人出庭的权利和谨慎执业，不等于所有案件必须申请"
+        },
+        {
+          "article": "第二十三条、第五十条、第五十四条",
+          "operator": "OVERSIGHT_DUTY",
+          "trigger": [],
+          "purpose": "律所组织管理与行政责任条件、仅委托人损失适用的民事赔偿条件分别核查"
+        }
+      ]
+    }
+  ]
+}

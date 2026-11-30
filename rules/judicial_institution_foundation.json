@@ -1,0 +1,117 @@
+{
+  "schema_version": "1.0",
+  "description": "Original institutional legality precedes framed case issues and judgment reasons. Articles are candidates, not findings.",
+  "institutions": {
+    "COURT": {
+      "sources": [
+        {
+          "law": "中华人民共和国人民法院组织法",
+          "version": "2018修订，2019-01-01施行",
+          "article_candidates": [
+            "第二条",
+            "第三十三条"
+          ],
+          "official_url": "https://baiyin.chinagscourt.gov.cn/Wap/Show/10015"
+        },
+        {
+          "law": "中华人民共和国法官法",
+          "version": "2019修订，2019-10-01施行",
+          "article_candidates": [
+            "第八条",
+            "第十条"
+          ],
+          "official_url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/201904/t20190424_781213.html"
+        },
+        {
+          "law": "中华人民共和国民事诉讼法",
+          "version": "2023修正",
+          "article_candidates": [
+            "第六十一条",
+            "第六十二条",
+            "第二百一十一条"
+          ],
+          "official_url": "https://cicc.court.gov.cn/html/1/218/62/83/443.html",
+          "applicability": "Civil proceedings only"
+        },
+        {
+          "law": "人民法院司法责任追究条例",
+          "version": "法发〔2026〕11号；2026-10-21公开；对先前行为的实体适用须核对施行条款",
+          "article_candidates": [
+            "第二条",
+            "第八条",
+            "第九条",
+            "第十一条",
+            "第十三条",
+            "第十四条"
+          ],
+          "official_url": "https://www.court.gov.cn/fabu/xiangqing/514791.html",
+          "applicability": "Named judicial staff misconduct; duty, documented action, knowledge and legal effect. No automatic application to conduct before effectiveness."
+        }
+      ],
+      "duty_questions": [
+        "competent court and docketing",
+        "judicial panel, assignment and recusals",
+        "person-level duties and procedural opportunities",
+        "original evidentiary hearing versus later documentation",
+        "legitimate scope and timing of review remedies"
+      ]
+    },
+    "PROCURATORATE": {
+      "sources": [
+        {
+          "law": "中华人民共和国人民检察院组织法",
+          "version": "2018修订，2019-01-01施行",
+          "article_candidates": [
+            "第二条",
+            "第二十条"
+          ],
+          "official_url": "https://www.spp.gov.cn/spp/fl/201810/t20181026_396824.shtml"
+        }
+      ],
+      "duty_questions": [
+        "statutory supervision jurisdiction",
+        "acceptance and review of legally submitted complaints",
+        "actual prosecutorial decision-maker and original records"
+      ]
+    },
+    "PUBLIC_SECURITY": {
+      "sources": [
+        {
+          "law": "公安机关组织管理条例",
+          "version": "2006公布，2007-01-01施行",
+          "article_candidates": [
+            "第一条",
+            "第二条",
+            "第三条",
+            "第五条"
+          ],
+          "official_url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=1554&Query=%E5%85%AC%E5%AE%89"
+        }
+      ],
+      "duty_questions": [
+        "statutory function and jurisdiction",
+        "lawfully authorized investigative or administrative conduct",
+        "original records of acceptance, investigation and disposal"
+      ]
+    },
+    "GOVERNMENT": {
+      "sources": [
+        {
+          "law": "中华人民共和国地方各级人民代表大会和地方各级人民政府组织法",
+          "version": "2022修正",
+          "article_candidates": [
+            "第二条",
+            "第七十三条"
+          ],
+          "official_url": "https://www.jsrd.gov.cn/rdgl/fdzn/d_10619/202203/t20220314_1240285.shtml"
+        }
+      ],
+      "duty_questions": [
+        "statutory administrative competence",
+        "real person and delegated powers",
+        "procedural decisions and statutory oversight"
+      ]
+    }
+  },
+  "proof_boundary": "Never infer illegality from a missing item in the provided sample alone; demand original authority, action, participation and source version."
+}

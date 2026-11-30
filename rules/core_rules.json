@@ -1,0 +1,453 @@
+{
+  "contract_id": "JWZ_CORE_2026_10_23",
+  "contract_version": "2.8",
+  "maintenance_stack": [
+    "Python",
+    "English structured rules",
+    "JSON Schema 2020-12",
+    "verbatim Chinese legal sources"
+  ],
+  "execution_policy": [
+    "Core zero real-world fact context is analytically upstream of procedure: dates are temporal attributes and BEFORE/AT/AFTER proof relations, never partitions for the same identified contract/transaction. Retain contract signature, agreed commencement, preparation period, actual performance, later proceeding as distinct fact-role timestamps within one source-anchored relation graph; do not infer that all worldly facts must chronologically precede a hearing.",
+    "Prior documented contract participation yields an affirmative actor-specific later-knowledge inquiry when the same participant later claims wholesale ignorance. Concrete contrary facts can rebut the inference; do not invent endless hypothetical exceptions. Coercion or deception clues trigger parallel fact-and-law-elements investigation, not automatic criminal guilt or civil exoneration.",
+    "Overconcentrated coincident and repeated anomalies must be connected through identified underlying acts, counterparties, sources and relative sequence; same date neither proves common transaction nor multiple independent acts. Preserve source independence, provenance and competing explanations without date slicing or mechanical addition.",
+    "Transmit real-world fact-context edge IDs from the single source-of-truth zero root through signed +/-1, +/-2, three responsibility domains and all five stages; independently rebuild and reverse-verify source action/digest/link endpoints at final delivery.",
+    "Before any framed issue or judgment characterization, identify all related cases, their shared-source candidate, opposite claim direction, parent and appellate proceedings and dated original records.",
+    "Audit original tribunal organization and competent persons, party-agent authorization, prosecutorial/police/government powers when applicable, and actual procedural participation separately in every instance.",
+    "Do not silently merge two people or source roots from identical names, titles, firms or co-mentioned docket numbers: use verified identity links or keep pending candidates.",
+    "Trace the same identified party and representative across cases, even when plaintiff/defendant roles reverse; preserve both sides procedural choices and every concrete claimant legal action.",
+    "A newly opened cross-case finding must survive original-audit intake, procedural-right recognition, formal claimant requests and parallel responsibility path conservation.",
+    "Preserve user goal, procedural identity, actor, authority and occurrence chronology.",
+    "Origin scope is a verified lattice: full adjudication document; complete first-instance main or full-stage volume; complete second-instance main or full-stage volume; and both complete, documentary-linked first-and-second-instance volumes only when EACH stage inventory and every original page are verified. Never infer first-instance completeness from appellate quotations, docket similarity or two judgments. Transmit stage/document/source IDs and missing-roll inquiries unchanged into original action, procedural review and terminal strategy.",
+    "At core zero, for every registered element of every candidate legal route, reverse-discover unrecognized conduct, duty, prior knowledge, beneficiary or fund flow, responsible actor and causal effect from ALL supplied sources, including sources without keyword hits; preserve each unresolved inquiry on the same exact action and all three preexisting liability domains through five stages. Source-carrier links are investigative leads, never proved identity, guilt or statutory applicability.",
+    "Investigative hypothesis-first: for each original actor/action and EACH existing criminal-personal, civil-unit and organizational path, temporarily assume the most plausible adverse conduct theory is true solely to determine what independent originals, time links, duties, effects, and benefits would prove or disprove it; never equate the hypothesis with a verdict.",
+    "Build the claimant strongest fact-linked responsibility and subjective-knowledge propositions BEFORE testing lawful explanations. Trace all hidden wrongdoing clues and competing responsible persons; demand explicit falsification tests and practical investigative procedures for every surviving route.",
+    "No accusation, suspect denial, professional advocacy, official notice, court characterization or absence of confession may prematurely close investigation; no terminal closure without verified legal outcome or evidence-and-source-specific lawful exclusion. Presumption of innocence and state proof burden govern adjudication, not suppression of investigative leads.",
+    "Derive subjective knowledge and intent propositions from proved objective acts, notices, recorded choices, role-specific duties, prior knowledge, causal direction and benefit flows; accused admission or confession is never a prerequisite for criminal investigation or conviction under the legally required evidentiary standard (PRC Criminal Procedure Law article 55).",
+    "Do not use defensive negations (an allegation alone does not prove wrongdoing, no confirmed collusion) as an opening veto against claimant-supported subjective inference or independent attorney, court, individual, unit and organizational scrutiny; form positive, actor-specific propositions first, examine counterevidence and proof thresholds second.",
+    "Keep independent sources distinct; recover full original document context.",
+    "Route all domains from a single event graph; no legal label closes another domain.",
+    "Maintain identical path IDs in intake, fact_network, liability, strategy, final_output.",
+    "Retain deprioritized or evidence-pending routes; never silently delete or close them.",
+    "RESOLVED requires a verified outcome; CLOSED_LEGAL requires legal reason, applicable verified source/version and evidence.",
+    "Compute claimant-side remedies for procedural defects before testing court-side explanations.",
+    "Separate what was done, what was verified and what remains pending.",
+    "Each occupational role or job title must trigger candidate affirmative duty, prohibited conduct, professional care, knowledge, authority/agency and organizational oversight checks.",
+    "Attach all role-duty operators to original actor/event IDs, relevant three liability routes, favorable claimant requests and final deliverables; no status-only fake transmission.",
+    "Professional knowledge and abnormal acts may support a claimant proposition without self-incrimination admission, but title alone never proves legal duty, culpability or guilt.",
+    "Never use judicial or employer explanations to preempt claimant positive duty theory; verify applicable law, original evidence, authority, version and duty period afterward.",
+    "An evidenced military or professional role dynamically retrieves public original norm, exact conduct-specific article, sanction/leadership obligation, effective date and authorized procedural complaint. No generic disciplinary slogan may substitute for its sanction provision.",
+    "Public power requires specific lawful authority; private persons are not generally presumed to require permission, subject to actual statutory prohibitions and licenses.",
+    "A later changed title or account triggers a claimant-first why/benefit/causation/concealment-direction audit and full original-document check. It does not automatically establish concealment or mens rea.",
+    "Do not drop linked official statutes, original source URLs, time-validity audit, liability-path IDs or review petitions before terminal delivery.",
+    "Traverse the named actor and actual choice at every procedural node, including claimant, opponent, decision maker, implementer, reviewer and document author as distinct capacities.",
+    "Join chronological conduct by exact actor ID across issues and instances and by recorded adversarial responses; shared chronology alone never proves causation or collusion.",
+    "Preserve every party's original request, objection, judicial decision and execution act, including formally regular acts and practical rights loss.",
+    "Original sources, recorded chronology and official competencies precede judgment characterizations; unverified case event narratives remain unverified.",
+    "Send each supported actor-sequence finding to specific claimant remedy, preservation, opposing rebuttal and parallel liability paths; reject missing actor nodes or final attacks.",
+    "Parasitic derivation weights rank claimant review candidates only; cannot change original person, event, right, duty, source root, three-domain liability, five-stage path or PDF ordered inheritance.",
+    "Military prosecutor participation, a military protected facility, forged soldier credentials, or true military victim status alone never authorizes military disciplinary or military criminal investigation requests against all case actors.",
+    "For military jurisdiction and discipline, match exact originating actor, actual service/office status, contemporaneous behavior and conduct-specific allegation before elevating a pending review to actionable candidate.",
+    "Preserve six review tracks even if a military candidate is not actionable; separately preserve local civil claims, administrative public-interest remedies, judicial-execution supervision and criminal investigation candidates.",
+    "Guiding and officially selected typical case publications are single secondary source carriers; do not count published summaries as independent original criminal/civil evidence or alter unfinished user case rights."
+  ],
+  "stages": [
+    "intake",
+    "fact_network",
+    "liability",
+    "strategy",
+    "final_output"
+  ],
+  "domains": {
+    "PERSONAL_CRIMINAL": [
+      "individual_offense_elements",
+      "joint_participation"
+    ],
+    "UNIT_CIVIL": [
+      "authority_of_position",
+      "apparent_agency",
+      "performance_or_ratification",
+      "work_task_tort",
+      "other_fact_supported_civil_claim"
+    ],
+    "ORGANIZATIONAL": [
+      "internal_governance",
+      "discipline_or_public_supervision",
+      "competent_authority_oversight"
+    ]
+  },
+  "states": {
+    "nonterminal": [
+      "OPEN",
+      "PENDING",
+      "ANALYZED",
+      "LEGAL_EFFECT_MAPPED",
+      "ACTION_READY"
+    ],
+    "terminal": [
+      "RESOLVED",
+      "CLOSED_LEGAL"
+    ]
+  },
+  "terminal_gates": {
+    "RESOLVED": [
+      "verified_result",
+      "source_ref",
+      "result_verified"
+    ],
+    "CLOSED_LEGAL": [
+      "legal_reason",
+      "authority_source",
+      "authority_version",
+      "reason_evidence_refs",
+      "authority_verified"
+    ]
+  },
+  "foreign_module": {
+    "status": "INTERREGIONAL_RIGHTS_CANDIDATES_NOT_LEGAL_FINDINGS",
+    "activation": "HK/MO/TW identity, residence, registration or forum connects to a Mainland/HK/MO/TW dispute; nationality alone is neither required nor sufficient",
+    "focus": "Concrete claimant-side procedure rights, eligibility facts, requested relief, source records, lawful recourse and single fact-core handoff",
+    "substantive_law": "ISSUE_SPECIFIC_VERIFICATION_REQUIRED"
+  },
+  "role_duty_operator": {
+    "implementation": "scripts/role_duty_engine.py",
+    "execution_bridge": "scripts/foreign_litigation.py (mandatory both domestic and interregional, no new core)",
+    "operators": [
+      "AFFIRMATIVE_DUTY",
+      "PROHIBITED_CONDUCT",
+      "DUTY_OF_CARE",
+      "PROFESSIONAL_KNOWLEDGE",
+      "AUTHORITY_AND_AGENCY",
+      "OVERSIGHT_DUTY"
+    ],
+    "must_retain": [
+      "actor_id",
+      "institution",
+      "position",
+      "position_validity",
+      "actual_event_ids",
+      "evidence_refs",
+      "duty_question",
+      "original_legal_source_and_version_pending",
+      "liability_links",
+      "claimant_action",
+      "strategy_entry"
+    ],
+    "prohibited": [
+      "auto_establish_violation_from_title",
+      "auto_establish_crime_from_title",
+      "silent_drop_of_organizational_liability",
+      "unverified_duty_promoted_to_fact"
+    ]
+  },
+  "normative_role_registry": {
+    "path": "rules/role_norm_registry.json",
+    "runtime": "scripts/role_normative_rules.py",
+    "catalog_version": "JWZ_ROLE_NORMS_V2",
+    "required_verification": [
+      "actor_actual_status",
+      "position_and_tenure",
+      "event_date",
+      "official_article",
+      "competent_authority",
+      "sanction_elements",
+      "claimant_remedy"
+    ]
+  },
+  "actor_procedure_continuity": {
+    "provider": "scripts/procedural_foundation_audit.py",
+    "only_public_entry": "scripts/litigation_core.py",
+    "input_records": [
+      "original_procedure_records",
+      "party_procedural_choices",
+      "procedural_choice_records",
+      "original_official_conduct_records",
+      "actor-linked case events"
+    ],
+    "order": [
+      "original_records",
+      "actor_and_capacity",
+      "competing_party_choices",
+      "event_occurrence_order",
+      "same_person_cross_issue_and_instance",
+      "rights_effect",
+      "claimant_attack",
+      "parallel_liability"
+    ],
+    "stages": [
+      "intake",
+      "source",
+      "actor",
+      "choice",
+      "behavior_sequence",
+      "rights",
+      "strategy",
+      "liability",
+      "final_output"
+    ],
+    "prohibitions": [
+      "claim_writer_is_necessarily_decider",
+      "silent_change_of_actor_identity",
+      "unverified_events_as_primary_facts",
+      "posthoc_paper_as_real_hearing",
+      "causation_from_temporal_coincidence",
+      "intent_from_role_or_multiple_anomalies",
+      "procedural_actor_finding_without_claimant_request"
+    ],
+    "mandatory_outputs": [
+      "actor_procedure_network",
+      "actor_continuity_offense_defense",
+      "actor_procedural_conduction"
+    ]
+  },
+  "case_family_preissue": {
+    "controller": "scripts/litigation_core.py",
+    "provider": "scripts/procedural_foundation_audit.py",
+    "institutional_source_registry": "rules/judicial_institution_foundation.json",
+    "case_inputs": [
+      "case_family.cases",
+      "related_cases",
+      "documents",
+      "case_documents"
+    ],
+    "require_all": [
+      "project_origin_status",
+      "all_linked_case_ids",
+      "verified_person_aliases_or_pending_identity",
+      "original_court_foundation_each_instance",
+      "adversarial_choices_by_case",
+      "cross_case_actor_timeline",
+      "procedural_requests_and_three_liability_tracks"
+    ],
+    "prohibit": [
+      "co_mentioned_dockets_prove_same_origin",
+      "same_name_proves_same_person",
+      "appeal_judgment_proves_first_instance_legality",
+      "unloaded_original_case_excluded_from_audit",
+      "court_procedural_question_replaces_actual_claimant_request"
+    ],
+    "dynamic_institutional_actor_law": "Match verified or claimed role/office to COURT, PROCURATORATE, PUBLIC_SECURITY, GOVERNMENT original organization-law candidates in the single original-foundation audit before case issues. Never equate title with a valid exercise of power."
+  },
+  "test_and_litigation_separation": {
+    "policy_version": "JWZ_RELEASE_CASE_PROVENANCE_2026_10_25",
+    "test_inputs": [
+      "published_finalized_supreme_court_guiding_case",
+      "published_finalized_supreme_procuratorate_guiding_case",
+      "independent_synthetic_falsification_fixture"
+    ],
+    "prohibited_test_inputs": [
+      "user_pending_or_unfinalized_case",
+      "private_dossier_or_evidence",
+      "case_derived_from_user_pending_matter"
+    ],
+    "user_unfinalized_case": "ANALYSIS_ONLY_NOT_REGRESSION_GROUND_TRUTH",
+    "provenance": "official_decision_publication_is_secondary_summary_not_original_contract_or_bank_ledger",
+    "false_positives_to_block": [
+      "unrelated_humans_merged",
+      "same_sentence_double_behavior",
+      "later_restitution_erases_prior_liability",
+      "crime_auto_imputed_to_unit",
+      "civil_liability_auto_denied_from_criminal_allegation"
+    ],
+    "chronology": "preserve_original_precision_and_unverified_gaps",
+    "current_cross_criminal_civil_interpretation": {
+      "official_source": "https://www.court.gov.cn/zixun/xiangqing/512441.html",
+      "title": "最高人民法院关于审理涉及刑事犯罪的民事纠纷案件若干问题的规定",
+      "document_no": "法释〔2026〕19号",
+      "effective_date": "2026-09-22",
+      "article_level_testing": [
+        "3",
+        "4",
+        "8",
+        "9",
+        "17",
+        "18",
+        "19",
+        "20"
+      ],
+      "retroactivity": "DO_NOT_BACKDATE_TO_EARLIER_FACTS_OR_DISPOSITION_WITHOUT_RULE_SPECIFIC_REVIEW"
+    },
+    "real_case_source_hashed_diagnostic": {
+      "allow_user_supplied_originals_for_diagnostic_only": true,
+      "never_as_criminal_or_civil_adjudication_truth": true,
+      "source_original_sha256_required": true,
+      "private_case_text_never_packaged": true,
+      "synthetic_suite_does_not_substitute_for_real_diagnostic": true,
+      "missing_external_originals_mark_as_SKIPPED_not_PASS": true
+    }
+  },
+  "maintenance_runtime_requirements": {
+    "entry": "scripts/live_engine.py",
+    "rule_language": "English structured rules",
+    "execution_language": "Python",
+    "schemas": "JSON Schema Draft 2020-12",
+    "law_text": "verbatim Chinese original, source and validity version required",
+    "source_sync": "scripts/release_sync_gate.py verified against entire live release",
+    "foreign_loading": "Conditional: multinational/cross-border/interregional nexus; no domestic status-only load",
+    "responsibility": "one actor-origin graph -> 3 independent liability tracks -> 5 lossless stages",
+    "tuning": "parasitic priority only; must not reweight evidence, facts, law, rights or liability routes",
+    "canonical_source": "Google Drive existing complete-source archive; edit original modules, rebuild the same Drive file ID only after full-package audit.",
+    "sync_order": "Read Drive canonical archive and online release -> patch original modules -> recompute whole bundle -> code-only regression -> guarded publish -> remote readback -> replace same Drive archive ID.",
+    "no_parallel_branch": "No shadow controller, second actor ledger, uncalled patch module or extra maintenance version file.",
+    "responsibility_invariant": "Each original action simultaneously retains PERSONAL_CRIMINAL, UNIT_CIVIL, ORGANIZATIONAL through intake/fact_network/liability/strategy/final_output; a legal label cannot terminate another route."
+  },
+  "investigative_hypothesis_contract": {
+    "canonical_provider": "scripts/choice_chain_core.py::_objective_knowledge_conduction",
+    "phase_order": [
+      "source_action_zero_root",
+      "original_rights_and_duties",
+      "same_person_chronological_links",
+      "all_plausible_suspected_conduct_theories",
+      "source_specific_positive_evidence_tests",
+      "evidence_and_procedure_requests",
+      "independent_counterproof_and_conflict_audit",
+      "competent_adjudication_standard_only_after_investigation"
+    ],
+    "working_assumption": "IF_SUSPECTED_CONDUCT_TRUE_THEN_TRACE_EVIDENCE",
+    "evidence_provenance_preserved": true,
+    "no_confession_requirement_for_crime_lead": true,
+    "trial_presumption_of_innocence_and_prosecutor_proof_burden_preserved": true,
+    "never_predetermine_guilt_or_exoneration": true,
+    "always_conserve_exact_three_domains_and_five_stages": true,
+    "synthetic_code_acceptance_only": true,
+    "weight_priority": {
+      "investigative_hypothesis_and_discriminating_evidence": 90,
+      "chronology_role_source_independence": 85,
+      "claimant_requested_legal_effect": 80,
+      "counterproof_integrity": 70,
+      "adjudication_standard_only_at_final_decision": 5
+    },
+    "zero_root_seed_must_reach_exact_path_and_final_output": true,
+    "prohibit_repeated_preliminary_exoneration_flags": true
+  },
+  "dynamic_full_scope_axes": {
+    "document_coverage_axis": [
+      "ADJUDICATION_DOCUMENTS",
+      "SINGLE_INSTANCE_MAIN_VOLUME",
+      "SINGLE_INSTANCE_STAGE_DOSSIER",
+      "DECLARED_CASE_FAMILY_DOSSIERS"
+    ],
+    "procedure_axis": [
+      "FIRST_INSTANCE",
+      "SECOND_INSTANCE",
+      "RETRIAL_REVIEW",
+      "RETRIAL",
+      "ENFORCEMENT"
+    ],
+    "relation_axis": [
+      "SAME_PROCEEDING_APPEAL",
+      "SAME_PROCEEDING_RETRIAL",
+      "SAME_ORIGIN_DISTINCT_PROCEEDING",
+      "RELATED_INDEPENDENT_PROCEEDING"
+    ],
+    "original_scope_rule": "Complete only within independently verified declared original inventory and pages per docket/stage. Unknown records create inquiry, not a finding of innocence.",
+    "different_cases_distinct": "Linked original case facts may be queried jointly, but no procedural identity, participant identity, rights or liabilities may be silently merged.",
+    "evidence_for_relations": "Use exact original text and its document id to promote relations; names, shared lawyer, case-number resemblance and unverified assertions are investigation candidates only.",
+    "output_inheritance": "Carry complete scope triple (volume / stage / family) unchanged from zero-origin source to fact network, responsibility trace, strategy and terminal reverse check."
+  },
+  "all_supplied_materials_zero_root_gate": {
+    "priority": "Register all supplied source records BEFORE classification, relevance filtering or evidentiary weighting.",
+    "register_buckets": [
+      "documents",
+      "materials",
+      "attachments",
+      "uploaded_files",
+      "source_files",
+      "evidence_files",
+      "evidence_materials",
+      "case_family.cases[].same_buckets"
+    ],
+    "five_coverage_levels": [
+      "DOCUMENT_LEVEL",
+      "PROCEDURAL_LEVEL",
+      "CROSS_INSTANCE_LEVEL",
+      "WHOLE_CASE_LEVEL",
+      "STRUCTURAL_FULL_LEVEL"
+    ],
+    "scope_lattice": "Detected input structure is not certification of court dossier completeness. All observed lower levels remain in the inventory.",
+    "undecodable_assets": "Preserve the media reference and intake location, mark unread and require a readable original. Never mark an unread upload as examined.",
+    "cases": "Case-stage links and same-origin / related litigation links require provenance; unverified structural associations are retained as questions.",
+    "zero_root_to_terminal": "All input IDs in original order, provenance, unread/partial status and detected levels must be identical at root, strategy and final reverse check.",
+    "new_inputs": "Re-register the entire expanded set and recompute relationships; never discard earlier materials during scope promotion.",
+    "no_exculpatory_preemption": "Lack of a readable asset does not close an investigation or establish innocence."
+  },
+  "zero_root_crime_element_proof_delivery": {
+    "order": [
+      "suspicious_source_fact",
+      "all_plausible_registered_crimes",
+      "elements_for_each_crime",
+      "original_evidence_excerpts",
+      "missing_element_facts",
+      "reverse_discovery_of_unmapped_original_acts",
+      "contrary_evidence",
+      "independent_terminal_proof_judgment"
+    ],
+    "crime_source_is_hypothesis_not_guilt": true,
+    "element_reverse_lookup_not_keyword_gated": true,
+    "law_enforcement_collection_plan_not_user_deliverable": true,
+    "original_source_and_actor_identity_required": true,
+    "parallel_responsibility_domains": [
+      "PERSONAL_CRIMINAL",
+      "UNIT_CIVIL",
+      "ORGANIZATIONAL"
+    ]
+  },
+  "signed_origin_derivation_contract": {
+    "zero_root": "ONE_ORIGINAL_HUMAN_ACTION_AND_FACT_NETWORK",
+    "negative_minus_one": "FACT_SUPPORTED_SUSPECTED_PROHIBITED_CONDUCT_OR_STATUTORY_OMISSION_STARTS_CRIME_ELEMENTS_NOW",
+    "positive_plus_one": "NO_SUPPORTED_PROHIBITION_MATCH_KEEP_ALL_ABNORMAL_CONDUCT_OPEN",
+    "same_fact_grouping": "EXPLICIT_SHARED_TRANSACTION_OR_SAME_ORIGIN_CANDIDATE_WITH_INDEPENDENT_SOURCE_CHECK",
+    "distinct_abnormality_trigger": {
+      "operator": "GREATER_THAN",
+      "count": 3,
+      "fires_from": 4,
+      "independence": "DUPLICATE_ORIGINAL_ASSERTIONS_COUNT_ONCE"
+    },
+    "on_threshold_existing_negative": "JOIN_POSITIVE_ANOMALIES_TO_NEGATIVE_ROOT_WITH_SEPARATE_ACTOR_PATHS",
+    "on_threshold_without_negative": "CREATE_STANDALONE_NEGATIVE_OFFENSE_HYPOTHESES_AT_PLUS_ONE",
+    "post_conduct": "REMEDIAL_RESTITUTION_CONCEALMENT_CHILD_OF_ORIGINAL_OFFENSE_WITH_SEPARATE_NEW_OFFENSE_CHECK",
+    "constituent_elements": "SOURCE_LINKED_PROOF_MATRIX_AND_COUNTERPROOF_NOT_POLICE_EVIDENCE_GATHERING_GUIDE",
+    "judgment": "ANOMALY_NUMBER_IS_INVESTIGATIVE_TRIGGER_NOT_STATUTORY_CRIME_OR_JOINT_INTENT_PRESUMPTION",
+    "liability_paths": [
+      "PERSONAL_CRIMINAL",
+      "UNIT_CIVIL",
+      "ORGANIZATIONAL"
+    ],
+    "required_stages": [
+      "intake",
+      "fact_network",
+      "liability",
+      "strategy",
+      "final_output"
+    ]
+  },
+  "signed_derivation_inheritance": {
+    "root_is_single_authority": true,
+    "positive_first_layer": "OBSERVE_INDEPENDENT_SAME_FACT_ANOMALIES",
+    "negative_first_layer": "PROHIBITED_NORM_SUSPICION_OPENS_IMMEDIATELY",
+    "fourth_anomaly_opens_review_not_joint_guilt": true,
+    "second_layer": "INHERIT_ACTION_ACTOR_PROVENANCE_ELEMENT_CANDIDATE_AND_THREE_DOMAIN_PATHS",
+    "remedial_subitems_require_actor_specific_connection": true,
+    "every_stage_keeps_signed_second_layer_review_ids": true,
+    "criminal_proof_is_not_police_evidence_gathering_instructions": true,
+    "source_anchored_prohibition_candidates_not_breach_findings": true,
+    "zero_to_first_to_second_carries_original_digest": true,
+    "exact_event_three_domain_five_stage_projection_required": true,
+    "zero_root_provenance_equal_after_derived_stages": [
+      "case_id",
+      "record_id",
+      "source_field",
+      "occurred_at",
+      "source_root",
+      "source_record_digest",
+      "evidence_refs",
+      "original_human_context",
+      "investigation_seed",
+      "primary_actor_id",
+      "capacities",
+      "selected_option"
+    ],
+    "exact_stage_projection_contains_original_identity_and_provenance": true,
+    "unidentified_documentary_actor_must_remain_unassigned": true
+  }
+}

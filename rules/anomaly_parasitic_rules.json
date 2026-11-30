@@ -1,0 +1,213 @@
+{
+  "contract_id": "JWZ_ANOMALY_PARASITIC_REVIEW_V1",
+  "feature_patterns": {
+    "INVESTMENT_EQUITY": [
+      "合作协议",
+      "合伙协议",
+      "股权",
+      "投资款",
+      "持股",
+      "合作权益",
+      "退出机制",
+      "出资"
+    ],
+    "PROJECT_KNOWLEDGE": [
+      "成交通知",
+      "已经成交",
+      "项目成交",
+      "项目取得",
+      "现场交接",
+      "交接照片",
+      "中标通知",
+      "实际运行"
+    ],
+    "PROJECT_DENIAL": [
+      "项目未取得",
+      "未拿到项目",
+      "未帮其拿到",
+      "项目无法运作",
+      "未取得项目",
+      "合作目的不能实现"
+    ],
+    "REPAYMENT_CONVERSION": [
+      "返还全部投资款",
+      "退还投资款",
+      "立即返还",
+      "到期返还",
+      "即期返还",
+      "返还债权",
+      "退回投资款"
+    ],
+    "MINOR_LIABILITY_EXPANSION": [
+      "追加未成年人",
+      "追加儿童",
+      "未成年人账户",
+      "未成年子女",
+      "无民事行为能力人",
+      "儿童账户"
+    ],
+    "COORDINATION_REPLACEMENT": [
+      "退款协调",
+      "撤诉协调",
+      "权益承接",
+      "权益转让",
+      "权益替换",
+      "谈判退款"
+    ],
+    "PRESERVATION_FORCE": [
+      "财产保全",
+      "保全裁定",
+      "冻结",
+      "查封",
+      "司法强制"
+    ],
+    "WITHDRAWAL": [
+      "准许撤诉",
+      "撤诉裁定",
+      "申请撤诉",
+      "撤回起诉"
+    ],
+    "JURISDICTION_TRANSFER": [
+      "移送管辖",
+      "移送裁定",
+      "无管辖权",
+      "依职权移送"
+    ],
+    "RELEASE_DELAY": [
+      "迟延解封",
+      "继续冻结",
+      "解除保全申请",
+      "未及时解除",
+      "实际解冻",
+      "实际解除冻结",
+      "解除对象错位"
+    ],
+    "CONTRACT_PERFORMANCE": [
+      "装修合同",
+      "工程经办",
+      "实际施工",
+      "供货合同",
+      "供货签收",
+      "工程验收",
+      "结算条件"
+    ],
+    "ATTRIBUTION_REUSE": [
+      "财务人员",
+      "第三方公司",
+      "共同验收",
+      "授权归责",
+      "共同经营",
+      "转述",
+      "款项归责",
+      "付款确认",
+      "验收合格"
+    ],
+    "ATTRIBUTION_CONTRADICTION": [
+      "从未与",
+      "未直接联系",
+      "否认共同经营",
+      "否认参与",
+      "不曾联系",
+      "无验收报告",
+      "无竣工报告"
+    ],
+    "RETRACTED_PARTY": [
+      "撤回对",
+      "撤回被告",
+      "撤回对采购乙方",
+      "撤回对崇州",
+      "撤回针对"
+    ],
+    "LATER_CONTROL": [
+      "财产接管",
+      "清退接管",
+      "营区接管",
+      "现场清退",
+      "腾退通知"
+    ],
+    "PROFESSIONAL_DUTY": [
+      "律所",
+      "诉讼代理人",
+      "律师",
+      "庭审代理",
+      "职务监督",
+      "院长交办"
+    ]
+  },
+  "pair_rules": [
+    {
+      "relation_type": "KNOWN_PROJECT_VS_NONACQUISITION",
+      "earlier_feature": "PROJECT_KNOWLEDGE",
+      "later_feature": "PROJECT_DENIAL",
+      "strict_chronology": true
+    },
+    {
+      "relation_type": "INVESTMENT_VS_IMMEDIATE_DEBT",
+      "earlier_feature": "INVESTMENT_EQUITY",
+      "later_feature": "REPAYMENT_CONVERSION",
+      "strict_chronology": true
+    },
+    {
+      "relation_type": "CLAIM_TO_MINOR_EXPANSION",
+      "earlier_feature": "REPAYMENT_CONVERSION",
+      "later_feature": "MINOR_LIABILITY_EXPANSION",
+      "strict_chronology": true
+    },
+    {
+      "relation_type": "EXPANSION_TO_PRESERVATION",
+      "earlier_feature": "MINOR_LIABILITY_EXPANSION",
+      "later_feature": "PRESERVATION_FORCE",
+      "strict_chronology": true
+    },
+    {
+      "relation_type": "PREFREEZE_COORDINATION",
+      "earlier_feature": "COORDINATION_REPLACEMENT",
+      "later_feature": "PRESERVATION_FORCE",
+      "strict_chronology": true
+    },
+    {
+      "relation_type": "PRESERVATION_TO_RELEASE",
+      "earlier_feature": "PRESERVATION_FORCE",
+      "later_feature": "RELEASE_DELAY",
+      "strict_chronology": true
+    },
+    {
+      "relation_type": "TRANSFER_WITHDRAWAL_SAME_DAY",
+      "earlier_feature": "JURISDICTION_TRANSFER",
+      "later_feature": "WITHDRAWAL",
+      "strict_chronology": false
+    },
+    {
+      "relation_type": "PERFORMANCE_TO_LATER_ATTRIBUTION",
+      "earlier_feature": "CONTRACT_PERFORMANCE",
+      "later_feature": "ATTRIBUTION_REUSE",
+      "strict_chronology": true
+    },
+    {
+      "relation_type": "ATTRIBUTION_AND_CONTRARY_RECORD",
+      "earlier_feature": "ATTRIBUTION_REUSE",
+      "later_feature": "ATTRIBUTION_CONTRADICTION",
+      "strict_chronology": false
+    },
+    {
+      "relation_type": "EXPANDED_PARTY_LATER_WITHDRAWN",
+      "earlier_feature": "ATTRIBUTION_REUSE",
+      "later_feature": "RETRACTED_PARTY",
+      "strict_chronology": true
+    },
+    {
+      "relation_type": "PERFORMANCE_TO_LATER_CONTROL",
+      "earlier_feature": "CONTRACT_PERFORMANCE",
+      "later_feature": "LATER_CONTROL",
+      "strict_chronology": true
+    }
+  ],
+  "proof_guard": "SOURCE_RECORDED_CANDIDATE_NOT_ADJUDICATED_OR_CRIME_PROBABILITY",
+  "no_core_mutations": [
+    "origin_master_action_ledger",
+    "responsibility_ledger",
+    "responsibility_pipeline",
+    "legal_authority_universe",
+    "pdf_structural_derivation"
+  ]
+}

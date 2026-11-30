@@ -1,0 +1,468 @@
+{
+  "registry_id": "JWZ_PROCEDURE_EVIDENCE_V2",
+  "policy": "ACTOR_FIRST; ANY_PROCEDURAL_ACT_MAY_BE_OTHER_PROCEDURE_EVIDENCE; TWO_DISTINCT_THRESHOLDS; ACTUAL_ORIGINALS_AND_COMPETENCE_GATES; NO_TRANSMISSION_ASSERTION",
+  "routes": {
+    "CIVIL": {
+      "primary_law": "中华人民共和国民事诉讼法（2023年修正）",
+      "effective": "2024-01-01; check event date and any changes",
+      "sources": [
+        {
+          "title": "民事诉讼法2023修正",
+          "url": "https://cicc.court.gov.cn/html/1/218/62/83/443.html",
+          "articles": [
+            "第六十六条",
+            "第六十七条",
+            "第六十八条",
+            "第六十九条",
+            "第七十一条"
+          ]
+        },
+        {
+          "title": "民事诉讼法解释（适用版本须查）",
+          "url": "https://gongbao.court.gov.cn/Details/63ff48da6a9792f8ad1cb65a8b99d1.html",
+          "articles": [
+            "第九十条",
+            "第九十一条",
+            "第一百零八条",
+            "第一百零九条"
+          ]
+        },
+        {
+          "title": "民事诉讼证据规定2019修正",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/212721.html",
+          "articles": [
+            "第八十五条",
+            "第八十六条",
+            "第八十七条",
+            "第八十八条",
+            "第九十条",
+            "第九十三条",
+            "第九十四条"
+          ]
+        }
+      ],
+      "burden_rule": "主张法律关系存在者证明其发生基本事实；主张变更/消灭/妨害者证明相应基本事实；各具体法律另有分配从其规定；反驳与本证负担分别核查",
+      "standards": {
+        "GENERAL": "HIGH_PROBABILITY",
+        "FRAUD_COLLUSION": "EXCLUDE_REASONABLE_DOUBT_FOR_SPECIAL_CIVIL_FACTS",
+        "INTERIM_PROCEDURAL": "GREATER_LIKELIHOOD_FOR_APPROPRIATE_PROCEDURAL_FACT"
+      },
+      "actions": [
+        "原始证据交换、质证、证人/鉴定人询问",
+        "举证期限与逾期理由审查",
+        "证据保全及申请法院调查收集",
+        "书证提出命令/证据控制方不利评价适用条件核查",
+        "按各待证事实分别提出证明责任及标准抗辩"
+      ]
+    },
+    "CRIMINAL": {
+      "primary_law": "中华人民共和国刑事诉讼法（2018年修正）",
+      "effective": "2018-10-26; check event date and any changes",
+      "sources": [
+        {
+          "title": "刑事诉讼法2018修正",
+          "url": "https://www.spp.gov.cn/spp/zdgz/201810/t20181027_396818.shtml",
+          "articles": [
+            "第五十条",
+            "第五十一条",
+            "第五十二条",
+            "第五十五条",
+            "第五十六条"
+          ]
+        },
+        {
+          "title": "刑事诉讼法现行公开文本",
+          "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_48b3b0c3f954448e996602a71fc6f878.html",
+          "articles": [
+            "第五十五条",
+            "第五十六条"
+          ]
+        }
+      ],
+      "burden_rule": "公诉有罪证明由人民检察院承担；自诉有罪证明由自诉人承担；侦检依法客观全面收集有罪无罪、罪轻罪重证据；被控者不负自证有罪责任",
+      "standards": {
+        "GUILT": "EVIDENCE_RELIABLE_SUFFICIENT_EXCLUDE_REASONABLE_DOUBT",
+        "CRIME_LEAD": "CLUE_SUBMISSION_NOT_GUILT_PROOF",
+        "EXCLUSION": "ILLEGAL_EVIDENCE_RULE_AND_REVIEW_OF_COLLECTION_PROCESS",
+        "PROCEDURAL_RIGHT": "ISSUE_SPECIFIC_PROCEDURAL_PROOF_NOT_GUILT_STANDARD"
+      },
+      "actions": [
+        "向有管辖权机关提出可核查犯罪线索与原始证据目录",
+        "请求调查证据来源、证言形成及证明链",
+        "必要时依法申请排除非法证据",
+        "区分线索受理、立案审查、移送审查起诉、定罪不同证明门槛",
+        "依个罪构成、主观认知及独立证据形成刑事控辩主张"
+      ]
+    },
+    "ADMINISTRATIVE": {
+      "primary_law": "中华人民共和国行政诉讼法（2017年修正）",
+      "effective": "2017 amendment; verify applicable version and case forum",
+      "sources": [
+        {
+          "title": "行政诉讼法",
+          "url": "https://www.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_qtxgfl/202110/t20211029_576011.html",
+          "articles": [
+            "第三十三条",
+            "第三十四条",
+            "第三十五条",
+            "第三十六条",
+            "第三十七条",
+            "第三十八条"
+          ]
+        },
+        {
+          "title": "行政诉讼证据规定",
+          "url": "https://ipc.court.gov.cn/zh-cn/news/view-398.html",
+          "articles": [
+            "第一条及举证期限（与上位法现行版本逐条校验）"
+          ]
+        }
+      ],
+      "burden_rule": "被诉行政行为的事实依据与规范性依据原则上由被告机关举证；原告对起诉条件、行政不作为申请记录、其提出的特定损害主张等依具体条文审查；法定例外另核",
+      "standards": {
+        "ACT_LEGALITY": "ADMINISTRATIVE_ACT_LEGALITY_AND_LAWFUL_EVIDENCE_REVIEW_NO_BLANKET_CRIMINAL_STANDARD",
+        "PLAINTIFF_SPECIAL_FACTS": "ISSUE_SPECIFIC_PLAINTIFF_CLAIM_OR_DAMAGE_PROOF"
+      },
+      "actions": [
+        "责令被告提交作出行为时已形成证据及所据规范",
+        "审查行政行为作出后补证及诉讼中违法取证",
+        "原告保全提交申请、拒绝答复、行政不作为凭证",
+        "核对举证期限与法定例外",
+        "主张证据不足、程序违法、超越职权等适用救济"
+      ]
+    },
+    "ENFORCEMENT": {
+      "primary_law": "民事诉讼法执行程序及执行异议相关司法解释",
+      "effective": "Must verify current 2023 law and applicable execution relief version",
+      "sources": [
+        {
+          "title": "民事诉讼法2023修正（执行编）",
+          "url": "https://cicc.court.gov.cn/html/1/218/62/83/443.html",
+          "articles": [
+            "执行程序及执行异议适用条款：依案由核对"
+          ]
+        },
+        {
+          "title": "民事诉讼法解释",
+          "url": "https://ipc.court.gov.cn/zh-cn/news/view-392.html",
+          "articles": [
+            "执行救济章节：依异议性质核对"
+          ]
+        }
+      ],
+      "burden_rule": "先区分执行行为异议、案外人实体权利异议、执行异议之诉及执行监督；申请人对特定权利事实与执行机关职权程序事实分开核定，不能统一为原告举证",
+      "standards": {
+        "EXECUTION_OBJECTION": "ISSUE_SPECIFIC_PROCEDURE_AND_ENTITLEMENT",
+        "EXECUTION_LAWSUIT": "RELATED_SUBSTANTIVE_CIVIL_STANDARD_SUBJECT_TO_SPECIAL_RULE"
+      },
+      "actions": [
+        "核查执行依据、生效/送达与执行标的",
+        "核对异议类别、审查期限、证据及受理机关",
+        "保全权属、占有、处分及执行日志",
+        "按申请主体及争议类型决定复议/异议之诉等合法路径"
+      ]
+    },
+    "STATE_COMPENSATION": {
+      "primary_law": "中华人民共和国国家赔偿法",
+      "effective": "2012修正及现行版本需核对",
+      "sources": [
+        {
+          "title": "国家赔偿法",
+          "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_c51fa794e71343f2b1ff9f42502df99a.html",
+          "articles": [
+            "第十五条",
+            "第十六条",
+            "第二十六条"
+          ]
+        },
+        {
+          "title": "赔偿委员会审理国家赔偿案件程序规定",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/2396.html",
+          "articles": [
+            "第十二条",
+            "第十三条",
+            "第十四条"
+          ]
+        },
+        {
+          "title": "赔偿委员会质证程序规定",
+          "url": "https://www.court.gov.cn/zixun/xiangqing/5980.html",
+          "articles": [
+            "第十三条",
+            "第十四条",
+            "第十五条"
+          ]
+        }
+      ],
+      "burden_rule": "赔偿双方对各自事实主张举证；赔偿义务机关对其职权行为合法性举证；特定羁押中死亡/失能的因果关系依法由赔偿义务机关举证，不作一般化推断",
+      "standards": {
+        "ILLEGALITY_AND_DAMAGE": "CLAIM_ITEM_AND_FORUM_SPECIFIC",
+        "CAUSATION_EXCEPTION": "STATUTORY_BURDEN_SHIFT_ONLY_WHEN_ELEMENTS_MET"
+      },
+      "actions": [
+        "锁定赔偿义务机关及程序阶段",
+        "区分行政赔偿、刑事司法赔偿与赔偿委员会程序",
+        "保全职权行为、损害、因果证据",
+        "请求赔偿义务机关举证行为合法性",
+        "必要时申请质证、调取原始程序及人员行为记录"
+      ]
+    },
+    "SUPERVISION": {
+      "primary_law": "具体监督类型的组织法、诉讼法、监察法及救济规范",
+      "effective": "Verify supervisory power and valid law by organ/issue",
+      "sources": [
+        {
+          "title": "检察机关组织法",
+          "url": "https://www.spp.gov.cn/spp/fl/201810/t20181026_396824.shtml",
+          "articles": [
+            "第二条",
+            "第二十条"
+          ]
+        },
+        {
+          "title": "刑事诉讼法",
+          "url": "https://www.spp.gov.cn/spp/zdgz/201810/t20181027_396818.shtml",
+          "articles": [
+            "控告举报及案件审查有关条款按程序核验"
+          ]
+        }
+      ],
+      "burden_rule": "举报/控告线索提交与实体违法犯罪最终认定不是同一证明责任或标准；审查机关的法定核查职责与线索提供人的陈述证据义务分开",
+      "standards": {
+        "LEAD": "SOURCE_LINKED_INVESTIGATION_LEAD_NOT_ADJUDICATED_LIABILITY"
+      },
+      "actions": [
+        "确认监督受理机关及法定权限",
+        "提交行为人、时间、权责、原始记录和待调取清单",
+        "请求依法调查、纠正、移送或答复",
+        "与原诉讼程序再审等救济并行，不凭监督受理代替裁判"
+      ]
+    }
+  },
+  "cross_case_rules": {
+    "source_reuse": "SAME_DOCUMENT_ACROSS_CASES_IS_NOT_INDEPENDENT_CORROBORATION; TRANSFER_REQUIRES_CASE_SPECIFIC_PROCEDURAL_EVIDENCE_USE_CHECK",
+    "burden_nontransfer": "NO_CIVIL_BURDEN_IMPORT_TO_CRIMINAL_OR_ADMINISTRATIVE; NO_CRIMINAL_GUILT_THRESHOLD_FOR_REPORTING_CLUES",
+    "allegations": "ORIGINAL_AUTHENTICATION_NOT_YET_ADJUDICATION"
+  },
+  "verbatim_chinese_anchors": {
+    "CIVIL_ART67": {
+      "source": "https://cicc.court.gov.cn/html/1/218/62/83/443.html",
+      "article": "民事诉讼法2023修正第六十七条",
+      "text": "当事人对自己提出的主张，有责任提供证据。"
+    },
+    "CIVIL_ART71": {
+      "source": "https://cicc.court.gov.cn/html/1/218/62/83/443.html",
+      "article": "民事诉讼法2023修正第七十一条",
+      "text": "证据应当在法庭上出示，并由当事人互相质证。"
+    },
+    "CIVIL_EVIDENCE_ART86": {
+      "source": "https://www.court.gov.cn/zixun/xiangqing/212721.html",
+      "article": "民事诉讼证据规定第八十六条",
+      "text": "当事人对于欺诈、胁迫、恶意串通事实的证明，以及对于口头遗嘱或赠与事实的证明，人民法院确信该待证事实存在的可能性能够排除合理怀疑的，应当认定该事实存在。"
+    },
+    "CRIMINAL_ART55": {
+      "source": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_48b3b0c3f954448e996602a71fc6f878.html",
+      "article": "刑事诉讼法第五十五条",
+      "text": "对一切案件的判处都要重证据，重调查研究，不轻信口供。只有被告人供述，没有其他证据的，不能认定被告人有罪和处以刑罚；没有被告人供述，证据确实、充分的，可以认定被告人有罪和处以刑罚。",
+      "proof_requirements": [
+        "定罪量刑的事实都有证据证明",
+        "据以定案的证据均经法定程序查证属实",
+        "综合全案证据，对所认定事实已排除合理怀疑"
+      ]
+    },
+    "ADMIN_ART34": {
+      "source": "https://www.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_qtxgfl/202110/t20211029_576011.html",
+      "article": "行政诉讼法第三十四条",
+      "text": "被告对作出的行政行为负有举证责任，应当提供作出该行政行为的证据和所依据的规范性文件。"
+    },
+    "STATE_COMP_ART26": {
+      "source": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_c51fa794e71343f2b1ff9f42502df99a.html",
+      "article": "国家赔偿法第二十六条",
+      "text": "人民法院赔偿委员会处理赔偿请求，赔偿请求人和赔偿义务机关对自己提出的主张，应当提供证据。"
+    }
+  },
+  "dual_thresholds": {
+    "CIVIL": {
+      "initiation": {
+        "purpose": "LAWFUL_REQUEST_SUBMISSION_AND_ACCEPTANCE_REVIEW",
+        "conditions": "第122条起诉条件及第123至126条受理登记、管辖与程序身份逐项核查",
+        "legal_source": "https://cicc.court.gov.cn/html/1/218/62/83/443.html#第一百二十二条",
+        "threshold_verification": "CHECK_RECEPTION_AND_ACTUAL_FORMAL_FILING_SEPARATELY",
+        "filing_not_yet_verified": true
+      },
+      "disposition": {
+        "purpose": "INDEPENDENT_STATE_MERITS_LIABILITY_OR_DISPOSITION",
+        "conditions": "按具体请求、程序权利及证据规则审判；再审按第211条法定事由、另审期间及程序条件",
+        "legal_source": "https://cicc.court.gov.cn/html/1/218/62/83/443.html#第二百一十一条",
+        "requires_evidence_and_competence": true,
+        "no_automatic_finding": true
+      }
+    },
+    "CRIMINAL": {
+      "initiation": {
+        "purpose": "LAWFUL_REQUEST_SUBMISSION_AND_ACCEPTANCE_REVIEW",
+        "conditions": "报案控告举报的提交/接收与第112条经审查达到立案条件是不同节点；依法通知不立案及救济",
+        "legal_source": "https://www.spp.gov.cn/spp/zdgz/201810/t20181027_396818.shtml#第一百一十二条",
+        "threshold_verification": "CHECK_RECEPTION_AND_ACTUAL_FORMAL_FILING_SEPARATELY",
+        "filing_not_yet_verified": true
+      },
+      "disposition": {
+        "purpose": "INDEPENDENT_STATE_MERITS_LIABILITY_OR_DISPOSITION",
+        "conditions": "侦查起诉及定罪独立；刑事诉讼法第55条证据确实充分、排除合理怀疑",
+        "legal_source": "https://www.spp.gov.cn/spp/zdgz/201810/t20181027_396818.shtml#第五十五条",
+        "requires_evidence_and_competence": true,
+        "no_automatic_finding": true
+      }
+    },
+    "ADMINISTRATIVE": {
+      "initiation": {
+        "purpose": "LAWFUL_REQUEST_SUBMISSION_AND_ACCEPTANCE_REVIEW",
+        "conditions": "第49条行政诉讼起诉条件、管辖及实际诉权",
+        "legal_source": "https://www.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_qtxgfl/202110/t20211029_576011.html#第四十九条",
+        "threshold_verification": "CHECK_RECEPTION_AND_ACTUAL_FORMAL_FILING_SEPARATELY",
+        "filing_not_yet_verified": true
+      },
+      "disposition": {
+        "purpose": "INDEPENDENT_STATE_MERITS_LIABILITY_OR_DISPOSITION",
+        "conditions": "第34条行为合法性举证、实体撤销或其他裁判条件另行判断",
+        "legal_source": "https://www.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_qtxgfl/202110/t20211029_576011.html#第三十四条",
+        "requires_evidence_and_competence": true,
+        "no_automatic_finding": true
+      }
+    },
+    "ENFORCEMENT": {
+      "initiation": {
+        "purpose": "LAWFUL_REQUEST_SUBMISSION_AND_ACCEPTANCE_REVIEW",
+        "conditions": "执行异议、复议、案外人异议及监督不同适格主体期限条件，按具体类型核验",
+        "legal_source": "https://cicc.court.gov.cn/html/1/218/62/83/443.html#第二编执行程序",
+        "threshold_verification": "CHECK_RECEPTION_AND_ACTUAL_FORMAL_FILING_SEPARATELY",
+        "filing_not_yet_verified": true
+      },
+      "disposition": {
+        "purpose": "INDEPENDENT_STATE_MERITS_LIABILITY_OR_DISPOSITION",
+        "conditions": "依法审查执行行为及实体权利争议；裁决与申请受理分开",
+        "legal_source": "https://cicc.court.gov.cn/html/1/218/62/83/443.html#第三编执行程序",
+        "requires_evidence_and_competence": true,
+        "no_automatic_finding": true
+      }
+    },
+    "STATE_COMPENSATION": {
+      "initiation": {
+        "purpose": "LAWFUL_REQUEST_SUBMISSION_AND_ACCEPTANCE_REVIEW",
+        "conditions": "依赔偿法和行政/司法赔偿类别核查先行请求、申请、受理及期限",
+        "legal_source": "https://www.npc.gov.cn/npc/c2/c30834/",
+        "threshold_verification": "CHECK_RECEPTION_AND_ACTUAL_FORMAL_FILING_SEPARATELY",
+        "filing_not_yet_verified": true
+      },
+      "disposition": {
+        "purpose": "INDEPENDENT_STATE_MERITS_LIABILITY_OR_DISPOSITION",
+        "conditions": "确认职权行为、损害、因果关系、归责及赔偿数额；不能以申请即证明赔偿成立",
+        "legal_source": "https://www.npc.gov.cn/npc/c2/c30834/",
+        "requires_evidence_and_competence": true,
+        "no_automatic_finding": true
+      }
+    },
+    "SUPERVISION": {
+      "initiation": {
+        "purpose": "LAWFUL_REQUEST_SUBMISSION_AND_ACCEPTANCE_REVIEW",
+        "conditions": "依2021民事诉讼监督规则第27至33条核对具体监督申请受理条件及审判人员违法等特殊路径",
+        "legal_source": "https://www.spp.gov.cn/spp/xwfbh/wsfbh/202107/t20210726_524858.shtml#第三章",
+        "threshold_verification": "CHECK_RECEPTION_AND_ACTUAL_FORMAL_FILING_SEPARATELY",
+        "filing_not_yet_verified": true
+      },
+      "disposition": {
+        "purpose": "INDEPENDENT_STATE_MERITS_LIABILITY_OR_DISPOSITION",
+        "conditions": "检察建议/抗诉、纠正监督决定依法独立审查；违法人员责任须按权限和具体规范另审",
+        "legal_source": "https://www.spp.gov.cn/spp/xwfbh/wsfbh/202107/t20210726_524858.shtml#第五六七章",
+        "requires_evidence_and_competence": true,
+        "no_automatic_finding": true
+      }
+    },
+    "UNCLASSIFIED": {
+      "initiation": {
+        "purpose": "LAWFUL_REQUEST_SUBMISSION_AND_ACCEPTANCE_REVIEW",
+        "conditions": "须先查明程序及诉讼身份、具体法源",
+        "legal_source": "https://flk.npc.gov.cn/",
+        "threshold_verification": "CHECK_RECEPTION_AND_ACTUAL_FORMAL_FILING_SEPARATELY",
+        "filing_not_yet_verified": true
+      },
+      "disposition": {
+        "purpose": "INDEPENDENT_STATE_MERITS_LIABILITY_OR_DISPOSITION",
+        "conditions": "未识别程序不得代入有罪、民事举证或处分标准",
+        "legal_source": "https://flk.npc.gov.cn/",
+        "requires_evidence_and_competence": true,
+        "no_automatic_finding": true
+      }
+    }
+  },
+  "organization_routes": {
+    "CIVIL": [
+      {
+        "agency": "COMPETENT_COURT",
+        "role": "CIVIL_HEARING_OR_RETRIAL",
+        "condition": "CASE_SPECIFIC",
+        "legal_source": "https://cicc.court.gov.cn/html/1/218/62/83/443.html"
+      }
+    ],
+    "CRIMINAL": [
+      {
+        "agency": "PUBLIC_SECURITY_OR_COMPETENT_INVESTIGATOR",
+        "role": "RECEIVE_REVIEW_CRIME_REPORT_AND_CASE_FILING",
+        "condition": "JURISDICTION_DEPENDENT",
+        "legal_source": "https://www.spp.gov.cn/spp/zdgz/201810/t20181027_396818.shtml"
+      },
+      {
+        "agency": "PROCURATORATE",
+        "role": "CRIMINAL_FILING_SUPERVISION_OR_SPECIAL_LEGAL_INVESTIGATION",
+        "condition": "CASE_AND_ARTICLE_SCOPE_PENDING",
+        "legal_source": "https://www.spp.gov.cn/spp/zdgz/201810/t20181027_396818.shtml"
+      }
+    ],
+    "ADMINISTRATIVE": [
+      {
+        "agency": "COMPETENT_ADMINISTRATIVE_COURT",
+        "role": "ADMINISTRATIVE_LITIGATION",
+        "condition": "CASE_SPECIFIC",
+        "legal_source": "https://www.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_qtxgfl/202110/t20211029_576011.html"
+      }
+    ],
+    "ENFORCEMENT": [
+      {
+        "agency": "EXECUTING_COURT_OR_COMPETENT_SUPERVISORY_COURT",
+        "role": "EXECUTION_OBJECTION_OR_SUPERVISION",
+        "condition": "TYPE_SCOPE_PENDING",
+        "legal_source": "https://cicc.court.gov.cn/html/1/218/62/83/443.html"
+      }
+    ],
+    "STATE_COMPENSATION": [
+      {
+        "agency": "COMPENSATION_OBLIGOR_OR_COMPETENT_REVIEW_COMMITTEE",
+        "role": "COMPENSATION_APPLICATION_AND_REVIEW",
+        "condition": "STATE_COMPENSATION_SUBTYPE_PENDING",
+        "legal_source": "https://flk.npc.gov.cn/"
+      }
+    ],
+    "SUPERVISION": [
+      {
+        "agency": "PROCURATORATE",
+        "role": "CIVIL_PROCEDURAL_OR_EXECUTION_LEGAL_SUPERVISION",
+        "condition": "CIVIL_SUPERVISION_AND_ACTOR_SCOPE_PENDING",
+        "legal_source": "https://www.spp.gov.cn/spp/xwfbh/wsfbh/202107/t20210726_524858.shtml"
+      },
+      {
+        "agency": "SUPERVISORY_COMMISSION",
+        "role": "PUBLIC_OFFICIAL_DUTY_MISCONDUCT_REVIEW",
+        "condition": "VERIFIED_PUBLIC_OFFICIAL",
+        "legal_source": "https://www.ccdi.gov.cn/toutiaon/202505/t20250530_425980.html"
+      }
+    ]
+  },
+  "cross_procedure_act_evidence": {
+    "originates_from": "ACTUAL_HUMAN_ACT_AND_ORIGINAL_RECORD",
+    "new_procedure": "INDEPENDENT_PROCEDURAL_FILE",
+    "not_a_second_original_source": "SAME_SOURCE_ROOT_CONSERVED",
+    "transfer_needs": "TARGET_RELEVANCE_ORIGINAL_INTEGRITY_LAWFUL_OBTAINING_ACTUAL_EXAMINATION_AND_COMPETENCE",
+    "initiative_vs_forced": "DONT_ASSUME_VOLUNTARY_CHOICE_FROM_PROCEDURAL_LABEL",
+    "news": "LEGAL_DISCOVERY_ONLY_NOT_NORM_SOURCE"
+  }
+}
