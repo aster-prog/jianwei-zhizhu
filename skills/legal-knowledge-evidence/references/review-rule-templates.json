@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "note": "示例仅定义审查入口，非责任成立判断；确认事实与行为时法条版本后才能引用。",
+  "rules": [
+    {"id":"civil-official-agency","issue":"职务代理与医院责任","scope":"actor","required_fact_tags":["职务身份","单位名义"],"forbidden_fact_tags":[],"norm_ids":["民法典170"],"preferred_position":"审查职务范围及医院名义与履行","alternative_position":"转入表见代理及单位侵权"},
+    {"id":"civil-apparent-agency","issue":"表见代理与医院责任","scope":"case","required_fact_tags":["代理权外观","合理信赖"],"forbidden_fact_tags":[],"norm_ids":["民法典172"],"preferred_position":"论证行为时可见外观、善意与信赖","alternative_position":"继续审查履行确认与侵权"},
+    {"id":"criminal-individual","issue":"个人刑事责任","scope":"actor","required_fact_tags":["涉嫌刑事行为"],"forbidden_fact_tags":[],"norm_ids":[],"preferred_position":"按嫌疑人的行为时主观认知和罪名要件分别检验","alternative_position":"审查共同犯罪及其他罪名但不预设有罪"},
+    {"id":"organization-supervision","issue":"组织参与及监督责任","scope":"case","required_fact_tags":["组织参与"],"forbidden_fact_tags":[],"norm_ids":[],"preferred_position":"调查指挥链、履约及干部监督","alternative_position":"分离党纪、监察、军队政治工作与保卫机关权限"}
+  ]
+}
