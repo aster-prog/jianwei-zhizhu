@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 项目说明 / Project guide
+    url: https://github.com/aster-prog/jianwei-zhizhu#readme
+    about: 查看源码导览、运行命令与维护说明。 Read the source guide and usage notes.
