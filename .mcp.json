@@ -1,0 +1,40 @@
+{
+  "mcpServers": {
+    "lawbotter": {
+      "type": "streamable-http",
+      "url": "https://lawbotter.com/mcp",
+      "headers": {},
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "none"
+          }
+        }
+      }
+    },
+    "wjorg-legal": {
+      "type": "streamable-http",
+      "url": "https://wjorg.com/mcp",
+      "headers": {},
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "none"
+          }
+        }
+      }
+    },
+    "vgraph": {
+      "type": "streamable-http",
+      "url": "https://mcp.vithanco.com/mcp",
+      "headers": {},
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "none"
+          }
+        }
+      }
+    }
+  }
+}

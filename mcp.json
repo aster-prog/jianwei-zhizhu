@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "lawbotter": {
+      "type": "streamable-http",
+      "url": "https://lawbotter.com/mcp",
+      "extensions": {"com.openai": {"auth": {"type": "none"}}}
+    },
+    "wjorg-legal": {
+      "type": "streamable-http",
+      "url": "https://wjorg.com/mcp",
+      "extensions": {"com.openai": {"auth": {"type": "none"}}}
+    },
+    "vgraph": {
+      "type": "streamable-http",
+      "url": "https://mcp.vithanco.com/mcp",
+      "extensions": {"com.openai": {"auth": {"type": "none"}}}
+    }
+  }
+}
