@@ -1,0 +1,839 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:jwz:continuity-conduction:1.12.1",
+  "title": "Exact action liability, claimant offense-procedure effects and bidirectional event review",
+  "type": "object",
+  "required": [
+    "status",
+    "events",
+    "connections",
+    "channel_tasks",
+    "stage_inheritance",
+    "no_new_project_level_liability_routes",
+    "claimant_offense_procedural_effects"
+  ],
+  "properties": {
+    "status": {
+      "const": "ACTUAL_EVENT_EXACT_REVERSE_VERIFIED_PENDING_LEGAL_ELEMENTS"
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "action_id",
+          "case_id",
+          "exact_event_liability_links",
+          "legacy_exact_role_operator_ids"
+        ],
+        "properties": {
+          "action_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "case_id": {
+            "type": "string"
+          },
+          "exact_event_liability_links": {
+            "type": "object",
+            "required": [
+              "PERSONAL_CRIMINAL",
+              "UNIT_CIVIL",
+              "ORGANIZATIONAL"
+            ],
+            "properties": {
+              "PERSONAL_CRIMINAL": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "UNIT_CIVIL": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "ORGANIZATIONAL": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "additionalProperties": false
+          },
+          "legacy_exact_role_operator_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "connections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "continuity_link_id",
+          "action_ids",
+          "case_ids",
+          "signals",
+          "review_channels",
+          "exact_liability_path_ids_by_domain",
+          "separate_filing_choice_review",
+          "objective_joint_conduct_review"
+        ],
+        "properties": {
+          "continuity_link_id": {
+            "type": "string"
+          },
+          "action_ids": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "string"
+            }
+          },
+          "case_ids": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "string"
+            }
+          },
+          "signals": {
+            "type": "object",
+            "required": [
+              "conduct_consistency",
+              "benefit_flow_consistency",
+              "responsibility_avoidance_consistency"
+            ]
+          },
+          "review_channels": {
+            "type": "object",
+            "required": [
+              "CRIMINAL_PROCEDURE",
+              "CIVIL_UNIT",
+              "ORGANIZATION_SUPERVISION"
+            ]
+          },
+          "exact_liability_path_ids_by_domain": {
+            "type": "object",
+            "required": [
+              "PERSONAL_CRIMINAL",
+              "UNIT_CIVIL",
+              "ORGANIZATIONAL"
+            ],
+            "properties": {
+              "PERSONAL_CRIMINAL": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "UNIT_CIVIL": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "ORGANIZATIONAL": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "additionalProperties": false
+          },
+          "objective_joint_conduct_review": {
+            "type": "object",
+            "required": [
+              "behavior_consistency",
+              "benefit_direction",
+              "evasion_direction",
+              "joint_intent_proof"
+            ]
+          },
+          "separate_filing_choice_review": {
+            "type": "object",
+            "required": [
+              "triggered",
+              "criminal_or_collusion_inquiry"
+            ],
+            "properties": {
+              "triggered": {
+                "type": "boolean"
+              },
+              "criminal_or_collusion_inquiry": {
+                "const": "OPEN_OBJECTIVE_FACT_AND_PERSON_SPECIFIC_INTENT_PROOF"
+              }
+            }
+          }
+        }
+      }
+    },
+    "channel_tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "task_id",
+          "action_id",
+          "case_id",
+          "review_channel",
+          "original_evidence_refs",
+          "exact_event_liability_path_ids_by_domain",
+          "actual_external_submission",
+          "identity_requires_knowledge_and_coordination_hypothesis_test",
+          "identity_is_not_proof_of_common_intent"
+        ],
+        "properties": {
+          "task_id": {
+            "type": "string"
+          },
+          "action_id": {
+            "type": "string"
+          },
+          "review_channel": {
+            "type": "string"
+          },
+          "exact_event_liability_path_ids_by_domain": {
+            "type": "object",
+            "required": [
+              "PERSONAL_CRIMINAL",
+              "UNIT_CIVIL",
+              "ORGANIZATIONAL"
+            ],
+            "properties": {
+              "PERSONAL_CRIMINAL": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "UNIT_CIVIL": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "ORGANIZATIONAL": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "additionalProperties": false
+          },
+          "actual_external_submission": {
+            "const": "NOT_SUBMITTED"
+          },
+          "identity_requires_knowledge_and_coordination_hypothesis_test": {
+            "const": true
+          },
+          "identity_is_not_proof_of_common_intent": {
+            "const": true
+          }
+        }
+      }
+    },
+    "stage_inheritance": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "stage_link_id",
+          "from_case_id",
+          "to_case_id",
+          "source_action_ids",
+          "target_action_ids",
+          "exact_liability_path_ids_by_domain",
+          "documentary_stage_link_verified",
+          "requires"
+        ],
+        "properties": {
+          "stage_link_id": {
+            "type": "string"
+          },
+          "from_case_id": {
+            "type": "string"
+          },
+          "to_case_id": {
+            "type": "string"
+          },
+          "source_action_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "target_action_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "exact_liability_path_ids_by_domain": {
+            "type": "object",
+            "required": [
+              "PERSONAL_CRIMINAL",
+              "UNIT_CIVIL",
+              "ORGANIZATIONAL"
+            ],
+            "properties": {
+              "PERSONAL_CRIMINAL": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "UNIT_CIVIL": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "ORGANIZATIONAL": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "documentary_stage_link_verified": {
+            "const": false
+          },
+          "requires": {
+            "type": "array",
+            "minItems": 1
+          }
+        }
+      }
+    },
+    "same_person_behavior_requires_affirmative_knowledge_and_coordination_inquiry": {
+      "const": true
+    },
+    "every_connected_event_three_liability_paths_preserved": {
+      "const": true
+    },
+    "no_new_project_level_liability_routes": {
+      "const": true
+    },
+    "claimant_offense_procedural_effects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "program_id",
+          "triggering_action_id",
+          "connected_prior_action_id",
+          "case_id",
+          "candidate_offense_or_right",
+          "specific_law",
+          "article",
+          "constituent_elements_to_prove",
+          "available_procedure",
+          "claimant_action",
+          "recipient_with_jurisdiction_check",
+          "favorable_legal_effect",
+          "exact_event_liability_path_ids_by_domain",
+          "prior_evidence_context_only_liability_paths",
+          "offense_established",
+          "route_state"
+        ],
+        "properties": {
+          "program_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "triggering_action_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "connected_prior_action_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "constituent_elements_to_prove": {
+            "type": "array",
+            "minItems": 1
+          },
+          "exact_event_liability_path_ids_by_domain": {
+            "type": "object",
+            "required": [
+              "PERSONAL_CRIMINAL",
+              "UNIT_CIVIL",
+              "ORGANIZATIONAL"
+            ]
+          },
+          "prior_evidence_context_only_liability_paths": {
+            "type": "object",
+            "required": [
+              "PERSONAL_CRIMINAL",
+              "UNIT_CIVIL",
+              "ORGANIZATIONAL"
+            ]
+          },
+          "offense_established": {
+            "const": false
+          },
+          "route_state": {
+            "const": "CANDIDATE_USER_MAY_ASSERT_SUBJECT_TO_PROOF"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "authority_universe_registry": {
+      "title": "Authoritative legal route coverage, exact original act and claimant action",
+      "type": "object",
+      "required": [
+        "registry_id",
+        "scope",
+        "routes",
+        "no_offense_monopoly",
+        "unlisted_authority_fallback",
+        "law_source_tree"
+      ],
+      "properties": {
+        "registry_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "string",
+          "const": "SELECTED_OFFICIAL_AUTHORITIES_NOT_THE_ENTIRE_PRCL_LAW_CORPUS"
+        },
+        "no_offense_monopoly": {
+          "const": true
+        },
+        "routes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "route_id",
+              "title_zh",
+              "law_article_zh",
+              "source",
+              "domain",
+              "facets_any",
+              "minimum_distinct_facets",
+              "specific_elements_to_prove",
+              "procedure",
+              "clink_article_links",
+              "independent_route_not_predicated_on_other_offense",
+              "element_inquiry_axes"
+            ],
+            "properties": {
+              "route_id": {
+                "type": "string",
+                "minLength": 4
+              },
+              "title_zh": {
+                "type": "string",
+                "minLength": 2
+              },
+              "law_article_zh": {
+                "type": "string",
+                "minLength": 5
+              },
+              "domain": {
+                "enum": [
+                  "PERSONAL_CRIMINAL",
+                  "UNIT_CIVIL",
+                  "ORGANIZATIONAL"
+                ]
+              },
+              "source": {
+                "type": "object",
+                "required": [
+                  "official_url",
+                  "law_version_check"
+                ],
+                "properties": {
+                  "official_url": {
+                    "type": "string",
+                    "pattern": "^https://"
+                  }
+                }
+              },
+              "facets_any": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "minimum_distinct_facets": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "specific_elements_to_prove": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "clink_article_links": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "uniqueItems": true
+              },
+              "independent_route_not_predicated_on_other_offense": {
+                "const": true
+              },
+              "procedure": {
+                "type": "object",
+                "required": [
+                  "request",
+                  "recipient",
+                  "favorable_effect"
+                ],
+                "properties": {
+                  "request": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "recipient": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "favorable_effect": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "element_inquiry_axes": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "HUMAN_CONDUCT",
+                      "ROLE_AND_DUTY",
+                      "PRIOR_KNOWLEDGE",
+                      "BENEFIT_AND_FUNDS",
+                      "RESPONSIBLE_ACTOR",
+                      "CAUSAL_EFFECT"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "unlisted_authority_fallback": {
+          "type": "object",
+          "required": [
+            "status",
+            "action"
+          ]
+        },
+        "law_source_tree": {
+          "type": "object",
+          "required": [
+            "tree_id",
+            "constitution_root",
+            "nodes",
+            "indexed_instruments",
+            "research_systems",
+            "coverage_limitation",
+            "official_text_fetch_required_for_citation"
+          ],
+          "properties": {
+            "tree_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "constitution_root": {
+              "const": "PRC_CONSTITUTION"
+            },
+            "nodes": {
+              "type": "array",
+              "minItems": 18,
+              "items": {
+                "type": "object",
+                "required": [
+                  "node_id",
+                  "parent_id",
+                  "title_zh",
+                  "jurisdiction",
+                  "authority_class",
+                  "official_index",
+                  "effect_rule"
+                ],
+                "properties": {
+                  "node_id": {
+                    "type": "string",
+                    "minLength": 4
+                  },
+                  "parent_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "official_index": {
+                    "type": "string",
+                    "pattern": "^https://"
+                  }
+                }
+              }
+            },
+            "indexed_instruments": {
+              "type": "array",
+              "minItems": 30
+            },
+            "research_systems": {
+              "type": "array",
+              "minItems": 15
+            },
+            "coverage_limitation": {
+              "type": "string",
+              "minLength": 10
+            },
+            "official_text_fetch_required_for_citation": {
+              "const": true
+            }
+          }
+        }
+      }
+    },
+    "official_article_request": {
+      "type": "object",
+      "required": [
+        "source_request_id",
+        "review_id",
+        "action_id",
+        "candidate_route",
+        "instrument_title",
+        "article_id",
+        "occurrence_date",
+        "citation_status",
+        "retrieval_status",
+        "linked_event_liability_path_ids",
+        "claimant_request",
+        "recipient",
+        "desired_legal_effect"
+      ],
+      "properties": {
+        "source_request_id": {
+          "type": "string",
+          "minLength": 10
+        },
+        "review_id": {
+          "type": "string",
+          "minLength": 5
+        },
+        "action_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "candidate_route": {
+          "type": "string",
+          "minLength": 2
+        },
+        "instrument_title": {
+          "type": "string",
+          "minLength": 2
+        },
+        "article_id": {
+          "type": "string",
+          "minLength": 3
+        },
+        "occurrence_date": {
+          "type": "string"
+        },
+        "citation_status": {
+          "type": "string",
+          "minLength": 5
+        },
+        "retrieval_status": {
+          "type": "string",
+          "minLength": 5
+        },
+        "linked_event_liability_path_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "claimant_request": {
+          "type": "string",
+          "minLength": 1
+        },
+        "recipient": {
+          "type": "string",
+          "minLength": 1
+        },
+        "desired_legal_effect": {
+          "type": "string",
+          "minLength": 1
+        },
+        "article_text": {
+          "type": "string",
+          "minLength": 10
+        },
+        "source_provenance": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "article_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "original_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "official_record_url": {
+              "type": "string",
+              "pattern": "^https://"
+            }
+          },
+          "required": [
+            "article_sha256",
+            "original_sha256",
+            "official_record_url"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "article_text"
+            ]
+          },
+          "then": {
+            "required": [
+              "source_provenance"
+            ],
+            "properties": {
+              "source_provenance": {
+                "type": "object"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "citation_status": {
+                "const": "PENDING_OFFICIAL_ARTICLE_TEXT"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "official_provider_research": {
+      "type": "object",
+      "required": [
+        "provider_review_id",
+        "provider_id",
+        "action_id",
+        "jurisdiction",
+        "official_entry_url",
+        "event_liability_paths_by_domain",
+        "claimant_action",
+        "original_text_status"
+      ],
+      "properties": {
+        "provider_review_id": {
+          "type": "string",
+          "minLength": 10
+        },
+        "provider_id": {
+          "type": "string",
+          "minLength": 2
+        },
+        "action_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "jurisdiction": {
+          "type": "string"
+        },
+        "official_entry_url": {
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "event_liability_paths_by_domain": {
+          "type": "object",
+          "required": [
+            "PERSONAL_CRIMINAL",
+            "UNIT_CIVIL",
+            "ORGANIZATIONAL"
+          ]
+        },
+        "claimant_action": {
+          "type": "string",
+          "minLength": 1
+        },
+        "original_text_status": {
+          "const": "OFFICIAL_PORTAL_REGISTERED_DOC_NOT_FETCHED"
+        },
+        "case_guidance_is_not_statute": {
+          "type": "boolean"
+        },
+        "original_document_sha256": {
+          "type": "null"
+        }
+      }
+    }
+  }
+}

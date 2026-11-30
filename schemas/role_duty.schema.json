@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jwz.local/schemas/role_duty.schema.json",
+  "title": "JWZ obligatory position-duty neural-conduction contract",
+  "type": "object",
+  "required": [
+    "status",
+    "roles",
+    "duty_ledger",
+    "shared_liability_domains",
+    "duty_to_event_to_liability_trace_complete",
+    "no_duty_or_guilt_from_title_alone",
+    "role_conflict_causal_audit",
+    "behavior_explanation_causal_audit",
+    "role_norm_registry",
+    "conflicting_roles_need_motive_benefit_and_source_audit"
+  ],
+  "properties": {
+    "status": {
+      "enum": [
+        "ACTIVATED",
+        "NO_OCCUPATIONAL_POST_IDENTIFIED"
+      ]
+    },
+    "roles": {
+      "type": "array"
+    },
+    "duty_ledger": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/duty"
+      }
+    },
+    "shared_liability_domains": {
+      "type": "array",
+      "contains": {
+        "const": "UNIT_CIVIL"
+      },
+      "minItems": 3
+    },
+    "duty_to_event_to_liability_trace_complete": {
+      "const": true
+    },
+    "no_duty_or_guilt_from_title_alone": {
+      "const": true
+    },
+    "role_conflict_causal_audit": {
+      "type": "array"
+    },
+    "behavior_explanation_causal_audit": {
+      "type": "array"
+    },
+    "role_norm_registry": {
+      "const": "rules/role_norm_registry.json"
+    },
+    "conflicting_roles_need_motive_benefit_and_source_audit": {
+      "const": true
+    },
+    "law_firm_organization_duty_ledger": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "operator_id",
+          "lawyer_actor_id",
+          "firm_name",
+          "firm_identity_status",
+          "organization_duty_kind",
+          "legal_authority",
+          "official_source",
+          "linked_actor_event_ids",
+          "event_liability_candidate_paths_by_domain",
+          "claimant_action",
+          "no_automatic_professional_misconduct_or_criminal_guilt"
+        ]
+      }
+    },
+    "law_firm_independent_duties_delivered": {
+      "const": true
+    }
+  },
+  "$defs": {
+    "duty": {
+      "type": "object",
+      "required": [
+        "operator_id",
+        "actor_id",
+        "position",
+        "operator",
+        "duty_question",
+        "duty_legal_status",
+        "legal_source_version",
+        "duty_is_established",
+        "actual_event_ids",
+        "required_proof",
+        "claimant_proposition",
+        "claimant_action",
+        "liability_links",
+        "criminal_liability_established",
+        "civil_liability_established",
+        "organizational_liability_established",
+        "matched_normative_authorities",
+        "norm_source_urls",
+        "public_power_permission_audit"
+      ],
+      "properties": {
+        "operator_id": {
+          "type": "string",
+          "minLength": 5
+        },
+        "operator": {
+          "enum": [
+            "AFFIRMATIVE_DUTY",
+            "PROHIBITED_CONDUCT",
+            "DUTY_OF_CARE",
+            "PROFESSIONAL_KNOWLEDGE",
+            "AUTHORITY_AND_AGENCY",
+            "OVERSIGHT_DUTY"
+          ]
+        },
+        "duty_is_established": {
+          "const": false
+        },
+        "legal_source_version": {
+          "const": "NOT_YET_VERIFIED"
+        },
+        "criminal_liability_established": {
+          "const": false
+        },
+        "civil_liability_established": {
+          "const": false
+        },
+        "organizational_liability_established": {
+          "const": false
+        },
+        "liability_links": {
+          "type": "object",
+          "required": [
+            "PERSONAL_CRIMINAL",
+            "UNIT_CIVIL",
+            "ORGANIZATIONAL"
+          ],
+          "properties": {
+            "PERSONAL_CRIMINAL": {
+              "type": "array"
+            },
+            "UNIT_CIVIL": {
+              "type": "array"
+            },
+            "ORGANIZATIONAL": {
+              "type": "array"
+            }
+          }
+        },
+        "claimant_action": {
+          "type": "object",
+          "required": [
+            "request",
+            "target",
+            "instrument",
+            "effect_to_seek",
+            "deadline"
+          ]
+        },
+        "matched_normative_authorities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "title",
+              "article",
+              "official_source",
+              "effective_from",
+              "status"
+            ]
+          }
+        },
+        "norm_source_urls": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "public_power_permission_audit": {
+          "type": "object",
+          "required": [
+            "public_office_must_have_authority",
+            "lack_of_authority_triggers_review_not_automatic_criminal_liability",
+            "private_citizens_have_no_general_permission_precondition"
+          ]
+        }
+      }
+    }
+  }
+}

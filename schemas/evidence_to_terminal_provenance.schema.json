@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Authenticated source-to-terminal provenance gate",
+  "type": "object",
+  "required": [
+    "status",
+    "source_count",
+    "fully_authenticated_and_conducted_count",
+    "carriers",
+    "all_original_sources_completed"
+  ],
+  "properties": {
+    "status": {
+      "enum": [
+        "FULL_ORIGINAL_EVIDENCE_TO_TERMINAL_VERIFIED",
+        "SOURCE_TO_TERMINAL_GAPS_RETAINED"
+      ]
+    },
+    "source_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "fully_authenticated_and_conducted_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "all_original_sources_completed": {
+      "type": "boolean"
+    },
+    "carriers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "document_id",
+          "original_content_sha256",
+          "source_root",
+          "complete_original_text_verified",
+          "native_event_extraction_verified",
+          "linked_action_ids",
+          "linked_action_stages_verified",
+          "status",
+          "original_binary_and_text_sha256_matched"
+        ],
+        "properties": {
+          "document_id": {
+            "type": "string"
+          },
+          "original_content_sha256": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_root": {
+            "type": "string"
+          },
+          "complete_original_text_verified": {
+            "type": "boolean"
+          },
+          "native_event_extraction_verified": {
+            "type": "boolean"
+          },
+          "linked_action_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "linked_action_stages_verified": {
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "ORIGINAL_PROVENANCE_AND_FULL_CONDUCTION_VERIFIED",
+              "PUBLISHED_OR_PARTIAL_SOURCE_INQUIRY_OPEN"
+            ]
+          },
+          "original_binary_and_text_sha256_matched": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

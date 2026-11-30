@@ -1,0 +1,916 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jwz.local/schemas/decision_contract.schema.json",
+  "title": "JWZ parallel liability ledger",
+  "type": "object",
+  "required": [
+    "protected_goal",
+    "event_chronology",
+    "shared_fact_network",
+    "responsibility_ledger",
+    "responsibility_pipeline",
+    "path_integrity",
+    "strategy_six_questions",
+    "foreign_litigation",
+    "original_case_engine"
+  ],
+  "properties": {
+    "protected_goal": {
+      "type": "string",
+      "minLength": 1
+    },
+    "event_chronology": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "event_id",
+          "occurrence_time",
+          "evidence_refs"
+        ]
+      }
+    },
+    "shared_fact_network": {
+      "type": "object",
+      "required": [
+        "event_ids",
+        "source_roots",
+        "one_graph_for_all_domains"
+      ],
+      "properties": {
+        "one_graph_for_all_domains": {
+          "const": true
+        }
+      }
+    },
+    "responsibility_ledger": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "$ref": "#/$defs/route"
+      }
+    },
+    "responsibility_pipeline": {
+      "type": "object",
+      "required": [
+        "intake",
+        "fact_network",
+        "liability",
+        "strategy",
+        "final_output"
+      ],
+      "properties": {
+        "intake": {
+          "type": "object"
+        },
+        "fact_network": {
+          "type": "object"
+        },
+        "liability": {
+          "type": "object"
+        },
+        "strategy": {
+          "type": "object"
+        },
+        "final_output": {
+          "type": "object"
+        }
+      }
+    },
+    "path_integrity": {
+      "type": "object",
+      "required": [
+        "passed",
+        "expected_count",
+        "actual_count",
+        "violations"
+      ],
+      "properties": {
+        "passed": {
+          "const": true
+        },
+        "expected_count": {
+          "type": "integer",
+          "minimum": 3
+        },
+        "actual_count": {
+          "type": "integer",
+          "minimum": 3
+        },
+        "violations": {
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    },
+    "strategy_six_questions": {
+      "type": "object",
+      "required": [
+        "preferred_routes",
+        "decisive_facts_law",
+        "unnecessary_routes",
+        "rights_to_preserve",
+        "opposition_and_rebuttal",
+        "action_owner_target_document_deadline_status"
+      ]
+    },
+    "foreign_litigation": {
+      "type": "object",
+      "required": [
+        "activated",
+        "triggers",
+        "module",
+        "implementation_state"
+      ],
+      "properties": {
+        "activated": {
+          "type": "boolean"
+        },
+        "triggers": {
+          "type": "array"
+        },
+        "implementation_state": {
+          "enum": [
+            "NOT_LOADED",
+            "PLACEHOLDER_ONLY"
+          ]
+        },
+        "legal_conclusions": {
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    },
+    "original_case_engine": {
+      "type": "object"
+    },
+    "documentary_origin_scope": {
+      "type": "object",
+      "properties": {
+        "verified_source_scope_level": {
+          "enum": [
+            "LINKED_TWO_INSTANCE_COMPLETE_SOURCE",
+            "SINGLE_INSTANCE_COMPLETE_SOURCE",
+            "ADJUDICATION_DOCUMENTS_ONLY",
+            "RECEIVED_DOCUMENTS_WITH_UNVERIFIED_STAGE_COMPLETENESS",
+            "LINKED_FIRST_APPEAL_RETRIAL_COMPLETE_SOURCE",
+            "SAME_ORIGIN_CASE_FAMILY_COMPLETE_SOURCE",
+            "RELATED_CASE_FAMILY_COMPLETE_SOURCE"
+          ]
+        },
+        "linked_two_instance_complete": {
+          "type": "boolean"
+        },
+        "verified_cross_instance_documentary_links": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "verified_complete_first_instance_case_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "verified_complete_second_instance_case_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "verified_complete_retrial_case_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "case_volume_instance_family_axes": {
+          "type": "object",
+          "properties": {
+            "case_ids_supplied": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "expected_case_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "missing_case_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "document_volume_class_by_case": {
+              "type": "object"
+            },
+            "cross_case_assertions_and_evidence": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "same_proceeding_first_appeal_retrial_complete": {
+              "type": "boolean"
+            },
+            "same_origin_distinct_proceedings_complete": {
+              "type": "boolean"
+            },
+            "related_independent_proceedings_complete": {
+              "type": "boolean"
+            },
+            "declared_family_scope_complete": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "material_scope_classification": {
+          "type": "object",
+          "required": [
+            "all_user_provided_materials_count",
+            "all_user_provided_material_ids_in_intake_order",
+            "detected_levels",
+            "highest_detected_level",
+            "supplied_materials_all_registered",
+            "unread_ids",
+            "all_supplied_text_read"
+          ],
+          "properties": {
+            "all_user_provided_materials_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "all_user_provided_material_ids_in_intake_order": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "detected_levels": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "DOCUMENT_LEVEL",
+                  "PROCEDURAL_LEVEL",
+                  "CROSS_INSTANCE_LEVEL",
+                  "WHOLE_CASE_LEVEL",
+                  "STRUCTURAL_FULL_LEVEL"
+                ]
+              },
+              "uniqueItems": true
+            },
+            "highest_detected_level": {
+              "enum": [
+                "NO_INPUT",
+                "DOCUMENT_LEVEL",
+                "PROCEDURAL_LEVEL",
+                "CROSS_INSTANCE_LEVEL",
+                "WHOLE_CASE_LEVEL",
+                "STRUCTURAL_FULL_LEVEL"
+              ]
+            },
+            "supplied_materials_all_registered": {
+              "const": true
+            },
+            "unread_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "all_supplied_text_read": {
+              "type": "boolean"
+            },
+            "source_input_paths": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "case_ids_encountered": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "structural_level_verified": {
+              "type": "boolean"
+            },
+            "declared_dossier_or_court_universe_complete": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "original_material_scope_classification": {
+      "type": "object",
+      "required": [
+        "all_user_provided_materials_count",
+        "all_user_provided_material_ids_in_intake_order",
+        "detected_levels",
+        "highest_detected_level",
+        "supplied_materials_all_registered",
+        "unread_ids",
+        "all_supplied_text_read"
+      ],
+      "properties": {
+        "all_user_provided_materials_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "all_user_provided_material_ids_in_intake_order": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "detected_levels": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "DOCUMENT_LEVEL",
+              "PROCEDURAL_LEVEL",
+              "CROSS_INSTANCE_LEVEL",
+              "WHOLE_CASE_LEVEL",
+              "STRUCTURAL_FULL_LEVEL"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "highest_detected_level": {
+          "enum": [
+            "NO_INPUT",
+            "DOCUMENT_LEVEL",
+            "PROCEDURAL_LEVEL",
+            "CROSS_INSTANCE_LEVEL",
+            "WHOLE_CASE_LEVEL",
+            "STRUCTURAL_FULL_LEVEL"
+          ]
+        },
+        "supplied_materials_all_registered": {
+          "const": true
+        },
+        "unread_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "all_supplied_text_read": {
+          "type": "boolean"
+        },
+        "source_input_paths": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "case_ids_encountered": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "structural_level_verified": {
+          "type": "boolean"
+        },
+        "declared_dossier_or_court_universe_complete": {
+          "type": "boolean"
+        }
+      }
+    },
+    "legal_authority_universe": {
+      "type": "object",
+      "properties": {
+        "signed_origin_derivation": {
+          "type": "object",
+          "required": [
+            "branch_rows",
+            "same_fact_families",
+            "negative_branch_opens_without_waiting_for_three"
+          ],
+          "properties": {
+            "negative_branch_opens_without_waiting_for_three": {
+              "const": true
+            },
+            "branch_rows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "action_id",
+                  "signed_branch",
+                  "three_domain_exact_paths",
+                  "normative_breach_allegation",
+                  "source_record_digest",
+                  "event_prohibition_norm_candidates",
+                  "norm_candidates_are_not_breach_proof",
+                  "actor_ids",
+                  "occurred_at",
+                  "source_root",
+                  "original_evidence_refs",
+                  "original_behavior_excerpt",
+                  "reported_abnormality"
+                ],
+                "properties": {
+                  "norm_candidates_are_not_breach_proof": {
+                    "const": true
+                  },
+                  "event_prohibition_norm_candidates": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "actor_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "occurred_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "source_root": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "source_record_digest": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "original_behavior_excerpt": {
+                    "type": "string"
+                  },
+                  "reported_abnormality": {
+                    "type": "string"
+                  },
+                  "original_evidence_refs": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "same_fact_families": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "basis_id",
+                  "original_action_ids",
+                  "independent_related_anomaly_count",
+                  "criminal_inquiry_open",
+                  "exact_responsibility_paths_by_domain"
+                ],
+                "properties": {
+                  "independent_related_anomaly_count": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "criminal_inquiry_open": {
+                    "type": "boolean"
+                  },
+                  "fourth_anomaly_joint_crime_audit_trigger": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "second_layer_derivation": {
+          "type": "object",
+          "required": [
+            "basis",
+            "second_layer_rows",
+            "new_case_or_liability_ledger_created"
+          ],
+          "properties": {
+            "new_case_or_liability_ledger_created": {
+              "const": false
+            },
+            "second_layer_rows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "source_action_id",
+                  "source_case_id",
+                  "original_actor_ids",
+                  "source_root",
+                  "inherited_signed_branch",
+                  "second_layer_state",
+                  "legal_review_ids",
+                  "statutory_element_inquiry_ids",
+                  "individual_offense_hypothesis_ids",
+                  "exact_three_domain_paths",
+                  "inherited_source_record_digest",
+                  "inherited_prohibition_norm_candidates",
+                  "original_evidence_refs"
+                ],
+                "properties": {
+                  "inherited_prohibition_norm_candidates": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "original_evidence_refs": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "inherited_source_record_digest": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "signed_origin_derivation",
+        "second_layer_derivation"
+      ]
+    }
+  },
+  "$defs": {
+    "route": {
+      "type": "object",
+      "required": [
+        "path_id",
+        "event_id",
+        "domain",
+        "route",
+        "state",
+        "trace",
+        "evidence_refs",
+        "legal_effect",
+        "strategy_action"
+      ],
+      "properties": {
+        "path_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "event_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "domain": {
+          "enum": [
+            "PERSONAL_CRIMINAL",
+            "UNIT_CIVIL",
+            "ORGANIZATIONAL"
+          ]
+        },
+        "route": {
+          "type": "string",
+          "minLength": 1
+        },
+        "state": {
+          "enum": [
+            "OPEN",
+            "PENDING",
+            "ANALYZED",
+            "LEGAL_EFFECT_MAPPED",
+            "ACTION_READY",
+            "RESOLVED",
+            "CLOSED_LEGAL"
+          ]
+        },
+        "trace": {
+          "type": "object",
+          "required": [
+            "intake",
+            "fact_network",
+            "liability",
+            "strategy",
+            "final_output"
+          ],
+          "properties": {
+            "intake": {
+              "type": "object",
+              "required": [
+                "state"
+              ],
+              "properties": {
+                "state": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "signed_origin_actor_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "signed_origin_occurred_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "signed_origin_source_root": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "signed_origin_source_record_digest": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "signed_second_layer_inherited_digest": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "signed_second_layer_evidence_refs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "fact_network": {
+              "type": "object",
+              "required": [
+                "state"
+              ],
+              "properties": {
+                "state": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "signed_origin_actor_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "signed_origin_occurred_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "signed_origin_source_root": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "signed_origin_source_record_digest": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "signed_second_layer_inherited_digest": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "signed_second_layer_evidence_refs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "liability": {
+              "type": "object",
+              "required": [
+                "state"
+              ],
+              "properties": {
+                "state": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "signed_origin_actor_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "signed_origin_occurred_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "signed_origin_source_root": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "signed_origin_source_record_digest": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "signed_second_layer_inherited_digest": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "signed_second_layer_evidence_refs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "strategy": {
+              "type": "object",
+              "required": [
+                "state"
+              ],
+              "properties": {
+                "state": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "signed_origin_actor_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "signed_origin_occurred_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "signed_origin_source_root": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "signed_origin_source_record_digest": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "signed_second_layer_inherited_digest": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "signed_second_layer_evidence_refs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "final_output": {
+              "type": "object",
+              "required": [
+                "state",
+                "included"
+              ],
+              "properties": {
+                "state": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "included": {
+                  "const": true
+                },
+                "signed_origin_actor_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "signed_origin_occurred_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "signed_origin_source_root": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "signed_origin_source_record_digest": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "signed_second_layer_inherited_digest": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "signed_second_layer_evidence_refs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "legal_effect": {
+          "type": "object"
+        },
+        "strategy_action": {
+          "type": "object"
+        },
+        "signed_origin_actor_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "signed_origin_occurred_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "signed_origin_source_root": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "signed_origin_source_record_digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "signed_second_layer_inherited_digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "signed_second_layer_evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
