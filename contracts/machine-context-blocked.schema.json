@@ -1,0 +1,16 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "$id":"urn:jwz:machine-context-blocked-v1",
+ "type":"object",
+ "required":["contract_version","machine_context_intake","source_registry_and_known_gaps","original_supplied_input_preserved","keyword_calculation_open","dossier_or_purpose_projection_performed","no_legal_fact_actor_or_responsibility_root_created","decision_owner","selected_branch_id","user_judgment","next_required_machine_inputs"],
+ "properties":{
+  "contract_version":{"const":"JWZ_MACHINE_CONTEXT_BLOCKED_V1"},
+  "machine_context_intake":{"type":"object","required":["search_open","sources","source_occurrence_ids","blocked_source_details","corpus_sha256"],"properties":{"search_open":{"const":false}}},
+  "source_registry_and_known_gaps":{"type":"object"},
+  "original_supplied_input_preserved":{"type":"object"},
+  "keyword_calculation_open":{"const":false},"dossier_or_purpose_projection_performed":{"const":false},
+  "no_legal_fact_actor_or_responsibility_root_created":{"const":true},"decision_owner":{"const":"USER"},
+  "selected_branch_id":{"type":"null"},"user_judgment":{"type":"null"},"next_required_machine_inputs":{"type":"array"}
+ },
+ "additionalProperties":false
+}

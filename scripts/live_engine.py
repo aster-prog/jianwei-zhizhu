@@ -12,6 +12,9 @@ import importlib.util
 import json
 import re
 import hashlib
+import os
+import tempfile
+import sys
 from datetime import date,timedelta
 from calendar import monthrange
 from pathlib import Path
@@ -671,7 +674,16 @@ def derive_source_right_and_norm_claims(case: dict, result: dict) -> dict:
 # Full-source evidence bridge: preserve original documents BEFORE the existing
 # original-person/act controller. A document is a carrier, not proof its claims
 # are true, and does not automatically establish its purported author's conduct.
-_DOCKET = re.compile(r'[（(]20\d{2}[）)][^\s，。,:：]{0,22}?(?:民初|民终|民再|民申|刑初|刑终|刑再|刑申|行初|行终|行再|行申|执恢|执异|执复|执监|执|法赔)\d{1,8}号')
+_DOCKET_INTAKE = _load('docket_intake')
+_ARCHIVE_INTAKE = _load('dossier_archive_review')
+_ARCHIVE_RESPONSIBILITY = _load('dossier_responsibility_review')
+_USER_DECISION = _load('user_decision_delivery')
+_MACHINE_CONTEXT = _load('machine_context_corpus')
+_XIANTIAN = _load('xiantian_conductor')
+_DOWNSTREAM_TRACE = _load('downstream_provider_trace')
+_DOWNSTREAM_BASIS = _load('downstream_branch_basis')
+_CONSTITUTIONAL = _load('constitutional_basis_graph')
+_DOCKET = _DOCKET_INTAKE.DOCKET_RE
 _DOC_KIND = (
     ('合并审理申请', 'FILE_CONSOLIDATION_REQUEST'),
     ('反诉状', 'FILE_COUNTERCLAIM'),
@@ -784,13 +796,7 @@ _SCOPE_ALIASES = {
 
 
 def _stage_from_original_docket(case_id: str) -> str:
-    # A stage belongs to its OWN docket, not a case cited in its narrative.
-    if re.search(r'(民初|刑初|行初)\d+号?', case_id):return 'FIRST_INSTANCE'
-    if re.search(r'(民终|刑终|行终)\d+号?', case_id):return 'SECOND_INSTANCE'
-    if re.search(r'(民再|刑再|行再)\d+号?', case_id):return 'RETRIAL'
-    if re.search(r'(民申|刑申|行申)\d+号?', case_id):return 'RETRIAL_REVIEW'
-    if re.search(r'(执恢|执异|执复|执监|执)\d+号?', case_id):return 'ENFORCEMENT'
-    return 'UNDETERMINED_INSTANCE'
+    return _DOCKET_INTAKE.legacy_stage(case_id)
 
 
 def _verified_appeal_link(source: dict, documents: list, first_id: str, second_id: str) -> dict | None:
@@ -925,8 +931,7 @@ def _cross_docket_scope_network(source:dict, documents:list, inventory:dict,
              else 'UNSPECIFIED'))
            for d in documents if (str(d.get('case_id') or d.get('docket_number') or '')==cid or
              (not (d.get('case_id') or d.get('docket_number')) and
-              (_DOCKET.search(str(d.get('title') or d.get('file_name') or '')) or None) is not None and
-              _DOCKET.search(str(d.get('title') or d.get('file_name') or '')).group()==cid))})
+              _DOCKET_INTAKE.title_docket(str(d.get('title') or d.get('file_name') or ''))==cid))})
            for cid in sorted(present)},
        'original_narrated_proceeding_links':same_proceeding+retrial_links,
        'cross_case_assertions_and_evidence':relations,
@@ -1077,8 +1082,7 @@ def _scope_of_received_documents(source: dict, documents: list, inventory: dict)
         title=str(d.get('title') or d.get('file_name') or d.get('doc_type') or '')
         cid=str(d.get('case_id') or d.get('docket_number') or '')
         if not cid:
-            m=_DOCKET.search(title)
-            cid=m.group() if m else str(source.get('case_id') or 'UNASSIGNED_DOCKET:'+did)
+            cid=_DOCKET_INTAKE.title_docket(title) or str(source.get('case_id') or 'UNASSIGNED_DOCKET:'+did)
         row=per_case.setdefault(cid,{'case_id':cid,'document_ids':[],
                 'judgment_only':True,'all_supplied_bodies_present':True,
                 'any_body_explicitly_incomplete':False})
@@ -1170,7 +1174,7 @@ def _scope_of_received_documents(source: dict, documents: list, inventory: dict)
 # registration; inability to decode a file cannot erase its existence.
 _MATERIAL_BUCKETS=('documents','materials','attachments','uploaded_files',
                    'source_files','evidence_files','evidence_materials',
-                   'files','uploads','images','pdf_files','evidence_documents','exhibits')
+                   'files','uploads','images','pdf_files','evidence_documents','exhibits','case_documents')
 _PROCEDURAL_DOCUMENT_CUES=('庭审笔录','听证笔录','送达','传票','立案','起诉状',
  '答辩状','上诉状','反诉状','申诉书','再审申请','取证','证据目录','质证','阅卷','保全',
  '执行异议','诉讼申请','代理手续','法院通知','调查笔录','询问笔录','讯问笔录')
@@ -1179,12 +1183,16 @@ def _register_all_supplied_materials(source:dict)->dict:
     """Zero-origin intake, deterministic paths, no keyword or relevance selection."""
     out=[];paths=[];ids=set();missing=[];unread=[];seen_original={};case_family=source.get('case_family') or {}
     if not isinstance(case_family,dict):raise TypeError('case_family must be object')
-    groups=[('root',source,None)]
+    groups=[('root',source,None,None)]
     for idx,item in enumerate(case_family.get('cases') or []):
         if not isinstance(item,dict):raise TypeError('case_family.cases entries must be objects')
-        groups.append((f'case_family.cases[{idx}]',item,str(item.get('case_id') or '')))
-    for prefix,container,parent_id in groups:
-        for key in _MATERIAL_BUCKETS:
+        groups.append((f'case_family.cases[{idx}]',item,str(item.get('case_id') or ''),None))
+    for key in ('related_cases','litigation_index','case_corpus','court_case_index'):
+        for idx,item in enumerate(source.get(key) or []):
+            if isinstance(item,dict) and any(k in item for k in _MATERIAL_BUCKETS):
+                groups.append((f'root.{key}[{idx}]',item,str(item.get('case_id') or ''),None))
+    for prefix,container,parent_id,parent_doc_id in groups:
+        for key in _MATERIAL_BUCKETS+('embedded_attachments','embedded_files','children'):
             raw=container.get(key)
             if raw is None:continue
             if not isinstance(raw,list):raise TypeError('material collection '+prefix+'.'+key+' must be array')
@@ -1216,12 +1224,29 @@ def _register_all_supplied_materials(source:dict)->dict:
                 ids.add(did)
                 item['doc_id']=did
                 if parent_id and not item.get('case_id'):item['case_id']=parent_id
-                for candidate in ('body','text','extracted_text','transcript','content','ocr_text'):
+                if parent_doc_id:item['intake_parent_doc_id']=parent_doc_id
+                # Explicitly supplied original bytes must be decoded and their
+                # independent page/layout receipt attached BEFORE any text or
+                # relevance processing. References/path strings remain opaque;
+                # incomplete or unavailable native/OCR input cannot open search.
+                item=_MACHINE_CONTEXT.prepare_raw_item(item)
+                for candidate in ('body','text','original_text','extracted_text','transcript','content','ocr_text'):
                     if candidate in item and isinstance(item[candidate],str):
                         item['body']=item[candidate]
                         break
                 if 'body' not in item or not isinstance(item['body'],str):
                     item['body']=''
+                # Exact concatenation of supplied page strings is a machine
+                # representation, never a claim to decode or OCR a native file.
+                if not item['body'] and isinstance(item.get('pages'),list) and item['pages']:
+                    ps=item['pages']
+                    if all(isinstance(q,dict) and isinstance(q.get('text',q.get('body')),str) for q in ps):
+                        chunks=[];p=0
+                        for i,q in enumerate(ps,1):
+                            v=q.get('text',q.get('body'));chunks.append(v)
+                            q.setdefault('start',p);p+=len(v);q.setdefault('end',p)
+                            if not v and q.get('blank_page') is True:q['blank_page']=True
+                        item['body']=''.join(chunks);item['machine_page_concat_from_supplied_texts']=True
                 digest=hashlib.sha256(item['body'].encode('utf8')).hexdigest() if item['body'].strip() else None
                 conflicting_identifier=bool(duplicate and original_id and
                        seen_original.get(original_id)!=digest)
@@ -1244,7 +1269,9 @@ def _register_all_supplied_materials(source:dict)->dict:
                     not isinstance(item.get('page_count'),int) or item.get('read_page_count')!=item.get('page_count')):
                     missing.append(did)
                 out.append(item)
-                paths.append({'doc_id':did,'intake_path':path,
+                if any(k in item for k in _MATERIAL_BUCKETS+('embedded_attachments','embedded_files','children')):
+                    groups.append((path,item,str(item.get('case_id') or parent_id or ''),did))
+                paths.append({'doc_id':did,'intake_path':path,'intake_parent_doc_id':parent_doc_id,
                    'supplied_identifier':original_id or None,
                    'repeated_supplied_identifier':duplicate,
                    'same_identifier_text_conflict':conflicting_identifier,
@@ -1334,14 +1361,120 @@ def _classify_registered_scope(documents:list,report:dict,intake:dict)->dict:
       'original_documents_unaltered_for_substantive_legal_assessment':True}
 
 
-def _dossier_prepare(case: dict) -> tuple[dict, dict]:
+def _blocked_machine_manifest(source,intake,corpus):
+    ids=intake['registered_source_ids'];blocked=[x['doc_id'] for x in corpus['blocked_source_details']]
+    unread=list(dict.fromkeys(intake['unread_material_ids']+blocked));records=[]
+    for r,d in zip(intake['input_paths'],source['documents']):
+        records.append({'doc_id':r['doc_id'],'source_root':r['source_root'],'content_sha256':r['content_sha256'],
+              'intake_path':r['intake_path'],'read_all_text':r['has_full_text_in_input'] and r['doc_id'] not in blocked,
+              'repeated_identifier_text_conflict':r['same_identifier_text_conflict'],'source_reference':r['source_reference']})
+    scope={'all_user_provided_materials_count':len(ids),'all_user_provided_material_ids_in_intake_order':ids,
+       'source_input_paths':deepcopy(intake['input_paths']),'unread_ids':list(intake['unread_material_ids']),
+       'partial_ids':list(intake['explicitly_partial_ids']),'highest_detected_level':'MACHINE_CONTEXT_GATE_BLOCKED_NO_LEXICAL_CLASSIFICATION',
+       'all_supplied_text_read':False,'supplied_materials_all_registered':True,'declared_dossier_or_court_universe_complete':False}
+    source['original_material_scope_classification']=deepcopy(scope)
+    return {'mode':'MACHINE_CONTEXT_GATE_BLOCKED_NO_KEYWORD_CALCULATION','complete':False,
+       'machine_context_intake':corpus,'source_count':len(ids),'read_count':sum(x['read_all_text'] for x in records),
+       'unread_document_ids':unread,'source_documents':records,'original_material_intake':deepcopy(intake),
+       'original_material_scope_classification':scope,'mapped_record_ids':[],'unmapped_source_ids':ids,
+       'no_keyword_classification_or_legal_fact_derivation':True,'docket_preflight':None,'archive_preflight':None}
+
+
+def _scoped_input_without_unverified_carriers(original,documents,registry,full,projection):
+    """Use the incumbent controller once; hold unavailable carriers outside it.
+
+    This is source availability, not a relevance, merits or user-choice filter.
+    Original input and every held dependency are preserved in the outer receipt.
+    """
+    active,reg,corpus,mappings=projection
+    exact_ids={r['calculation_doc_id'] for r in mappings if r['calculation_scope_kind']=='VERIFIED_SOURCE_OCCURRENCE'}
+    active_roots={d['source_root'] for d in corpus['sources']};full_roots={d['source_root'] for d in full['sources']}
+    held=[];material_keys=set(_MATERIAL_BUCKETS+('embedded_attachments','embedded_files','children','case_documents'))
+    source_id_fields={'source_ref','source_refs','source_doc_id','source_document_id','source_doc_ids','document_source_ref','evidence_ref','evidence_refs','identity_evidence_refs','origin_evidence_refs','position_evidence_refs','parent_stage_source_ref','authorization_evidence_refs','proof_evidence_refs','source_root','origin_source_roots'}
+    def refs(x):
+        if isinstance(x,str):return [x] if x else []
+        if isinstance(x,list):return [z for v in x for z in refs(v)]
+        if isinstance(x,dict):return [str(x[k]) for k in ('doc_id','source_doc_id','source_root','source_ref') if isinstance(x.get(k),str) and x[k]]
+        return []
+    def unsupported(obj):
+        out=[]
+        for k,v in obj.items():
+            if k in source_id_fields or k.endswith('_evidence_refs') or k.endswith('_source_ref') or k.endswith('_source_anchor') or k in ('source_anchor','authorization_anchor','evidence_anchor','identity_anchor'):
+                for r in refs(v):
+                    # Ambiguous root or unregistered original reference cannot
+                    # supply a verified document simply by a caller label.
+                    if (k.endswith('root') or k.endswith('roots')):
+                        if r in full_roots and (r not in active_roots or any(q['source_root']==r and q['doc_id'] not in exact_ids for q in full['sources'])):out.append(r)
+                    elif r not in exact_ids:out.append(r)
+        return sorted(set(out))
+    def clean(obj,path,container=False):
+        if isinstance(obj,list):
+            return [z for j,v in enumerate(obj) if (z:=clean(v,path+'['+str(j)+']')) is not None]
+        if not isinstance(obj,dict):return obj
+        bad=unsupported(obj)
+        if bad and not container:
+            held.append({'input_path':path,'unavailable_or_unverified_refs':bad,'original_supplied_record':deepcopy(obj),'status':'SUPPLIED_RECORD_DEPENDENCY_PENDING_NOT_COMPUTED'})
+            return None
+        if bad and container:
+            # Keep independent records of the same case; withhold the container
+            # level asserted relation/identity/authority and its exact refs.
+            hold_keys=set(source_id_fields)|{'parent_case_id','asserted_same_transaction','identity_verified','related_case_id','relation_verified','origin_link_verified','parent_stage_status','source_anchor','authorization_anchor','evidence_anchor','identity_anchor'}
+            held.append({'input_path':path,'unavailable_or_unverified_refs':bad,'original_supplied_record':{k:deepcopy(v) for k,v in obj.items() if k in hold_keys or k.endswith('_evidence_refs') or k.endswith('_source_ref')},'status':'SUPPLIED_CONTAINER_RELATION_DEPENDENCY_PENDING_NOT_COMPUTED'})
+        else:hold_keys=set()
+        out={}
+        for k,v in obj.items():
+            if k in material_keys or k in hold_keys or (bad and (k.endswith('_evidence_refs') or k.endswith('_source_ref') or k.endswith('_source_anchor'))):continue
+            child_container=k=='case_family'
+            if k=='cases' and isinstance(v,list):
+                out[k]=[z for j,q in enumerate(v) if (z:=clean(q,path+'.cases['+str(j)+']',True)) is not None];continue
+            q=clean(v,path+'.'+str(k),child_container)
+            if q is not None or v is None:out[k]=q
+        return out
+    source=clean(original,'root',True)
+    source['documents']=active
+    # Partial-scope computation is not a request to certify a complete dossier.
+    # The supplied completeness request/expected inventory still exists in the
+    # outer original input; active preflight must not assert whole-archive read.
+    source['full_dossier_strict']=False
+    if isinstance(source.get('dossier_inventory'),dict):source['dossier_inventory']['listing_complete']=False
+    # Preserve the selected original context metadata in the scoped source
+    # registry, not as unverified claim/word occurrences inside the case.
+    scope={'contract_id':'JWZ_MACHINE_VERIFIED_CALCULATION_SCOPE_V1','full_source_search_open':False,'whole_source_cover_verified':False,
+        'calculation_scope_search_open':True,'full_machine_context_intake':full,'full_original_material_intake':registry,
+        'original_supplied_input_preserved':deepcopy(original),'calculation_source_occurrences':mappings,
+        'calculation_corpus_sha256':corpus['corpus_sha256'],'full_corpus_sha256':full['corpus_sha256'],
+        'unavailable_or_unverified_sources':deepcopy(full['blocked_source_details']),
+        'held_supplied_records':held,'all_original_material_occurrences_preserved':True,
+        'scope_is_not_whole_document_or_entire_court_archive_certification':True,
+        'pending_source_or_record_is_not_a_fact_or_negative_finding':True}
+    return source,reg,corpus,scope
+
+
+def _candidate_machine_scope(original):
+    # No extra machine passes for all-readable input at the ordinary entry.
+    source=deepcopy(original);registry=_register_all_supplied_materials(source)
+    full=_MACHINE_CONTEXT.build(source['documents'],registry,source.get('dossier_acquisition_records'))
+    _MACHINE_CONTEXT.verify(full,source['documents'],registry,source.get('dossier_acquisition_records'))
+    projection=_MACHINE_CONTEXT.verified_calculation_projection(source['documents'],registry,full,source.get('dossier_acquisition_records'))
+    if projection is None:return source,registry,full,None
+    scoped,reg,corpus,scope=_scoped_input_without_unverified_carriers(original,source['documents'],registry,full,projection)
+    # Input-record quarantine can remove an acquisition anchor. Rebuild the
+    # actual calculation corpus with precisely those surviving acquisition
+    # records, rather than inheriting any claim based on the unavailable one.
+    corpus=_MACHINE_CONTEXT.build(scoped['documents'],reg,scoped.get('dossier_acquisition_records'))
+    _MACHINE_CONTEXT.verify(corpus,scoped['documents'],reg,scoped.get('dossier_acquisition_records'))
+    if not corpus['search_open']:raise AssertionError('VERIFIED_CALCULATION_SCOPE_REBUILD_FAILED')
+    scope['calculation_corpus_sha256']=corpus['corpus_sha256']
+    return scoped,reg,corpus,scope
+
+def _dossier_prepare(case: dict, allow_blocked_delivery: bool=False, downstream_trace=None, _registered=None) -> tuple[dict, dict]:
     """Attach every supplied original to the existing case/fact graph, not a keyword subset.
 
     Legal form metadata creates a documentary-review event with explicit proof
     status. Actors are recorded only from named source headings/IDs; no judicial
     or attorney intent, misconduct or service validity is inferred.
     """
-    source=deepcopy(case)
+    source=deepcopy(case) if _registered is None else _registered[0]
     # The single core selects `claim` as the immutable top-level goal;
     # the court foundation previously selected `protected_goal` instead.
     # Align the two *for execution only*, preserving the other explicit
@@ -1354,8 +1487,30 @@ def _dossier_prepare(case: dict) -> tuple[dict, dict]:
             'both_goals_preserved':True}
         source.setdefault('additional_protected_claimant_objectives',[]).append(subgoal)
         source['protected_goal']=chief
-    intake=_register_all_supplied_materials(source)
-    documents=source['documents']
+    if _registered is None:
+        intake=_register_all_supplied_materials(source)
+        documents=source['documents']
+        corpus=_MACHINE_CONTEXT.build(documents,intake,source.get('dossier_acquisition_records'))
+        _MACHINE_CONTEXT.verify(corpus,documents,intake,source.get('dossier_acquisition_records'))
+    else:
+        intake,corpus=_registered[1:3];documents=source['documents']
+        _MACHINE_CONTEXT.verify(corpus,documents,intake,source.get('dossier_acquisition_records'))
+    source['_machine_context_corpus']=corpus;source['_machine_context_input_registry']=intake
+    if not corpus['search_open']:
+        if source.get('full_dossier_strict') and not allow_blocked_delivery:
+            raise ValueError('FULL_DOSSIER_UNREAD_DOCUMENTS:'+','.join(x['doc_id'] for x in corpus['blocked_source_details']))
+        return source,_blocked_machine_manifest(source,intake,corpus)
+    if downstream_trace is not None:
+        downstream_trace.activate(corpus['corpus_sha256'])
+    for d,row in zip(documents,corpus['sources']):
+        d['_machine_context_source']=row
+    # Every source is already verified. Feed documentary report records into
+    # the existing input root before the single genuine docket/subject preflight.
+    import documentary_source_conduction as docsource
+    docplan=docsource.prepare(source,documents,corpus)
+    source['_documentary_source_plan']=docplan
+    docket_preflight=_DOCKET_INTAKE.preflight(source,documents,_MATERIAL_BUCKETS)
+    archive_preflight=_ARCHIVE_INTAKE.review(source,documents,docket_preflight['docket_procedure_intake'])
     if not documents:
         if source.get('full_dossier_strict'):
             raise ValueError('FULL_DOSSIER_NO_DOCUMENTS_SUPPLIED')
@@ -1363,16 +1518,24 @@ def _dossier_prepare(case: dict) -> tuple[dict, dict]:
                      'highest_detected_level':'NO_INPUT','supplied_materials_all_registered':True,
                      'all_user_provided_material_ids_in_intake_order':[]}
         source['original_material_scope_classification']=deepcopy(empty_scope)
-        return source, {'mode':'NO_FULL_DOCUMENTS_SUPPLIED', 'complete':False,
+        return source, {'mode':'NO_FULL_DOCUMENTS_SUPPLIED', 'complete':False,'machine_context_intake':corpus,
                         'unread_document_ids':[], 'mapped_record_ids':[],
                         'original_material_intake':intake,
+                        'docket_preflight':docket_preflight,
+                        'archive_preflight':archive_preflight,
                         'original_material_scope_classification':empty_scope,
                         'not_full_dossier_verified':True}
     if not isinstance(documents,list):
         raise TypeError('documents must be list of complete documentary source records')
     inventory=source.get('dossier_inventory') or {}
     scope_report=_scope_of_received_documents(source,documents,inventory)
+    bounded_scope=_registered is not None and _registered[3] is not None
+    if bounded_scope:
+        scope_report.update(scope_complete=False,court_main_volume_completeness_verified=False,
+            all_original_document_pages_independently_verified=False,
+            limited_verified_calculation_scope_not_whole_dossier=True)
     classified=_classify_registered_scope(documents,scope_report,intake)
+    if bounded_scope:classified['limited_verified_calculation_scope_not_whole_supplied_input']=True;classified['declared_dossier_or_court_universe_complete']=False
     scope_report['material_scope_classification']=deepcopy(classified)
     source['original_material_scope_classification']=deepcopy(classified)
     source['document_input_scope_mode']=scope_report['input_scope_mode']
@@ -1392,6 +1555,7 @@ def _dossier_prepare(case: dict) -> tuple[dict, dict]:
     family=source.setdefault('case_family',{})
     existing={str(c['case_id']):c for c in family.get('cases') or []
               if isinstance(c,dict) and c.get('case_id')}
+    covered_document_ids=set(docplan['covered_doc_ids'])
     source_manifest=[];mapped=[];unread=[];lawyer_history=[]
     # Split hearing-transcript pages are one original record, not four
     # independent witnesses. Read their speaker key from the actual roster;
@@ -1436,8 +1600,7 @@ def _dossier_prepare(case: dict) -> tuple[dict, dict]:
         # Court dossier file title, not the docket references quoted inside it,
         # identifies its case. A cross-case quotation never changes provenance.
         if not primary:
-            hit=_DOCKET.search(title)
-            if hit:primary=hit.group()
+            primary=_DOCKET_INTAKE.title_docket(title) or ''
         if not primary:
             primary=str(source.get('case_id') or '')
         cid=primary or 'UNASSIGNED_DOCKET:'+did
@@ -1521,9 +1684,12 @@ def _dossier_prepare(case: dict) -> tuple[dict, dict]:
                  'event_or_document_date':str(doc.get('signed_at') or doc.get('issued_at') or doc.get('date') or ''),
                  'continuing_retainer_not_assumed':True})
         signed_type=' '.join([str(doc.get('doc_type') or ''),title])
-        typ=next((event for anchor,event in _DOC_KIND if anchor in signed_type),None)
+        typ=next((event for term,event in _DOC_KIND if term in signed_type),None)
         if typ is None:
-            typ=next((event for anchor,event in _DOC_KIND if anchor in body[:150]),None)
+            # Inspect structural header, never arbitrary matching words in the
+            # narrative or a quoted lower judgment.
+            first=next((line.strip() for line in body.splitlines() if line.strip()),'')
+            typ=next((event for term,event in _DOC_KIND if re.match(re.escape(term)+r'(?:$|[：:，,。\s])',first)),None)
         reported_dates=_dates_reported_by_document(body,title)
         # Litigant pleadings may ALLEGE an ordinary or summary proceeding.
         # They cannot determine the court's actual adjudicative procedure.
@@ -1574,6 +1740,37 @@ def _dossier_prepare(case: dict) -> tuple[dict, dict]:
             docket.setdefault('quoted_prior_stage_document_refs',[]).append({'source_ref':did,'quoted_case_id':source_docket})
         # All original text is retained, including unclassified source material.
         # No matching label = uncovered legal event REVIEW, not "no anomaly".
+        if did in covered_document_ids:
+            # One source report document (or evidenced continuation of one
+            # document) maps to existing root records; no per-page acts.
+            linked=[]
+            for g0 in [source]+list(existing.values()):
+                for key in ('events','original_procedure_records','original_evidence_records','original_official_conduct_records'):
+                    for rr in g0.get(key) or []:
+                        if not isinstance(rr,dict):continue
+                        if rr.get('source_ref')==did or did in (rr.get('source_material_occurrence_ids') or []):
+                            # A new documentary carrier must not erase the existing
+                            # own-court judgment event type consumed by the original
+                            # civil/joinder/appeal providers. Keep its exact source
+                            # record, provenance and uncertainty; the original
+                            # classifier, not a quoted judgment elsewhere, owns it.
+                            if (typ=='JUDGMENT' and owns_disposition and
+                                rr.get('case_id')==cid and rr.get('event_type')=='DOCUMENTARY_PROCEDURAL_SOURCE_REPORT' and
+                                rr.get('fact_status')=='DOCUMENTARY_SOURCE_REPORT_NOT_VERIFIED_ACT_OR_LEGAL_EFFECT'):
+                                rr['event_type']=typ
+                            rid=rr.get('record_id') or rr.get('id')
+                            if rid:linked.append({'doc_id':did,'case_id':rr.get('case_id') or g0.get('case_id') or cid,'record_id':rid,'event_type':rr.get('event_type') or rr.get('kind') or 'REPORTED_DOCUMENT'})
+            # Explicit action citing the whole split document carries both
+            # page sources; map exact evidence source only when no own row.
+            if not linked:
+                for g0 in [source]+list(existing.values()):
+                    for key in ('events','original_procedure_records'):
+                        for rr in g0.get(key) or []:
+                            if not isinstance(rr,dict) or did not in (rr.get('evidence_refs') or []):continue
+                            rid=rr.get('record_id') or rr.get('id')
+                            if rid:linked.append({'doc_id':did,'case_id':rr.get('case_id') or g0.get('case_id') or cid,'record_id':rid,'event_type':rr.get('event_type') or 'REPORTED_DOCUMENT'})
+            mapped.extend(linked)
+            continue
         if typ:
             record_id='DOSSIER_DOC:'+did
             recorded=doc.get('signed_at') or doc.get('issued_at') or doc.get('date')
@@ -1665,10 +1862,12 @@ def _dossier_prepare(case: dict) -> tuple[dict, dict]:
     # Preserve explicit originally supplied case relationships/actors; do not
     # overwrite it with filename-derived links or assume the same client.
     family['cases']=list(existing.values())
-    manifest={'mode':'COMPLETE_DOCUMENT_CORPUS_PRE_ROOT',
+    manifest={'mode':'COMPLETE_DOCUMENT_CORPUS_PRE_ROOT','machine_context_intake':corpus,
         'canonical_and_additional_claimant_objective_records':deepcopy(
              source.get('original_claim_and_protected_goal_conflict') or {}),
         'source_scope':scope_report,
+        'docket_preflight':docket_preflight,
+                        'archive_preflight':archive_preflight,
         'original_material_intake':deepcopy(intake),
         'original_material_scope_classification':deepcopy(classified),
         'source_count':len(documents),'read_count':len(documents)-len(unread),
@@ -2152,9 +2351,10 @@ def build_claimant_terminal_delivery(case: dict, result: dict) -> dict:
     for h in law['per_event_offense_hypotheses']:
         if h['source_action_id'] not in signed:raise AssertionError('SUBSTANTIVE_CRIME_SOURCE_NOT_IN_ZERO')
         hypo_by_act[h['source_action_id']].append(h)
-    stage2=[]
-    for pid in people:
-        related=[a for a in acts if pid in a['actor_ids']]
+    stage2=[];unattributed=[]
+    for pid in people+[None]:
+        related=[a for a in acts if (not a['actor_ids'] if pid is None else pid in a['actor_ids'])]
+        if pid is None and not related:continue
         relevant=[];dormant=[]
         for a in related:
             for h in hypo_by_act[a['action_id']]:
@@ -2188,12 +2388,14 @@ def build_claimant_terminal_delivery(case: dict, result: dict) -> dict:
                     'competent_actor_exact_criminal_routes':list(a['responsibility_exact_path_ids_by_domain']['PERSONAL_CRIMINAL'])}
                 if h['source_signal_priority']=='ELEMENT_BASED_REVIEW_NO_KEYWORD':dormant.append(item)
                 else:relevant.append(item)
-        stage2.append({'actor_id':pid,
+        target=unattributed if pid is None else stage2
+        target.append({'actor_id':pid,
             'original_action_ids':[a['action_id'] for a in related],
             'fact_signal_crime_hypotheses':relevant,
             'element_review_only_registry_hypotheses':dormant,
             'all_offense_hypotheses_checked':len(relevant)+len(dormant),
-            'unattributed_actor_status': 'NO_ATTRIBUTED_BEHAVIOR_NO_GUILT_INFERENCE' if not related else 'ACTOR_LINKED_TO_ZERO_ORIGINAL_ACTIONS',
+            'unattributed_actor_status': ('ORIGINAL_ACTION_PRESENT_OPERATOR_UNIDENTIFIED_NO_GUILT_INFERENCE' if pid is None else
+                'NO_ATTRIBUTED_BEHAVIOR_NO_GUILT_INFERENCE' if not related else 'ACTOR_LINKED_TO_ZERO_ORIGINAL_ACTIONS'),
             'no_conspiracy_or_personal_guilt_inherited_from_organization':True})
     # Real-world leverage precedes supplemental discovery. No instruction to
     # force opponents to expose incriminating files; no police investigative plan.
@@ -2201,8 +2403,6 @@ def build_claimant_terminal_delivery(case: dict, result: dict) -> dict:
     actions_by_id={a['action_id']:a for a in acts}
     programs=[]
     for row in law['per_event_candidates']:
-        if not row.get('fact_supported_route_activation') and not signed[row['action_id']]['normative_breach_allegation']:
-            continue
         a=actions_by_id[row['action_id']]
         programs.append({'source_action_id':row['action_id'],
             'actor_ids':list(a['actor_ids']),
@@ -2215,6 +2415,8 @@ def build_claimant_terminal_delivery(case: dict, result: dict) -> dict:
             'original_evidence_refs':list(row['evidence_refs']),
             'source_version_state':row['source_version_status'],
             'source_status':'LEGAL_AND_FACT_ELEMENTS_PENDING_ORIGINAL_VERIFICATION',
+            'recorded_fact_activation_signal':bool(row.get('fact_supported_route_activation')),
+            'recorded_normative_breach_allegation':bool(signed[row['action_id']]['normative_breach_allegation']),
             'event_exact_liability_paths':list(row['primary_event_liability_path_ids']),
             'not_an_external_filing':True})
     existing=result['strategy_six_questions']
@@ -2224,27 +2426,17 @@ def build_claimant_terminal_delivery(case: dict, result: dict) -> dict:
         'exposed_behavior_connected_relief':programs,
         'every_existing_path_action_right_preserved':right_actions,
         'other_six_conditional_review_ports_not_six_punishments':other_routes,
-        'structural_pressure_candidates':[
-            {'route':'RESPONDENT_STATUTORY_BURDEN_AND_NO_PROOF_EFFECT',
-             'condition':'具体审判或赔偿程序适用对应举证分配规则',
-             'action':'先向有权审查机关提出被诉职权行为、权限及合法性证明责任问题，不以副卷取得为前置',
-             'priority':'HIGH_IF_RULE_APPLICABLE'},
-            {'route':'WEAKEST_LAWFUL_PROCEDURAL_OR_ORGANIZATIONAL_NODE',
-             'condition':'有原始事实支持的行为矛盾、程序职权漏洞、相互冲突的正式说明或组织管理职责',
-             'action':'选取可由已掌握证据直接检验的决定性矛盾，申请有权机关审查、回应或监督',
-             'priority':'HIGH_IF_ACTUALLY_SUPPORTED'},
-            {'route':'LAWFUL_PUBLIC_ACCOUNTABILITY_OPTION',
-             'condition':'涉及公共利益且内容可依法公开，并已核实事实、保密义务及个人信息边界',
-             'action':'必要时依法向公众说明可核实的程序争点及公开证据；不传播未证实犯罪指控、隐私或秘密，不施压妨碍审判',
-             'priority':'CONDITIONAL_NOT_SUBSTITUTE_FOR_REMEDY'}],
+        'structural_pressure_candidates':_USER_DECISION.structural_review_choices(),
         'supplementary_collection_only':{
-            'role':'LOW_PRIORITY_NOT_A_TERMINAL_SUCCESS_REQUIREMENT',
-            'examples':['副卷或内部档案调阅依法有权可行时再争取','对方自行提供不利证据不得作为策略成立前提'],
+            'role':'OPTIONAL_NONBLOCKING_EVIDENCE_COLLECTION',
+            'optional_collection_does_not_choose_or_cancel_other_paths':True,
+            'examples':['副卷或内部档案调阅依法有权时可选','对方自行提供不利证据不得作为其他救济路径成立前提'],
             'never_a_police_guide':True},
         'recorded_action_vs_actual_filing_separate':True}
     result0={'contract_version':'CLAIMANT_SUBSTANTIVE_DELIVERY_V2',
         'protected_goal':str(case.get('claim') or case.get('goal') or ''),
         'priority_order':list(SUBSTANTIVE_TERMINAL_ORDER),
+        'section_order_is_display_not_user_route_priority':True,
         'tier1_exposed_prohibited_conduct_and_liability':stage1,
         'tier2_all_actor_offense_and_entry_elements':stage2,
         'tier3_claimant_relief_and_structural_procedure':stage3,
@@ -2254,11 +2446,30 @@ def build_claimant_terminal_delivery(case: dict, result: dict) -> dict:
         'investigation_guide_is_invalid_delivery':True,
         'legal_finding_and_filing_not_claimed':True,
         'gaps_do_not_cancel_exposed_rights':True}
-    validate_claimant_terminal_delivery(case,result,result0)
+    if unattributed:result0['unattributed_source_action_hypotheses']=unattributed
+    validate_claimant_terminal_delivery(case,result,result0, _provisional=True)
     return result0
 
 
-def validate_claimant_terminal_delivery(case:dict, result:dict, terminal:dict) -> None:
+def validate_claimant_terminal_delivery(case:dict, result:dict, terminal:dict, *, _provisional=False) -> None:
+    """Rebuild the complete input and limited scope before accepting partial delivery."""
+    scope=result.get('machine_calculation_scope')
+    if not _provisional and result.get('source_only_navigation'):
+        expected=run_unified_case(case)
+        if expected!=result or terminal!=result.get('claimant_terminal_delivery') or result['origin_master_action_ledger']['actions'] or result['responsibility_ledger']:
+            raise AssertionError('MACHINE_SCOPE_SOURCE_ONLY_NAVIGATION_CHANGED')
+        return
+    if not _provisional and (scope is not None or terminal.get('machine_calculation_scope') is not None):
+        with _MACHINE_CONTEXT._RAW.extraction_epoch():
+            registered=_candidate_machine_scope(case)
+            if registered[3] is None or registered[3]!=scope or terminal.get('machine_calculation_scope')!=scope:
+                raise AssertionError('MACHINE_SCOPE_FULL_OR_CALCULATION_LOCK_CHANGED')
+            scoped,_=_dossier_prepare(case,allow_blocked_delivery=True,_registered=registered)
+            return _validate_claimant_terminal_delivery(scoped,result,terminal,_provisional=False)
+    return _validate_claimant_terminal_delivery(case,result,terminal,_provisional=_provisional)
+
+
+def _validate_claimant_terminal_delivery(case:dict, result:dict, terminal:dict, *, _provisional=False) -> None:
     """Failure injection must block dropping actors, elements, paths or tier ordering."""
     if tuple(terminal.get('priority_order') or [])!=SUBSTANTIVE_TERMINAL_ORDER:
         raise AssertionError('TERMINAL_INVALID_DELIVERY_ORDER')
@@ -2273,8 +2484,24 @@ def validate_claimant_terminal_delivery(case:dict, result:dict, terminal:dict) -
         raise AssertionError('TERMINAL_ALL_ACTOR_CRIMINAL_REVIEW_LOST')
     law=result['legal_authority_universe']
     wanted={h['hypothesis_id'] for h in law['per_event_offense_hypotheses']}
-    seen={h['hypothesis_id'] for a in stage2 for h in
+    unresolved=terminal.get('unattributed_source_action_hypotheses') or []
+    unassigned_ids={a['action_id'] for a in actions if not a['actor_ids']}
+    if ((len(unresolved)!=1 if unassigned_ids else bool(unresolved)) or
+        any(row.get('actor_id') is not None or
+            set(row['original_action_ids'])!=unassigned_ids or
+            row.get('unattributed_actor_status')!='ORIGINAL_ACTION_PRESENT_OPERATOR_UNIDENTIFIED_NO_GUILT_INFERENCE'
+            for row in unresolved)):
+        raise AssertionError('TERMINAL_UNIDENTIFIED_ACTIONS_LOST_OR_ASSIGNED')
+    hypothesis_action={h['hypothesis_id']:h['source_action_id'] for h in law['per_event_offense_hypotheses']}
+    unknown_hypotheses={h['hypothesis_id'] for row in unresolved for h in
+          row['fact_signal_crime_hypotheses']+row['element_review_only_registry_hypotheses']}
+    if unknown_hypotheses!={i for i,a in hypothesis_action.items() if a in unassigned_ids}:
+        raise AssertionError('TERMINAL_UNIDENTIFIED_HYPOTHESES_LOST_OR_MISASSIGNED')
+    attributed_seen={h['hypothesis_id'] for a in stage2 for h in
            a['fact_signal_crime_hypotheses']+a['element_review_only_registry_hypotheses']}
+    if attributed_seen & unknown_hypotheses:
+        raise AssertionError('TERMINAL_UNIDENTIFIED_HYPOTHESES_ASSIGNED_TO_ACTOR')
+    seen=attributed_seen|unknown_hypotheses
     if wanted!=seen or terminal['all_source_hypotheses_count']!=len(law['per_event_offense_hypotheses']):
         raise AssertionError('TERMINAL_OFFENSE_OR_ENTRANCE_ELEMENTS_LOST')
     for a in actions:
@@ -2336,13 +2563,67 @@ def validate_claimant_terminal_delivery(case:dict, result:dict, terminal:dict) -
     stage3=terminal['tier3_claimant_relief_and_structural_procedure']
     if stage3['law_burden_and_authority_leverage']!=_terminal_procedural_leverage(case):
         raise AssertionError('TERMINAL_WRONG_PROCEDURAL_PROOF_BURDEN')
+    wanted_candidates=[(r['action_id'],r['candidate_route']) for r in result['legal_authority_universe']['per_event_candidates']]
+    exposed_candidates=[(r['source_action_id'],r['statutory_route']) for r in stage3['exposed_behavior_connected_relief']]
+    if exposed_candidates!=wanted_candidates:
+        raise AssertionError('TERMINAL_CONDITIONAL_REMEDY_BRANCH_DROPPED')
+    if stage3.get('structural_pressure_candidates')!=_USER_DECISION.structural_review_choices():
+        raise AssertionError('TERMINAL_STRUCTURAL_PATH_CHOICE_CHANGED')
     if ({r.get('path_id') for r in stage3['every_existing_path_action_right_preserved'] if r.get('path_id')} !=
         {r['path_id'] for r in result['responsibility_ledger']}):
         raise AssertionError('TERMINAL_REMEDY_PATH_MISSING')
-    if stage3['supplementary_collection_only']['role']!='LOW_PRIORITY_NOT_A_TERMINAL_SUCCESS_REQUIREMENT':
+    if stage3['supplementary_collection_only']['role']!='OPTIONAL_NONBLOCKING_EVIDENCE_COLLECTION':
         raise AssertionError('TERMINAL_POLICE_COLLECTION_GUIDE_INVALID')
     if not terminal['investigation_guide_is_invalid_delivery']:
         raise AssertionError('TERMINAL_POLICE_COLLECTION_GUIDE_INVALID')
+    # This is the same public terminal verifier used before release. Earlier
+    # construction has not attached the final provider reference; completed
+    # deliveries must pass both the original proof and the user-only decision gate.
+    if not _provisional:
+        m=case.get('_machine_context_corpus')
+        if not m:
+            # The original public validator is also callable with the un-normalized
+            # original user case. Re-register without searching before checking.
+            source=deepcopy(case);intake=_register_all_supplied_materials(source)
+            m=_MACHINE_CONTEXT.build(source['documents'],intake,source.get('dossier_acquisition_records'))
+            _MACHINE_CONTEXT.verify(m,source['documents'],intake,source.get('dossier_acquisition_records'))
+        else:
+            _MACHINE_CONTEXT.verify(m,case['documents'],case.get('_machine_context_input_registry'),case.get('dossier_acquisition_records'))
+        # Some legacy direct tests inject a case without the original fields;
+        # in that case the final authoritative index must still match the result
+        # and each original source/hash, not merely a status flag.
+        if terminal.get('machine_context_intake')!=result.get('machine_context_intake') or not terminal['machine_context_intake']['search_open']:
+            raise AssertionError('MACHINE_CONTEXT_TERMINAL_COVERAGE_CHANGED_OR_BLOCKED')
+        if m!=result['machine_context_intake']:raise AssertionError('MACHINE_CONTEXT_SOURCE_OR_STRUCTURE_TAMPERED')
+        verified_case=case if case.get('_machine_context_corpus') else {**source,'_machine_context_corpus':m,'_machine_context_input_registry':intake}
+        session=_MACHINE_CONTEXT.session_for_case(verified_case)
+        _load('authority_universe').verify_context_projection(verified_case,result,session)
+        # Revalidate every dossier anchor, including rejected/quoted anchors, against the full corpus.
+        visited=set()
+        def verify_anchors(value):
+            if isinstance(value,(dict,list)):
+                marker=id(value)
+                if marker in visited:return
+                visited.add(marker)
+            if isinstance(value,list):
+                for x in value:verify_anchors(x)
+            elif isinstance(value,dict):
+                if value.get('context_sha256') and value.get('field_id'):
+                    if not session.verify_capsule(value):raise AssertionError('MACHINE_CONTEXT_DOSSIER_ANCHOR_CHANGED')
+                    return
+                for x in value.values():
+                    if isinstance(x,(dict,list)):verify_anchors(x)
+        verify_anchors(terminal.get('dossier_archive_navigation'))
+        verify_anchors(terminal.get('dossier_responsibility_navigation'))
+        verify_anchors((result.get('pdf_structural_derivation') or {}).get('context_original_spans'))
+        _USER_DECISION.validate(case,result,terminal)
+        _CONSTITUTIONAL.validate_terminal_reverse(case,result,terminal)
+        _XIANTIAN.validate(result,terminal,(('DOSSIER',_ARCHIVE_RESPONSIBILITY),('DOCKET',_DOCKET_INTAKE)))
+        receipt=terminal.get('downstream_provider_trace')
+        if not isinstance(receipt,dict) or receipt!=result.get('downstream_provider_trace'):
+            raise AssertionError('DOWNSTREAM_RUNTIME_RECEIPT_MISSING_OR_CHANGED')
+        _DOWNSTREAM_TRACE.validate_receipt(receipt,m['corpus_sha256'],result=result,terminal=terminal)
+        _DOWNSTREAM_BASIS.validate(result,terminal,receipt)
 
 
 def _snapshot_real_world_root(result:dict)->dict:
@@ -2394,86 +2675,202 @@ def _verify_execution_drift(result:dict, snapshot:dict, step:str, terminal:dict|
     return True
 
 
+def validate_machine_context_blocked(original_case,result):
+    terminal=result.get('claimant_terminal_delivery') or {}
+    source=deepcopy(original_case);registry=_register_all_supplied_materials(source)
+    manifest=_MACHINE_CONTEXT.build(source['documents'],registry,source.get('dossier_acquisition_records'))
+    if (_MACHINE_CONTEXT.verified_calculation_projection(source['documents'],registry,manifest,source.get('dossier_acquisition_records')) is not None or manifest['search_open'] or terminal.get('machine_context_intake')!=manifest
+       or result.get('machine_context_intake')!=manifest or terminal.get('original_supplied_input_preserved')!=original_case
+       or terminal.get('source_registry_and_known_gaps')!=registry
+       or terminal.get('next_required_machine_inputs')!=manifest['blocked_source_details']
+       or terminal.get('keyword_calculation_open') is not False or terminal.get('dossier_or_purpose_projection_performed') is not False
+       or terminal.get('decision_owner')!='USER' or terminal.get('selected_branch_id') is not None or terminal.get('user_judgment') is not None
+       or set(result)!={'claimant_terminal_delivery','machine_context_intake','full_dossier_origin_coverage','keyword_calculation_blocked_due_to_source_coverage'}):
+        raise AssertionError('MACHINE_CONTEXT_BLOCKED_FALSE_RELEASE_OR_ORIGINAL_CHANGED')
+    return True
+
+def build_additional_claimant_programs(zero_origin,dynamic,derived,order):
+    """Existing final assembly, now an actual traceable provider calculation.
+
+    This is the incumbent candidate concatenation and objective PDF predecessor
+    gate, not a new inference, ranking, or legal result.
+    """
+    if not isinstance(order,dict) or order.get('total_stages')!=13:
+        raise AssertionError('missing sequential PDF child/proof gate from incumbent controller')
+    programs=deepcopy(zero_origin['new_claims_for_claimant']+dynamic['new_candidates_not_listed_in_existing_ids']+
+        [x for x in derived if x['claim_status']!='ALREADY_EXPRESSLY_IDENTIFIED'])
+    eligible=order['fully_eligible_for_final_strategic_conclusion'] is True
+    for candidate in programs:
+        candidate['pdf_predecessor_gate']=('FULL_REVIEW_COMPLETED_NOT_A_LEGAL_FINDING'
+            if eligible else 'PREDECESSOR_SUBITEMS_PENDING_CANNOT_PROMOTE')
+        candidate['eligible_to_claim_established_legal_result']=False
+    return programs
+
+
 def run_unified_case(case: dict) -> dict:
+    with _MACHINE_CONTEXT._RAW.extraction_epoch():
+        return _run_unified_case(case)
+
+
+def _run_unified_case(case: dict) -> dict:
     if not isinstance(case, dict):
         raise TypeError('case must be a dict')
-    case, dossier_manifest = _dossier_prepare(case)
-    original = _load('continuity_conductor')
-    result = original.run_unified_case(case)
-    result['documentary_origin_scope'] = deepcopy(dossier_manifest.get('source_scope') or {})
-    result['original_material_scope_classification']=deepcopy(
-        dossier_manifest.get('original_material_scope_classification') or {})
-    result['full_dossier_reverse_coverage'] = _dossier_reverse_gate(case,dossier_manifest,result)
-    result['full_dossier_origin_coverage'] = dossier_manifest
-    result['attorney_multi_case_duty_and_prohibition_review'] = _continuing_attorney_source_review(dossier_manifest)
-    result['cross_stage_term_and_rights_review'] = _stage_and_duration_review(case, dossier_manifest, result)
-    result.setdefault('strategy_six_questions', {})['full_dossier_origin_coverage'] = deepcopy(dossier_manifest)
-    result['strategy_six_questions']['documentary_origin_scope'] = deepcopy(result['documentary_origin_scope'])
-    result['strategy_six_questions']['original_material_scope_classification'] = deepcopy(
-        result['original_material_scope_classification'])
-    result['strategy_six_questions']['cross_stage_term_and_rights_review'] = deepcopy(result['cross_stage_term_and_rights_review'])
-    result['strategy_six_questions']['full_dossier_reverse_coverage'] = deepcopy(result['full_dossier_reverse_coverage'])
-    result['strategy_six_questions']['attorney_multi_case_duty_and_prohibition_review'] = deepcopy(result['attorney_multi_case_duty_and_prohibition_review'])
-    core_zero = verify_core_zero(result)
-    immutable_root = _snapshot_real_world_root(result)
-    # One master only. Do not call responsibility_contract.run_unified_case(),
-    # which is a retained legacy CLI and would recompile separate case events.
-    bound = bind_shared_responsibility(case, result)
-    zero_origin = conduct_zero_origin_and_new_claims(case, result)
-    dynamic = derive_source_right_and_norm_claims(case, result)
-    result['zero_origin_legal_and_six_route_conduction'] = zero_origin
-    result['dynamic_source_norm_right_derivation'] = dynamic
-    derived = (result.get('fact_conditioned_right_relief') or {}).get('matched_requests') or []
-    result.setdefault('strategy_six_questions', {})['additional_claimant_programs'] = deepcopy(
-        zero_origin['new_claims_for_claimant'] + dynamic['new_candidates_not_listed_in_existing_ids']
-        + [x for x in derived if x['claim_status'] != 'ALREADY_EXPRESSLY_IDENTIFIED'])
-    # The original core owns PDF stages and cumulative proof; this public
-    # wrapper can ONLY restrict premature promotion, never advance a stage.
-    order = result.get('pdf_structural_derivation')
-    if not isinstance(order, dict) or order.get('total_stages') != 13:
-        raise AssertionError('missing sequential PDF child/proof gate from incumbent controller')
-    eligible = order['fully_eligible_for_final_strategic_conclusion'] is True
-    for candidate in result['strategy_six_questions']['additional_claimant_programs']:
-        candidate['pdf_predecessor_gate'] = ('FULL_REVIEW_COMPLETED_NOT_A_LEGAL_FINDING'
-            if eligible else 'PREDECESSOR_SUBITEMS_PENDING_CANNOT_PROMOTE')
-        candidate['eligible_to_claim_established_legal_result'] = False
-    result['pdf_structural_public_gate'] = {
-        'source_controller': 'choice_chain_core.py',
-        'first_incomplete_stage': order.get('first_incomplete_stage'),
-        'completed_stage_count': order['completed_stage_count'],
-        'final_strategic_conclusion_authorized': eligible,
-        'pending_candidates_are_not_filed_or_established_claims': True,
-        'external_action_performed': False}
-    result['evidence_to_terminal_provenance_gate'] = audit_evidence_to_terminal(dossier_manifest,result)
-    result.setdefault('strategy_six_questions', {})['evidence_to_terminal_provenance_gate'] = deepcopy(result['evidence_to_terminal_provenance_gate'])
-    result['release_convergence_contract'] = bound
-    result['core_zero_integrity'] = core_zero
-    result.setdefault('strategy_six_questions', {})['self_generated_candidate_priority'] = deepcopy(
-        bound['candidate_route_order'])
-    if (result['strategy_six_questions'].get('original_material_scope_classification') !=
-        dossier_manifest.get('original_material_scope_classification')):
-        raise AssertionError('CORE0_SUPPLIED_SCOPE_DROPPED_FROM_STRATEGY')
-    if (result['full_dossier_reverse_coverage'].get('original_material_scope_classification') !=
-        dossier_manifest.get('original_material_scope_classification')):
-        raise AssertionError('CORE0_SUPPLIED_SCOPE_DROPPED_FROM_TERMINAL_AUDIT')
-    original.reverse_verify(result)
-    _verify_execution_drift(result, immutable_root, 'BEFORE_PROCEDURAL_DERIVATION')
-    # Foundation/fees derive directly from canonical zero-root BEFORE terminal
-    # and BEFORE anomaly attention weights. Never promote unverified legality.
-    foundation = _load('procedural_genesis_conduction')
-    result['procedural_genesis_and_fee_conduction'] = foundation.derive(result)
-    result['strategy_six_questions']['procedural_genesis_and_fee_conduction'] = deepcopy(result['procedural_genesis_and_fee_conduction'])
-    _verify_execution_drift(result, immutable_root, 'AFTER_PROCEDURAL_DERIVATION')
-    claimant_delivery=build_claimant_terminal_delivery(case,result)
-    foundation.attach(result, claimant_delivery)
-    _verify_execution_drift(result, immutable_root, 'AFTER_PROCEDURAL_ATTACHMENT', claimant_delivery)
-    # Verified authority/current-attention sources annotate ONE original zero-root graph,
-    # never enter the case evidence ledger, legal proof, or invent new claimant rights.
-    _load('official_practice_signals').attach(case,result,claimant_delivery)
-    _verify_execution_drift(result, immutable_root, 'AFTER_PUBLIC_SOURCE_ANNOTATION', claimant_delivery)
-    # Read-only anomaly derivative: no alteration to the 0-root compiler or legal gates.
-    _load('anomaly_parasitic_conduction').attach(result,claimant_delivery)
-    _verify_execution_drift(result, immutable_root, 'AFTER_ANOMALY_AND_TERMINAL', claimant_delivery)
+    original_supplied_case=deepcopy(case)
+    # Activation occurs only AFTER the full source gate verifies. The scoped
+    # receipt records real downstream provider execution, not simulated law.
+    with _DOWNSTREAM_TRACE.ProviderTrace() as downstream_trace:
+        registered=_candidate_machine_scope(case)
+        scope=registered[3]
+        case, dossier_manifest = _dossier_prepare(case,allow_blocked_delivery=True,downstream_trace=downstream_trace,_registered=registered)
+        corpus=dossier_manifest['machine_context_intake']
+        if not corpus['search_open']:
+            blocked={'contract_version':'JWZ_MACHINE_CONTEXT_BLOCKED_V1',
+               'machine_context_intake':corpus,'source_registry_and_known_gaps':dossier_manifest['original_material_intake'],
+               'original_supplied_input_preserved':original_supplied_case,
+               'keyword_calculation_open':False,'dossier_or_purpose_projection_performed':False,
+               'no_legal_fact_actor_or_responsibility_root_created':True,
+               'decision_owner':'USER','selected_branch_id':None,'user_judgment':None,
+               'next_required_machine_inputs':corpus['blocked_source_details']}
+            if corpus['search_open'] or blocked['keyword_calculation_open'] or blocked['dossier_or_purpose_projection_performed']:
+                raise AssertionError('MACHINE_CONTEXT_BLOCKED_TERMINAL_FALSE_RELEASE')
+            out={'claimant_terminal_delivery':blocked,'machine_context_intake':corpus,'full_dossier_origin_coverage':dossier_manifest,
+               'keyword_calculation_blocked_due_to_source_coverage':True}
+            validate_machine_context_blocked(original_supplied_case,out)
+            return out
+        docket_preflight=dossier_manifest.pop('docket_preflight')
+        archive_preflight=dossier_manifest.pop('archive_preflight')
+        controller = _XIANTIAN.Controller(corpus)
+        original = _load('continuity_conductor')
+        result = controller.call('canonical_continuity',lambda:original.run_unified_case(case,allow_source_only_navigation=True))
+        if result.get('source_only_navigation'):
+            # Existing docket/subject/archive preflight actually runs even if
+            # the exact original action root is empty. The later per-action
+            # providers are inapplicable, not falsely marked as passed.
+            result['docket_procedure_intake']=docket_preflight['docket_procedure_intake']
+            result['docket_subject_review']=controller.call('docket_subject_binding',lambda:_DOCKET_INTAKE.bind_subject_profiles(docket_preflight['subject_source_intake'],result['all_participant_actor_root']))
+            result['dossier_archive_review']=controller.call('archive_binding',lambda:_ARCHIVE_INTAKE.bind(archive_preflight,result))
+            result['machine_context_intake']=corpus
+            result['full_dossier_origin_coverage']=dossier_manifest
+            terminal={'contract_version':'JWZ_SOURCE_ONLY_CONDITIONAL_NAVIGATION_V1','machine_context_intake':corpus,
+               'source_only_navigation':result['source_only_navigation'],'docket_navigation':_DOCKET_INTAKE.terminal_navigation(result['docket_procedure_intake'],result['docket_subject_review']),
+               'dossier_archive_navigation':_ARCHIVE_INTAKE.terminal(result['dossier_archive_review']),
+               'decision_owner':'USER','selected_branch_id':None,'user_judgment':None,
+               'actual_invoked_provider_schedule':controller.records,'no_legal_fact_or_responsibility_inferred_from_empty_root':True}
+            if scope is not None:
+                if _candidate_machine_scope(original_supplied_case)[3]!=scope:raise AssertionError('MACHINE_SCOPE_FULL_OR_CALCULATION_LOCK_CHANGED')
+                result['machine_calculation_scope']=scope;terminal['machine_calculation_scope']=scope
+            return {'claimant_terminal_delivery':terminal,**result}
+        result['docket_procedure_intake']=docket_preflight['docket_procedure_intake']
+        if any(case.get('_documentary_source_plan',{}).get(k) for k in ('reports','links','fragment_groups','signature_roles','jurisdiction_scope_reports','unresolved_filing_scope_reports')):
+            import documentary_source_conduction as docsource
+            result['documentary_source_review']=docsource.bind(case['_documentary_source_plan'],result,corpus)
+        result['docket_subject_review']=controller.call('docket_subject_binding',lambda:_DOCKET_INTAKE.bind_subject_profiles(docket_preflight['subject_source_intake'],result['all_participant_actor_root']))
+        result['docket_intake_execution_order']=docket_preflight['execution_order']
+        result['dossier_archive_review']=controller.call('archive_binding',lambda:_ARCHIVE_INTAKE.bind(archive_preflight,result))
+        result['dossier_responsibility_review']=controller.call('dossier_responsibility',lambda:_ARCHIVE_RESPONSIBILITY.review(case,result['dossier_archive_review'],result))
+        result['documentary_origin_scope'] = deepcopy(dossier_manifest.get('source_scope') or {})
+        result['original_material_scope_classification']=deepcopy(
+            dossier_manifest.get('original_material_scope_classification') or {})
+        result['full_dossier_reverse_coverage'] = _dossier_reverse_gate(case,dossier_manifest,result)
+        result['full_dossier_origin_coverage'] = dossier_manifest
+        result['attorney_multi_case_duty_and_prohibition_review'] = _continuing_attorney_source_review(dossier_manifest)
+        result['cross_stage_term_and_rights_review'] = _stage_and_duration_review(case, dossier_manifest, result)
+        result.setdefault('strategy_six_questions', {})['full_dossier_origin_coverage'] = deepcopy(dossier_manifest)
+        result['strategy_six_questions']['documentary_origin_scope'] = deepcopy(result['documentary_origin_scope'])
+        result['strategy_six_questions']['original_material_scope_classification'] = deepcopy(
+            result['original_material_scope_classification'])
+        result['strategy_six_questions']['cross_stage_term_and_rights_review'] = deepcopy(result['cross_stage_term_and_rights_review'])
+        result['strategy_six_questions']['full_dossier_reverse_coverage'] = deepcopy(result['full_dossier_reverse_coverage'])
+        result['strategy_six_questions']['attorney_multi_case_duty_and_prohibition_review'] = deepcopy(result['attorney_multi_case_duty_and_prohibition_review'])
+        core_zero = verify_core_zero(result)
+        immutable_root = _snapshot_real_world_root(result)
+        # One master only. Do not call responsibility_contract.run_unified_case(),
+        # which is a retained legacy CLI and would recompile separate case events.
+        bound = controller.call('shared_responsibility',lambda:bind_shared_responsibility(case,result))
+        zero_origin = controller.call('zero_origin_claims',lambda:conduct_zero_origin_and_new_claims(case,result))
+        dynamic = controller.call('dynamic_source_norm_rights',lambda:derive_source_right_and_norm_claims(case,result))
+        result['zero_origin_legal_and_six_route_conduction'] = zero_origin
+        result['dynamic_source_norm_right_derivation'] = dynamic
+        derived = (result.get('fact_conditioned_right_relief') or {}).get('matched_requests') or []
+        # Exact same assembly and predecessor constraints, with a named
+        # runtime provider so every returned branch has a real source receipt.
+        order = result.get('pdf_structural_derivation')
+        result.setdefault('strategy_six_questions', {})['additional_claimant_programs']=build_additional_claimant_programs(zero_origin,dynamic,derived,order)
+        eligible=order['fully_eligible_for_final_strategic_conclusion'] is True
+        result['pdf_structural_public_gate'] = {
+            'source_controller': 'choice_chain_core.py',
+            'first_incomplete_stage': order.get('first_incomplete_stage'),
+            'completed_stage_count': order['completed_stage_count'],
+            'final_strategic_conclusion_authorized': False,
+            'objective_proof_review_completion_only':eligible,
+            'decision_owner':'USER',
+            'pending_candidates_are_not_filed_or_established_claims': True,
+            'external_action_performed': False}
+        result['evidence_to_terminal_provenance_gate'] = audit_evidence_to_terminal(dossier_manifest,result)
+        result.setdefault('strategy_six_questions', {})['evidence_to_terminal_provenance_gate'] = deepcopy(result['evidence_to_terminal_provenance_gate'])
+        result['release_convergence_contract'] = bound
+        result['core_zero_integrity'] = core_zero
+        result.setdefault('strategy_six_questions', {})['self_generated_candidate_priority'] = deepcopy(
+            bound['candidate_route_order'])
+        if (result['strategy_six_questions'].get('original_material_scope_classification') !=
+            dossier_manifest.get('original_material_scope_classification')):
+            raise AssertionError('CORE0_SUPPLIED_SCOPE_DROPPED_FROM_STRATEGY')
+        if (result['full_dossier_reverse_coverage'].get('original_material_scope_classification') !=
+            dossier_manifest.get('original_material_scope_classification')):
+            raise AssertionError('CORE0_SUPPLIED_SCOPE_DROPPED_FROM_TERMINAL_AUDIT')
+        original.reverse_verify(result)
+        _verify_execution_drift(result, immutable_root, 'BEFORE_PROCEDURAL_DERIVATION')
+        # Foundation/fees derive directly from canonical zero-root BEFORE terminal
+        # and BEFORE anomaly attention weights. Never promote unverified legality.
+        foundation = _load('procedural_genesis_conduction')
+        result['procedural_genesis_and_fee_conduction'] = controller.call('procedural_genesis',lambda:foundation.derive(result))
+        result['strategy_six_questions']['procedural_genesis_and_fee_conduction'] = deepcopy(result['procedural_genesis_and_fee_conduction'])
+        _verify_execution_drift(result, immutable_root, 'AFTER_PROCEDURAL_DERIVATION')
+        claimant_delivery=controller.call('claimant_terminal',lambda:build_claimant_terminal_delivery(case,result))
+        claimant_delivery['docket_navigation']=_DOCKET_INTAKE.terminal_navigation(result['docket_procedure_intake'],result['docket_subject_review'])
+        if result.get('documentary_source_review'):
+            claimant_delivery['documentary_source_review']=result['documentary_source_review']
+        result['strategy_six_questions']['docket_navigation']=deepcopy(claimant_delivery['docket_navigation'])
+        claimant_delivery['dossier_archive_navigation']=_ARCHIVE_INTAKE.terminal(result['dossier_archive_review'])
+        result['strategy_six_questions']['dossier_archive_navigation']=deepcopy(claimant_delivery['dossier_archive_navigation'])
+        claimant_delivery['dossier_responsibility_navigation']=_ARCHIVE_RESPONSIBILITY.terminal(result['dossier_responsibility_review'])
+        result['strategy_six_questions']['dossier_responsibility_navigation']=deepcopy(claimant_delivery['dossier_responsibility_navigation'])
+        foundation.attach(result, claimant_delivery)
+        _verify_execution_drift(result, immutable_root, 'AFTER_PROCEDURAL_ATTACHMENT', claimant_delivery)
+        # Verified authority/current-attention sources annotate ONE original zero-root graph,
+        # never enter the case evidence ledger, legal proof, or invent new claimant rights.
+        _load('official_practice_signals').attach(case,result,claimant_delivery)
+        _verify_execution_drift(result, immutable_root, 'AFTER_PUBLIC_SOURCE_ANNOTATION', claimant_delivery)
+        # Read-only anomaly derivative: no alteration to the 0-root compiler or legal gates.
+        _load('anomaly_parasitic_conduction').attach(result,claimant_delivery)
+        _verify_execution_drift(result, immutable_root, 'AFTER_ANOMALY_AND_TERMINAL', claimant_delivery)
+        _MACHINE_CONTEXT.verify(corpus,case['documents'],case['_machine_context_input_registry'],case.get('dossier_acquisition_records'))
+        result['machine_context_intake']=corpus
+        claimant_delivery['machine_context_intake']=corpus
+        result['strategy_six_questions']['machine_context_intake_ref']={'terminal_field':'claimant_terminal_delivery.machine_context_intake','corpus_sha256':corpus['corpus_sha256']}
+        claimant_delivery['user_decision_delivery']=controller.call('global_user_branches',lambda:_USER_DECISION.build(case,result,claimant_delivery))
+        result['strategy_six_questions']['user_decision_delivery_ref']={
+            'terminal_field':'claimant_terminal_delivery.user_decision_delivery',
+            'decision_owner':'USER','model_inference_not_user_selection':True,
+            'provider_review_order_and_scores_not_user_route_rank':True}
+        # The downstream typed child calculation reads these exact source-name/version
+        # links before the same Xiantian controller expands conditional paths.
+        claimant_delivery['constitutional_authority_reverse']=_CONSTITUTIONAL.build_terminal_reverse(case,result,claimant_delivery)
+        result['constitutional_authority_reverse']=claimant_delivery['constitutional_authority_reverse']
+        claimant_delivery['xiantian_dynamic_conduction']=downstream_trace.call_unprofiled(_XIANTIAN.build,
+            result,claimant_delivery,(('DOSSIER',_ARCHIVE_RESPONSIBILITY),('DOCKET',_DOCKET_INTAKE)),controller.records)
+    receipt=downstream_trace.receipt()
+    result['downstream_provider_trace']=receipt
+    claimant_delivery['downstream_provider_trace']=receipt
+    claimant_delivery['downstream_branch_basis']=_DOWNSTREAM_BASIS.build(result,claimant_delivery,receipt)
+    validate_claimant_terminal_delivery(case,result,claimant_delivery)
+    if scope is not None:
+        if scope['calculation_corpus_sha256']!=corpus['corpus_sha256'] or scope['full_machine_context_intake']['search_open'] or _candidate_machine_scope(original_supplied_case)[3]!=scope:
+            raise AssertionError('MACHINE_SCOPE_FULL_OR_CALCULATION_LOCK_CHANGED')
+        # Whole source and deferred records are outer evidence navigation only,
+        # never another action ledger or a document supplied to a provider.
+        result['machine_calculation_scope']=scope
+        claimant_delivery['machine_calculation_scope']=scope
     # Human-facing primary output is liability, crimes/elements, then remedies.
     # The verbose analytic provider payload remains available as secondary data.
     return {'claimant_terminal_delivery':claimant_delivery, **result}
@@ -2491,11 +2888,23 @@ def main() -> None:
     result = run_unified_case(case)
     if not args.full:
         result['original_case_engine'] = {'summary_only': True, 'canonical_provider_calls': 1}
-    data = json.dumps(result, ensure_ascii=False, indent=2, default=str) + '\n'
+    # Preserve the exact JSON value and formatting while avoiding an extra
+    # whole-result serialized string at peak memory. A failed/interrupted
+    # write never masquerades as a valid terminal result.
     if args.output:
-        Path(args.output).write_text(data, encoding='utf-8')
+        target=Path(args.output)
+        tmp=None
+        try:
+            with tempfile.NamedTemporaryFile(mode="w",encoding="utf-8",dir=target.parent,prefix="."+target.name+".",suffix=".tmp",delete=False) as out:
+                tmp=Path(out.name)
+                json.dump(result,out,ensure_ascii=False,indent=2,default=str)
+                out.write("\n")
+            os.replace(tmp,target)
+        finally:
+            if tmp and tmp.exists():tmp.unlink()
     else:
-        print(data)
+        json.dump(result,sys.stdout,ensure_ascii=False,indent=2,default=str)
+        sys.stdout.write("\n")
 
 
 

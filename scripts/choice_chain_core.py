@@ -2716,6 +2716,9 @@ def _pdf_ordered_derivation(case, result, law):
     # Actual contextual matching is a non-controller provider and never
     # fabricates originals when the dossier has none.
     restored=[]
+    import machine_context_corpus as _machine_context
+    # The main controller has already verified every supplied occurrence.
+    session=_machine_context.session_for_case(case)
     if documents and raw:
         source=ROOT/'scripts/context_engine.py'
         spec=importlib.util.spec_from_file_location('jwz_pdf_order_context_provider',source)
@@ -2725,10 +2728,12 @@ def _pdf_ordered_derivation(case, result, law):
         if module is None:
             module=importlib.util.module_from_spec(spec);sys.modules[spec.name]=module;spec.loader.exec_module(module)
         original_docs=[module.Document(str(d['doc_id']),d['body'],str(d.get('source_root') or d['doc_id']),str(d.get('doc_type') or '未分类'),str(d.get('date') or '未核实')) for d in documents]
-        restored=module.restore_context(raw,original_docs,top_k=5,neighbor_lines=1)
+        restored=module.restore_context(raw,original_docs,top_k=5,neighbor_lines=1,machine_session=session)
     contexts=[{'doc_id':b.doc_id,'source_root':b.root,'start':b.start,'end':b.end,
                'source_text_sha256':hashlib.sha256(b.exact_context.encode('utf-8')).hexdigest(),
-               'matched_offsets':[[s.start,s.end] for s in b.matched_spans]} for b in restored]
+               'matched_offsets':[[s.start,s.end] for s in b.matched_spans],
+               'context_source':session.locate(b.doc_id,'body',b.start,b.end),
+               'matched_contexts':[session.locate(b.doc_id,'body',s.start,s.end) for s in b.matched_spans]} for b in restored]
     source_reuse=(evidence.get('source_reuse_audit') if evidence else None)
     active_cases=result.get('case_family_network') or {}
     chrono=result.get('event_chronology') or []
@@ -3380,7 +3385,7 @@ def validate(out):
         Draft202012Validator(schema).validate(audit)
 
 
-def run_unified_case(case:dict,existing_controller=None):
+def run_unified_case(case:dict,existing_controller=None,*,allow_source_only_navigation=False):
     if not isinstance(case,dict):raise TypeError('case must be a dict')
     law=_law()
     # HARD GATE: role/duty must fire before events, framed issues or adjudication.
@@ -3401,6 +3406,14 @@ def run_unified_case(case:dict,existing_controller=None):
     # Actor-first evidence classification happens BEFORE issue or judgment framing.
     evidence=evidence_provider.audit(discovered,all_people,members)
     evidence_provider.validate(evidence,all_people)
+    if allow_source_only_navigation and not all_people['actions']:
+        # The authoritative source root is genuinely empty. Do not invoke the
+        # old generic responsibility provider, which otherwise produces
+        # placeholder event rows and violates exact person-action conduction.
+        # Its existing role, rights, evidence and docket navigation still run.
+        return {'source_only_navigation':{'status':'READABLE_SOURCE_WITHOUT_IDENTIFIED_ORIGINAL_ACT','decision_owner':'USER','actual_actor_action_liability_not_found_or_inferred':True},
+           'all_participant_actor_root':all_people,'origin_master_action_ledger':{'actions':[],'shared_liability_path_ids':[],'empty_root_not_a_legal_finding':True},
+           'responsibility_ledger':[],'rights_origin_first':rights,'procedure_evidence_conduction':evidence,'dynamic_actor_case_discovery':search}
     audit=_sequence(discovered,members,law,rights,all_people)
     origin_by_action={row['action_id']:row for row in rights['action_right_links']}
     # Independent conduction check: the actor register and procedural chronology

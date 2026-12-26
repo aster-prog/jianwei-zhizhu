@@ -4,6 +4,15 @@
 
 - 后续规则勘误与回归测试持续记录于此。 / Future rule corrections and regression coverage will be recorded here.
 
+## [v1.15.0] - 2026-12-26
+
+- 原有先天动态主控内接通案号、程序阶段、管辖范围、卷宗批次、证据和责任路径；依据原始材料区分程序承接、文书引用及待核关系。 / Connected docket intake, procedural scope, dossier batches, evidence and responsibility within the existing controller.
+- 规范原件登记、页段归属、同源去重、相反陈述、有限覆盖和待核材料；已有可核范围参与计算，未知资料不冒充事实。 / Improved source registration, page provenance, deduplication, conflicting reports and explicit coverage gaps; verified input is computed within its supported scope.
+- 法律名称、具体版本、条款、监督渠道、配套解释与官方入口按需反查；公职及军队等治理主体在具备来源的条件下并行展开法定责任与党员情景下的纪律监督，不认定未经证实的身份或责任。 / Added lightweight authority lookup and conditional oversight analysis without unverified identity or liability findings.
+- 计算依据、证据、法律和现实条件可从各分支逆查；在同一主控内对实际变化的依赖进行动态重算，保留未知条件和用户最终判断权。 / Trace computation, evidence, law and real-world conditions; recompute affected dependencies while preserving unresolved conditions and user judgment.
+- 优化实际运行中的原件复验、完整结果写出及多模型资源占用，保留原始输出和证据路径。 / Improved original-file revalidation, full-result serialization and multi-model resource use without dropping source records or paths.
+- 本次冻结匿名候选 1,096 项离线回归全过；保留原有12个技能入口，MIT免费开源。 / The frozen anonymous candidate passed 1,096 offline regression tests; the 12 skill entry points and MIT license remain in place.
+
 ## [v1.14.0] - 2026-11-30
 
 - 发布完整 Python 引擎基线：134 个文件、1,369 个函数、22 个核心脚本、55 个测试文件与 12 个技能入口。 / Published the full engine baseline with 134 files, 1,369 functions, 22 scripts, 55 test files and 12 skill entry points.

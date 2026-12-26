@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:jwz:source-only-conditional-navigation-v1",
+  "type": "object",
+  "required": [
+    "contract_version",
+    "machine_context_intake",
+    "source_only_navigation",
+    "docket_navigation",
+    "dossier_archive_navigation",
+    "decision_owner",
+    "selected_branch_id",
+    "user_judgment",
+    "actual_invoked_provider_schedule",
+    "no_legal_fact_or_responsibility_inferred_from_empty_root"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "JWZ_SOURCE_ONLY_CONDITIONAL_NAVIGATION_V1"
+    },
+    "machine_context_intake": {
+      "type": "object",
+      "required": [
+        "search_open",
+        "source_occurrence_ids",
+        "corpus_sha256"
+      ],
+      "properties": {
+        "search_open": {
+          "const": true
+        }
+      }
+    },
+    "source_only_navigation": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "const": "READABLE_SOURCE_WITHOUT_IDENTIFIED_ORIGINAL_ACT"
+        }
+      }
+    },
+    "machine_calculation_scope": {
+      "type": "object",
+      "required": [
+        "full_source_search_open",
+        "whole_source_cover_verified",
+        "calculation_scope_search_open"
+      ],
+      "properties": {
+        "full_source_search_open": {
+          "const": false
+        },
+        "whole_source_cover_verified": {
+          "const": false
+        },
+        "calculation_scope_search_open": {
+          "const": true
+        }
+      }
+    },
+    "docket_navigation": {
+      "type": "object"
+    },
+    "dossier_archive_navigation": {
+      "type": "object"
+    },
+    "decision_owner": {
+      "const": "USER"
+    },
+    "selected_branch_id": {
+      "type": "null"
+    },
+    "user_judgment": {
+      "type": "null"
+    },
+    "actual_invoked_provider_schedule": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "no_legal_fact_or_responsibility_inferred_from_empty_root": {
+      "const": true
+    }
+  },
+  "additionalProperties": false
+}

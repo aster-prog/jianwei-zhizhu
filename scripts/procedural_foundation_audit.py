@@ -352,7 +352,29 @@ def normalize_case_family(case):
     basis=[{'from_case_id':str(m['case_id']),'to_case_id':str(m.get('parent_case_id') or ''),
             'link_type':'DECLARED_INSTANCE_OR_ORIGIN_NEEDS_OFFICIAL_DOCKET'}
            for m in members if m.get('parent_case_id')]
+    # These are source-reported procedural relations, not a declaration
+    # of common transaction or legal identity. Recheck exact source anchors
+    # against the registered full text; unbound/forged metadata cannot link.
+    reported_links=[];pending_reported_links=[]
+    corpus=case.get('_machine_context_corpus') or {}
+    if corpus.get('search_open') and family.get('source_reported_procedural_links'):
+        import documentary_source_conduction as ds
+        for rel in family['source_reported_procedural_links']:
+            if not isinstance(rel,dict) or not ds.checked_anchor(corpus,rel.get('source_anchor') or {}):continue
+            if rel.get('from_case_id')==rel.get('to_case_id'):continue
+            if rel.get('actual_link_or_legal_effect_not_adjudicated') is not True:continue
+            # Verify link predicate against immutable source text, not just a
+            # caller-supplied label pointing to any valid in-corpus span.
+            source=next((x for x in corpus['sources'] if x['doc_id']==rel['source_anchor']['doc_id']),None)
+            if source is None or rel.get('to_case_id')!=source.get('case_id'):continue
+            if rel.get('source_status')=='PARTY_REPORTED_RELATION_PENDING_CORROBORATION':
+                pending_reported_links.append(deepcopy(rel));continue
+            reported_links.append(deepcopy(rel))
+    basis.extend(reported_links)
     all_ids=list(case_ids)
+    for rel in reported_links:
+        for cid in (rel['from_case_id'],rel['to_case_id']):
+            if cid not in all_ids:all_ids.append(cid)
     for m in members:
         for candidate in (m.get('parent_case_id'), m.get('appeal_case_id')):
             if candidate and str(candidate) not in all_ids:all_ids.append(str(candidate))
@@ -366,7 +388,7 @@ def normalize_case_family(case):
                'USER_ASSERTED_OR_LINK_PENDING' if asserted else 'UNLINKED_REVIEW_PENDING',
           'origin_evidence_refs':link_sources,'auto_discovered_case_refs':auto_found,
           'shared_origin_is_not_judicial_finding':True,
-          'proceeding_links':basis,'cross_case_identity_links':deepcopy(links),
+          'proceeding_links':basis,'source_reported_procedure_relation_count':len(reported_links),'party_reported_scope_relations_pending':pending_reported_links,'cross_case_identity_links':deepcopy(links),
           'unverified_person_similarity_candidates':candidate_person_links,
           'actor_role_transitions':actor_roles,'case_original_refs':refs_by_case,
           'user_goal_unmodified':case.get('claim') or case.get('protected_goal'),

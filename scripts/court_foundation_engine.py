@@ -85,6 +85,66 @@ def _verify_anchor(anchor: Any, docs: dict[str, dict]) -> dict:
             'source_root': d.get('source_root') or doc_id, 'exact': exact}
 
 
+def _machine_court_source_structure(case: dict) -> list:
+    """Use full-source, already machine-partitioned document roles, not hits.
+
+    A real outer disposition and an independent outer court section in the
+    same supplied body identify a *reported adjudication review candidate*.
+    Quoted rulings, party statements, attachments, and foreign-case material
+    cannot activate this source route. This is not a finding of authenticity,
+    stage, actual service, withdrawal, legality or enforceability.
+    """
+    corpus=case.get('_machine_context_corpus') or {}
+    if not corpus.get('search_open') or not corpus.get('whole_text_structure_computed_before_query'):
+        return []
+    import machine_context_corpus as machine
+    actual_docs=_documents(case)
+    out=[]
+    target_case=case.get('case_id')
+    for src in corpus.get('sources',[]):
+        doc=actual_docs.get(src.get('doc_id'))
+        if not doc or src.get('blocking_issues') or src.get('intake_parent_doc_id'):
+            continue
+        if target_case and src.get('case_id') not in (None,'',target_case):
+            continue
+        if str(doc.get('source_root') or doc['doc_id'])!=src.get('source_root') or doc.get('case_id')!=src.get('case_id'):
+            continue
+        body=doc['body']
+        fields=[f for f in src.get('machine_fields',[]) if f.get('field')=='body']
+        if len(fields)!=1:
+            continue
+        f=fields[0]; structure=f.get('structure') or {}
+        if f.get('exact_supplied_text')!=body or f.get('content_sha256')!=machine.sha_text(body):
+            continue
+        # Independently rederive the exact structure from the same complete
+        # body and supplied page boundaries; caller-supplied role labels alone
+        # can never open this gate.
+        expected=machine._layout(body,boundaries=[p['start'] for p in src.get('page_spans',[])])
+        if structure!=expected:
+            continue
+        sections=[]
+        for r in structure.get('sections',[]):
+            if r.get('section') not in ('procedure','facts','reasoning','result'):
+                continue
+            start,end=r['start'],r['end']
+            # Heading must be outer; a quote in a genuine section does not
+            # convert an embedded ruling into the outer source disposition.
+            heading=r.get('heading') or ''
+            if not heading or any(q['quoted_span']['start']<=start<q['quoted_span']['end']
+                                  for q in structure.get('quote_ranges',[])):
+                continue
+            if end<=start or not body[start:end].strip():
+                continue
+            sections.append({k:r[k] for k in ('section','heading','start','end','sha256')})
+        roles={r['section'] for r in sections}
+        if 'result' in roles and roles&{'procedure','facts','reasoning'}:
+            out.append({'doc_id':src['doc_id'],'source_root':src['source_root'],
+                'case_id':src.get('case_id'),'body_sha256':f['content_sha256'],
+                'outer_section_anchors':sections,
+                'status':'REPORTED_COURT_STRUCTURE_REVIEW_CANDIDATE_NOT_AUTHENTICATED'})
+    return out
+
+
 def reconstruct_problem(case: dict) -> dict:
     """Locked intent reconstruction; Query Rewrite/Expansion never overrides user goals.
 
@@ -124,7 +184,8 @@ def reconstruct_problem(case: dict) -> dict:
     has_trial_material = bool(case.get('trial_records') or case.get('procedural_events') or case.get('judgment_findings')) or any(
         x.get('doc_type') in ('判决书', '裁定书', '庭审笔录', '送达回证', '一审判决书', '二审判决书')
         for x in case.get('documents', []) if isinstance(x, dict))
-    court_audit = bool(case.get('court_audit_required')) or has_trial_material or any(
+    structural_sources = _machine_court_source_structure(case) if not has_trial_material else []
+    court_audit = bool(case.get('court_audit_required')) or has_trial_material or bool(structural_sources) or any(
         x in signal for x in ('再审', '提审', '上诉', '抗诉', '审判监督', '原审', '一审', '二审', '裁判成立', '诉讼策略'))
     # When context explicitly identifies a retrial task, it can supply an omitted referent.
     if not court_audit and user_messages and any(x in raw for x in ('继续', '上一轮', '这个问题', '第9', '再修改')):
@@ -153,6 +214,7 @@ def reconstruct_problem(case: dict) -> dict:
         'applicant_role': role,
         'case_stage': stage or '待识别',
         'audit_required': court_audit,
+        **({'court_audit_structural_source_refs':structural_sources} if structural_sources else {}),
         'real_task': meta if court_audit else '保留原诉求，先重构案件任务，再按事实时序和独立法定路径分析。',
         'task_dag': subtask_dag,
         'mention_as_example_not_exclusive_scope': ['程序违法','质证权','辩论权','送达'] if court_audit else [],

@@ -1,0 +1,1021 @@
+{
+  "version": "JWZ_DOSSIER_ARCHIVE_CANDIDATE_20261225",
+  "national_archive_directory_status": "FULL_NATIONAL_2020_AND_2025_TEXT_AND_TRANSITION_PENDING",
+  "national_archive_norm_ids": [
+    "archive_2013",
+    "archive_2020",
+    "archive_2025",
+    "archive_2025_number"
+  ],
+  "sources": {
+    "civil": {
+      "title": "中华人民共和国民事诉讼法",
+      "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html",
+      "effective_from": "2024-01-01",
+      "status": "OFFICIAL_PUBLIC_TEXT_CHECKED",
+      "checked_at": "2026-12-25"
+    },
+    "criminal": {
+      "title": "中华人民共和国刑事诉讼法",
+      "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_48b3b0c3f954448e996602a71fc6f878.html",
+      "effective_from": "2018-10-26",
+      "status": "OFFICIAL_PUBLIC_TEXT_CHECKED",
+      "checked_at": "2026-12-25"
+    },
+    "administrative": {
+      "title": "中华人民共和国行政诉讼法",
+      "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_ba3b20d736d14aeeb1ace665f0f51a21.html",
+      "effective_from": "2017-07-01",
+      "status": "OFFICIAL_PUBLIC_TEXT_CHECKED",
+      "checked_at": "2026-12-25"
+    },
+    "compensation": {
+      "title": "中华人民共和国国家赔偿法",
+      "url": "https://www.stats.gov.cn/gk/tjfg/xgfxfg/202503/t20250306_1958899.html",
+      "effective_from": "2013-01-01",
+      "status": "OFFICIAL_PUBLIC_TEXT_CHECKED",
+      "checked_at": "2026-12-25"
+    },
+    "comp_committee": {
+      "title": "赔偿委员会审理国家赔偿案件程序规定",
+      "url": "https://www.court.gov.cn/zixun/xiangqing/2396.html",
+      "effective_from": "2011-03-22",
+      "status": "OFFICIAL_PUBLIC_TEXT_CHECKED",
+      "checked_at": "2026-12-25"
+    },
+    "comp_cross": {
+      "title": "国家赔偿案件质证程序规定",
+      "url": "https://www.court.gov.cn/zixun/xiangqing/5980.html",
+      "effective_from": "2014-03-01",
+      "status": "OFFICIAL_PUBLIC_TEXT_CHECKED",
+      "checked_at": "2026-12-25"
+    },
+    "comp_supervision": {
+      "title": "国家赔偿监督程序规定",
+      "url": "https://www.court.gov.cn/zixun/xiangqing/41152.html",
+      "effective_from": "2017-05-01",
+      "status": "OFFICIAL_PUBLIC_TEXT_CHECKED",
+      "checked_at": "2026-12-25"
+    },
+    "archive_law": {
+      "title": "中华人民共和国档案法",
+      "url": "https://www.saac.gov.cn/daj/falv/202006/79ca4f151fde470c996bec0d50601505.shtml",
+      "effective_from": "2021-01-01",
+      "status": "OFFICIAL_PUBLIC_TEXT_CHECKED",
+      "checked_at": "2026-12-25"
+    },
+    "archive_2013": {
+      "title": "法〔2013〕283号：诉讼档案管理办法及立卷规范",
+      "url": "https://www.court.gov.cn/zixun/xiangqing/480761.html",
+      "effective_from": null,
+      "status": "OFFICIAL_REFERENCE_AND_SECTION16_CHECKED_FULL_TEXT_PENDING",
+      "checked_at": "2026-12-25"
+    },
+    "archive_2013_transfer": {
+      "title": "最高法院诉讼档案移送表样式",
+      "url": "https://www.court.gov.cn/susongyangshi/xiangqing/676.html",
+      "effective_from": null,
+      "status": "OFFICIAL_FORM_CHECKED",
+      "checked_at": "2026-12-25"
+    },
+    "archive_2020": {
+      "title": "法〔2020〕274号：诉讼卷宗材料排列规定",
+      "url": "https://www.ftcourt.gov.cn/xwzx/fygg/qtgg/content/post_1659165.html",
+      "effective_from": null,
+      "status": "OFFICIAL_REFERENCE_FULL_TEXT_AND_TRANSITION_PENDING",
+      "checked_at": "2026-12-25"
+    },
+    "archive_2025": {
+      "title": "2025年案件诉讼文书材料归档排列顺序",
+      "url": "https://www.court.gov.cn/jianshe/xiangqing/472261.html",
+      "effective_from": null,
+      "status": "OFFICIAL_REFERENCE_FULL_TEXT_AND_TRANSITION_PENDING",
+      "checked_at": "2026-12-25"
+    },
+    "archive_2025_number": {
+      "title": "法办〔2025〕134号及法〔2013〕283号官方引用",
+      "url": "https://www.ftcourt.gov.cn/xwzx/fygg/qtgg/content/post_1986707.html",
+      "effective_from": null,
+      "status": "OFFICIAL_REFERENCE_FULL_TEXT_AND_TRANSITION_PENDING",
+      "checked_at": "2026-12-25"
+    },
+    "electronic_archive": {
+      "title": "电子档案管理办法",
+      "url": "https://www.saac.gov.cn/daj/xzfgk/202412/41b270e9dfc44f48a09adcc5f4fe8296.shtml",
+      "effective_from": null,
+      "status": "OFFICIAL_TEXT_DATE_REVERIFY",
+      "checked_at": "2026-12-25"
+    },
+    "electronic_single": {
+      "title": "人民法院电子诉讼档案单套制管理官方说明",
+      "url": "https://www.court.gov.cn/zixun/xiangqing/513571.html",
+      "effective_from": null,
+      "status": "OFFICIAL_2026_POLICY_ANNOUNCEMENT_NOT_FULL_NORM",
+      "checked_at": "2026-12-25"
+    },
+    "guangzhou": {
+      "title": "广州市中级人民法院诉讼文书立卷归档管理办法（试行）",
+      "url": "https://www.gzhzcourt.gov.cn/news/50007844.cshtml",
+      "effective_from": "2020-02-14",
+      "status": "LOCAL_REFERENCE_ONLY_CURRENT_APPLICABILITY_PENDING",
+      "checked_at": "2026-12-25"
+    },
+    "civil_access": {
+      "title": "诉讼代理人查阅民事案件材料规定（2020修正）",
+      "url": "https://www.court.gov.cn/zixun/xiangqing/282651.html",
+      "effective_from": "2021-01-01",
+      "status": "OFFICIAL_PUBLIC_TEXT_CHECKED",
+      "checked_at": "2026-12-25"
+    },
+    "judicial_responsibility_2026": {
+      "title": "人民法院司法责任追究条例（法发〔2026〕11号）",
+      "url": "https://www.court.gov.cn/zixun/xiangqing/514791.html",
+      "effective_from": null,
+      "document_date": "2026-09-01",
+      "public_release_date": "2026-10-21",
+      "effective_rule": "第47条自颁布之日起施行，文件落款与公开日之间的具体颁布时点需核实",
+      "status": "OFFICIAL_PUBLIC_TEXT_CHECKED_EFFECTIVE_TRANSITION_PENDING",
+      "checked_at": "2026-12-26"
+    },
+    "online_operation": {
+      "title": "人民法院在线运行规则（法发〔2022〕8号）",
+      "url": "https://www.court.gov.cn/fabu/xiangqing/346471.html",
+      "effective_from": "2022-03-01",
+      "status": "OFFICIAL_PUBLIC_TEXT_CHECKED",
+      "checked_at": "2026-12-26"
+    },
+    "online": {
+      "title": "人民法院在线诉讼规则",
+      "url": "https://www.court.gov.cn/zixun/xiangqing/309551.html",
+      "effective_from": "2021-08-01",
+      "status": "OFFICIAL_PUBLIC_TEXT_CHECKED",
+      "checked_at": "2026-12-25"
+    },
+    "criminal_interp": {
+      "title": "最高人民法院关于适用刑事诉讼法的解释",
+      "url": "https://www.court.gov.cn/zixun/xiangqing/286491.html",
+      "effective_from": "2021-03-01",
+      "status": "OFFICIAL_PUBLIC_TEXT_CHECKED",
+      "checked_at": "2026-12-25"
+    },
+    "criminal_interp_text": {
+      "title": "刑事诉讼法司法解释官方全文",
+      "url": "https://www.hefeiss.jcy.gov.cn/jcyw1/xsjc/202102/t20210204_3124003.shtml",
+      "effective_from": "2021-03-01",
+      "status": "OFFICIAL_PUBLIC_TEXT_CHECKED",
+      "checked_at": "2026-12-25"
+    },
+    "exec_end": {
+      "title": "严格规范终结本次执行程序的规定（试行）",
+      "url": "https://www.court.gov.cn/fabu/xiangqing/30111.html",
+      "effective_from": "2016-12-01",
+      "status": "OFFICIAL_PUBLIC_TEXT_CHECKED",
+      "checked_at": "2026-12-25"
+    }
+  },
+  "procedural_material_rules": [
+    {
+      "item_code": "CIVIL_START",
+      "codes": [
+        "民初"
+      ],
+      "trigger": "CASE_ACCEPTED",
+      "material_aliases": [
+        "起诉状",
+        "立案通知",
+        "受理案件通知"
+      ],
+      "source_id": "civil",
+      "locator": "第122、126、128条",
+      "expected_material": "起诉或立案、受理事实与应诉送达；书面起诉有困难可口头起诉",
+      "claimant_effect": "核请求、立案日、审理范围",
+      "counterparty_effect": "核获悉请求及答辩机会",
+      "counter_evidence_or_exception": "口头起诉记入笔录；裁定不予受理另核"
+    },
+    {
+      "item_code": "CIVIL_SERVICE",
+      "codes": [
+        "民初",
+        "民终",
+        "民再"
+      ],
+      "trigger": "SERVICE",
+      "material_aliases": [
+        "送达回证",
+        "送达记录",
+        "电子送达记录",
+        "公告送达"
+      ],
+      "source_id": "civil",
+      "locator": "第87–95、128、151条",
+      "expected_material": "针对该次具体文书的合法送达记录，非一律纸质回证",
+      "claimant_effect": "核实际知悉及救济期限",
+      "counterparty_effect": "核通知与相应行权期限",
+      "counter_evidence_or_exception": "电子送达同意及系统记录、留置、邮寄、公告等依法替代；阅卷下载不等于送达"
+    },
+    {
+      "item_code": "CIVIL_ANSWER",
+      "codes": [
+        "民初",
+        "民终",
+        "民再"
+      ],
+      "trigger": "ANSWER_SUBMITTED",
+      "material_aliases": [
+        "答辩状",
+        "答辩笔录"
+      ],
+      "source_id": "civil",
+      "locator": "第128条",
+      "expected_material": "已经提交的答辩及送达",
+      "claimant_effect": "核争点及反驳机会",
+      "counterparty_effect": "核答辩是否进入审理",
+      "counter_evidence_or_exception": "未答辩不影响审理；不能倒推必须有答辩状"
+    },
+    {
+      "item_code": "CIVIL_EVIDENCE",
+      "codes": [
+        "民初",
+        "民终",
+        "民再"
+      ],
+      "trigger": "EVIDENCE_SUBMITTED",
+      "material_aliases": [
+        "证据收据",
+        "证据清单",
+        "收据",
+        "举证材料"
+      ],
+      "source_id": "civil",
+      "locator": "第67–71条",
+      "expected_material": "收取证据的名称、页数、份数、原件或复印件、时间及签章；与实际证据对应",
+      "claimant_effect": "核提交、采纳、证明责任",
+      "counterparty_effect": "核质证和反驳材料",
+      "counter_evidence_or_exception": "法定无需质证情形或其他实际收取记录另核；目录不是原件"
+    },
+    {
+      "item_code": "CIVIL_AGENT",
+      "codes": [
+        "民初",
+        "民终",
+        "民再"
+      ],
+      "trigger": "AGENT_APPEARED",
+      "material_aliases": [
+        "授权委托书",
+        "代理人身份材料",
+        "授权书"
+      ],
+      "source_id": "civil",
+      "locator": "第61–64条",
+      "expected_material": "身份及授权范围、特别授权及变更",
+      "claimant_effect": "核代理行为是否在权限内",
+      "counterparty_effect": "核对方获得代理行为的可对抗性",
+      "counter_evidence_or_exception": "本人自诉或已依法提交其他证明；未经授权不能只凭卷内未见认定"
+    },
+    {
+      "item_code": "CIVIL_HEARING_NOTICE",
+      "codes": [
+        "民初",
+        "民终",
+        "民再"
+      ],
+      "trigger": "HEARING",
+      "material_aliases": [
+        "开庭通知",
+        "传票",
+        "开庭公告"
+      ],
+      "source_id": "civil",
+      "locator": "第139、146–147、176条",
+      "expected_material": "依法开庭时的通知及送达",
+      "claimant_effect": "核到庭、陈述与质证机会",
+      "counterparty_effect": "核依法到庭、缺席审理条件",
+      "counter_evidence_or_exception": "二审依法不开庭及简易程序法定例外"
+    },
+    {
+      "item_code": "CIVIL_HEARING_RECORD",
+      "codes": [
+        "民初",
+        "民终",
+        "民再"
+      ],
+      "trigger": "HEARING",
+      "material_aliases": [
+        "庭审笔录",
+        "开庭笔录"
+      ],
+      "source_id": "civil",
+      "locator": "第140–144、150、176条",
+      "expected_material": "实际开庭的审理活动、补正、签章或拒签记录",
+      "claimant_effect": "核主张举证与质证有无进入审理",
+      "counterparty_effect": "核答辩、质证及笔录补正权",
+      "counter_evidence_or_exception": "二审不开庭法定情形；在线笔录、音视频与电子确认须核合法形式"
+    },
+    {
+      "item_code": "CIVIL_JUDGMENT",
+      "codes": [
+        "民初",
+        "民终",
+        "民再"
+      ],
+      "trigger": "DECISION_MADE",
+      "material_aliases": [
+        "民事判决书",
+        "民事裁定书",
+        "调解书",
+        "宣判笔录"
+      ],
+      "source_id": "civil",
+      "locator": "第151、155–158条",
+      "expected_material": "实际裁判、调解或宣判、送达分别核实",
+      "claimant_effect": "核请求是否处理、何种救济",
+      "counterparty_effect": "核义务范围与生效条件",
+      "counter_evidence_or_exception": "不同终结方式不能要求同时出现判决、裁定及调解书"
+    },
+    {
+      "item_code": "CIVIL_APPEAL",
+      "codes": [
+        "民终"
+      ],
+      "trigger": "APPEAL_ACCEPTED",
+      "material_aliases": [
+        "上诉状",
+        "移送卷宗函",
+        "送卷函",
+        "原审裁判"
+      ],
+      "source_id": "civil",
+      "locator": "第171–174条",
+      "expected_material": "上诉、原审裁判、移送卷证及应答送达",
+      "claimant_effect": "核上诉请求与原审证据完整传递",
+      "counterparty_effect": "核应答、对上诉范围的知悉",
+      "counter_evidence_or_exception": "原审卷跨院移送可另存；上诉不是仅见二审案号即已证明"
+    },
+    {
+      "item_code": "CIVIL_REVIEW",
+      "codes": [
+        "民申",
+        "民监",
+        "民抗",
+        "民再"
+      ],
+      "trigger": "REVIEW_APPLICATION",
+      "material_aliases": [
+        "再审申请书",
+        "抗诉书",
+        "申诉材料",
+        "原审裁判"
+      ],
+      "source_id": "civil",
+      "locator": "第209–215条",
+      "expected_material": "实际再审申请、抗诉或职权决定及原裁判",
+      "claimant_effect": "核法定再审事由与入门期限",
+      "counterparty_effect": "核原裁判稳定性及答辩权",
+      "counter_evidence_or_exception": "法院依职权、检察抗诉与当事人申请属不同入口"
+    },
+    {
+      "item_code": "CRIMINAL_START",
+      "codes": [
+        "刑初"
+      ],
+      "trigger": "CASE_ACCEPTED",
+      "material_aliases": [
+        "起诉书",
+        "自诉状",
+        "受案材料",
+        "移送案卷"
+      ],
+      "source_id": "criminal_interp",
+      "locator": "第218条",
+      "expected_material": "公诉案件起诉及移送案卷证据；自诉另核",
+      "claimant_effect": "核控诉范围与附带民事请求",
+      "counterparty_effect": "核被告知悉所控罪事实",
+      "counter_evidence_or_exception": "公诉与自诉不同；不推定侦查卷全部入法院正卷"
+    },
+    {
+      "item_code": "CRIMINAL_INDICTMENT",
+      "codes": [
+        "刑初"
+      ],
+      "trigger": "INDICTMENT_SERVED",
+      "material_aliases": [
+        "起诉书送达",
+        "起诉书副本",
+        "送达回证"
+      ],
+      "source_id": "criminal",
+      "locator": "第187条",
+      "expected_material": "普通程序起诉书副本依法送达及时间",
+      "claimant_effect": "核控诉、附民权利的程序机会",
+      "counterparty_effect": "核准备辩护期及被告知情",
+      "counter_evidence_or_exception": "简易、速裁、变更起诉须查专门规范与实际记录"
+    },
+    {
+      "item_code": "CRIMINAL_ACCESS",
+      "codes": [
+        "刑初",
+        "刑终",
+        "刑再",
+        "刑申",
+        "刑监",
+        "刑抗"
+      ],
+      "trigger": "DISCLOSURE_REQUEST",
+      "material_aliases": [
+        "阅卷申请",
+        "阅卷登记",
+        "查阅记录",
+        "不准许决定"
+      ],
+      "source_id": "criminal_interp_text",
+      "locator": "第53–55、57、65条",
+      "expected_material": "有权辩护人或获许可诉讼代理人的查阅及申请处置",
+      "claimant_effect": "核被害人或附民代理依法查阅与救济",
+      "counterparty_effect": "核被告辩护、无罪罪轻材料申请",
+      "counter_evidence_or_exception": "合议庭及审委会讨论、依法不公开材料不属辩护律师可查范围；非律师权限不同"
+    },
+    {
+      "item_code": "CRIMINAL_EXCULPATORY",
+      "codes": [
+        "刑初",
+        "刑终",
+        "刑再"
+      ],
+      "trigger": "EXCULPATORY_REQUEST",
+      "material_aliases": [
+        "调取证据申请",
+        "无罪罪轻材料申请",
+        "补充移送证据"
+      ],
+      "source_id": "criminal",
+      "locator": "第41、49、51条",
+      "expected_material": "实际请求的无罪罪轻材料及处置，证据掌握者与移送情况",
+      "claimant_effect": "核证据完整及控诉责任",
+      "counterparty_effect": "核辩护权、无罪或罪轻证据",
+      "counter_evidence_or_exception": "须证明实际请求和材料存在；未获阅卷材料不能推出隐匿"
+    },
+    {
+      "item_code": "CRIMINAL_RECEIPT",
+      "codes": [
+        "刑初",
+        "刑终",
+        "刑再"
+      ],
+      "trigger": "EVIDENCE_SUBMITTED",
+      "material_aliases": [
+        "证据收据",
+        "证据材料清单",
+        "移送证据清单"
+      ],
+      "source_id": "criminal_interp_text",
+      "locator": "第60、218条",
+      "expected_material": "实际收取证据及材料移送清单",
+      "claimant_effect": "核证据进入审理",
+      "counterparty_effect": "核辩护、质证和反证来源",
+      "counter_evidence_or_exception": "移送技术侦查、物证等依法特殊管理；不应推定可公开"
+    },
+    {
+      "item_code": "CRIMINAL_HEARING",
+      "codes": [
+        "刑初",
+        "刑终",
+        "刑再"
+      ],
+      "trigger": "HEARING",
+      "material_aliases": [
+        "庭审笔录",
+        "开庭笔录"
+      ],
+      "source_id": "criminal",
+      "locator": "第207、234条",
+      "expected_material": "实际开庭笔录、宣读和补正签章",
+      "claimant_effect": "核被害方陈述、证据调查",
+      "counterparty_effect": "核质证与辩护以及补正权",
+      "counter_evidence_or_exception": "二审依法不开庭另核；不能用笔录缺失直接认定程序违法"
+    },
+    {
+      "item_code": "CRIMINAL_JUDGMENT",
+      "codes": [
+        "刑初",
+        "刑终",
+        "刑再"
+      ],
+      "trigger": "DECISION_MADE",
+      "material_aliases": [
+        "刑事判决书",
+        "刑事裁定书",
+        "宣判笔录"
+      ],
+      "source_id": "criminal",
+      "locator": "第202、227–230条",
+      "expected_material": "实际决定、宣判、送达及救济",
+      "claimant_effect": "核定罪量刑与附民处理、申诉入口",
+      "counterparty_effect": "核刑罚与救济时限",
+      "counter_evidence_or_exception": "裁判类型可能不同；不以阅卷日推定送达日"
+    },
+    {
+      "item_code": "CRIMINAL_APPEAL",
+      "codes": [
+        "刑终"
+      ],
+      "trigger": "APPEAL_ACCEPTED",
+      "material_aliases": [
+        "上诉状",
+        "抗诉书",
+        "移送卷宗函",
+        "原审裁判"
+      ],
+      "source_id": "criminal",
+      "locator": "第227–234、238条",
+      "expected_material": "上诉或抗诉、原裁判与案件移送、需开庭情况",
+      "claimant_effect": "核原审事实、控诉或抗诉范围",
+      "counterparty_effect": "核法定程序瑕疵与上诉范围",
+      "counter_evidence_or_exception": "抗诉与上诉选择对应实际程序，不要求两者都有"
+    },
+    {
+      "item_code": "CRIMINAL_REVIEW",
+      "codes": [
+        "刑申",
+        "刑监",
+        "刑抗",
+        "刑再"
+      ],
+      "trigger": "REVIEW_APPLICATION",
+      "material_aliases": [
+        "申诉材料",
+        "再审决定",
+        "抗诉书",
+        "原审裁判"
+      ],
+      "source_id": "criminal",
+      "locator": "第252–258条",
+      "expected_material": "原生效裁判与实际申诉、抗诉或重新审判依据",
+      "claimant_effect": "核申诉法定条件",
+      "counterparty_effect": "核原裁判稳定性与再审辩护",
+      "counter_evidence_or_exception": "申诉不停止执行；不同监督入口独立"
+    },
+    {
+      "item_code": "ADMIN_START",
+      "codes": [
+        "行初",
+        "行赔初"
+      ],
+      "trigger": "CASE_ACCEPTED",
+      "material_aliases": [
+        "起诉状",
+        "受理通知书",
+        "应诉通知书"
+      ],
+      "source_id": "administrative",
+      "locator": "第51、67条",
+      "expected_material": "立案、起诉副本、应诉程序",
+      "claimant_effect": "核被诉行政行为、救济入口",
+      "counterparty_effect": "核机关答辩及举证起算",
+      "counter_evidence_or_exception": "口头起诉、另案赔偿程序、管辖分支须分别核"
+    },
+    {
+      "item_code": "ADMIN_DEFENDANT_PROOF",
+      "codes": [
+        "行初",
+        "行终",
+        "行再",
+        "行赔初",
+        "行赔终",
+        "行赔再"
+      ],
+      "trigger": "ADMIN_DEFENSE_PERIOD",
+      "material_aliases": [
+        "行政答辩状",
+        "行政行为证据",
+        "规范性文件",
+        "举证材料"
+      ],
+      "source_id": "administrative",
+      "locator": "第34、67条",
+      "expected_material": "被告就行政行为的证据及规范依据、期限和送达",
+      "claimant_effect": "核行为合法性举证责任与质证机会",
+      "counterparty_effect": "核机关提交举证、延期与合法例外",
+      "counter_evidence_or_exception": "未提交答辩状不影响审理；无证据及逾期的法定规则仍需核实际时点和理由"
+    },
+    {
+      "item_code": "ADMIN_COMP_PROOF",
+      "codes": [
+        "行赔初",
+        "行赔终",
+        "行赔再"
+      ],
+      "trigger": "DAMAGE_DISPUTED",
+      "material_aliases": [
+        "损害证据",
+        "赔偿证据",
+        "证据保全"
+      ],
+      "source_id": "administrative",
+      "locator": "第38条",
+      "expected_material": "损害事实、不能举证原因及掌握材料主体",
+      "claimant_effect": "核赔偿请求及举证不能的法定例外",
+      "counterparty_effect": "核损害范围及因果反证",
+      "counter_evidence_or_exception": "因被告原因无法举证时须先查原因，不以个人未取得卷宗转移举证责任"
+    },
+    {
+      "item_code": "ADMIN_HEARING",
+      "codes": [
+        "行初",
+        "行终",
+        "行再",
+        "行赔初",
+        "行赔终",
+        "行赔再"
+      ],
+      "trigger": "HEARING",
+      "material_aliases": [
+        "庭审笔录",
+        "开庭笔录"
+      ],
+      "source_id": "administrative",
+      "locator": "第43、86、101条",
+      "expected_material": "实际开庭及证据交换、质证；民诉相关程序参照条件",
+      "claimant_effect": "核对行政行为证据的反驳",
+      "counterparty_effect": "核机关举证及陈述权",
+      "counter_evidence_or_exception": "二审书面审理或法定例外；未举行庭审不产生必备笔录"
+    },
+    {
+      "item_code": "ADMIN_ACCESS",
+      "codes": [
+        "行初",
+        "行终",
+        "行再",
+        "行赔初",
+        "行赔终",
+        "行赔再",
+        "行申",
+        "行监",
+        "行抗",
+        "行赔申",
+        "行赔监",
+        "行赔抗"
+      ],
+      "trigger": "DISCLOSURE_REQUEST",
+      "material_aliases": [
+        "阅卷申请",
+        "阅卷登记",
+        "查阅记录"
+      ],
+      "source_id": "administrative",
+      "locator": "第32条",
+      "expected_material": "当事人、代理人身份及法定查阅范围",
+      "claimant_effect": "核获得诉讼材料的权利",
+      "counterparty_effect": "核秘密及个人隐私保护",
+      "counter_evidence_or_exception": "国家秘密、商业秘密、个人隐私依法受限"
+    },
+    {
+      "item_code": "ADMIN_APPEAL",
+      "codes": [
+        "行终",
+        "行赔终"
+      ],
+      "trigger": "APPEAL_ACCEPTED",
+      "material_aliases": [
+        "上诉状",
+        "原审裁判",
+        "送卷函"
+      ],
+      "source_id": "administrative",
+      "locator": "第85–89、101条",
+      "expected_material": "上诉、原审裁判及移送关系",
+      "claimant_effect": "核上诉范围与时点",
+      "counterparty_effect": "核答辩和原卷传递",
+      "counter_evidence_or_exception": "须核实际上诉及收到原卷，不能由案号推实际关联"
+    },
+    {
+      "item_code": "ADMIN_REVIEW",
+      "codes": [
+        "行申",
+        "行监",
+        "行抗",
+        "行赔申",
+        "行赔监",
+        "行赔抗",
+        "行再",
+        "行赔再"
+      ],
+      "trigger": "REVIEW_APPLICATION",
+      "material_aliases": [
+        "再审申请书",
+        "抗诉书",
+        "再审裁定",
+        "原审裁判"
+      ],
+      "source_id": "administrative",
+      "locator": "第90–93条",
+      "expected_material": "申请、抗诉或职权监督与原审裁判",
+      "claimant_effect": "核再审法定条件",
+      "counterparty_effect": "核原裁判稳定性及对方举证",
+      "counter_evidence_or_exception": "监督入口与原审独立"
+    },
+    {
+      "item_code": "COMP_APPLICATION",
+      "codes": [
+        "法赔"
+      ],
+      "trigger": "COMP_APPLICATION",
+      "material_aliases": [
+        "赔偿申请书",
+        "赔偿申请笔录",
+        "收件凭证",
+        "补正通知"
+      ],
+      "source_id": "compensation",
+      "locator": "第12、22条",
+      "expected_material": "申请、收到材料的日期及凭证、实际补正记录",
+      "claimant_effect": "核申请内容、办理时限和申请权",
+      "counterparty_effect": "核义务机关实际收到、补正及办理责任",
+      "counter_evidence_or_exception": "书面困难可口头申请；补正及具体受理日另核"
+    },
+    {
+      "item_code": "COMP_ORIGINAL_DECISION",
+      "codes": [
+        "法赔"
+      ],
+      "trigger": "DECISION_MADE",
+      "material_aliases": [
+        "赔偿决定书",
+        "不予赔偿决定书",
+        "送达回证",
+        "送达记录"
+      ],
+      "source_id": "compensation",
+      "locator": "第23–24条",
+      "expected_material": "赔偿义务机关决定、作出及送达日期；逾期未决定另核",
+      "claimant_effect": "核赔偿内容、30日救济入口与时点",
+      "counterparty_effect": "核决定理由、办理期限与无过错解释",
+      "counter_evidence_or_exception": "依法协商、符合法定期限的决定、逾期未决定可能均不同"
+    },
+    {
+      "item_code": "COMP_COMMITTEE_INTAKE",
+      "codes": [
+        "委赔"
+      ],
+      "trigger": "COMMITTEE_APPLICATION",
+      "material_aliases": [
+        "赔偿申请书",
+        "赔偿申请笔录",
+        "赔偿决定书",
+        "收件凭证",
+        "补正通知"
+      ],
+      "source_id": "comp_committee",
+      "locator": "第1–4条",
+      "expected_material": "申请人身份、原决定或逾期收件证据、违法侵害及损害材料",
+      "claimant_effect": "核委员会申请是否具备前置条件",
+      "counterparty_effect": "核原机关处理及答复机会",
+      "counter_evidence_or_exception": "无前置决定可用逾期等法定事实；不强求所有前置材料同时存在"
+    },
+    {
+      "item_code": "COMP_PROOF",
+      "codes": [
+        "法赔",
+        "委赔",
+        "委赔监",
+        "委赔提",
+        "委赔再"
+      ],
+      "trigger": "DAMAGE_DISPUTED",
+      "material_aliases": [
+        "损害证据",
+        "证据材料",
+        "调取证据申请",
+        "举证材料"
+      ],
+      "source_id": "compensation",
+      "locator": "第26–27条",
+      "expected_material": "双方实际主张证据、材料持有人及法定证明责任",
+      "claimant_effect": "核损害和侵权事实的证明",
+      "counterparty_effect": "核赔偿义务机关证明、反证及履职事实",
+      "counter_evidence_or_exception": "特定证明责任转换必须具备法定事实；个人未见材料并非拒绝提供"
+    },
+    {
+      "item_code": "COMP_CROSS",
+      "codes": [
+        "委赔",
+        "委赔提",
+        "委赔再"
+      ],
+      "trigger": "CROSS_EXAMINATION",
+      "material_aliases": [
+        "质证笔录",
+        "质证通知",
+        "质证记录"
+      ],
+      "source_id": "comp_cross",
+      "locator": "第2、4、13、23条",
+      "expected_material": "依法组织质证时的通知、实际过程及签章",
+      "claimant_effect": "核证据查阅、质证和意见记录",
+      "counterparty_effect": "核义务机关陈述反证及共同质证",
+      "counter_evidence_or_exception": "书面审查可以依法解决争议时不当然质证；亦不等于必须开庭"
+    },
+    {
+      "item_code": "COMP_PRODUCTION",
+      "codes": [
+        "委赔",
+        "委赔提",
+        "委赔再"
+      ],
+      "trigger": "PRODUCTION_REQUEST",
+      "material_aliases": [
+        "调取证据申请",
+        "提供证据通知",
+        "拒绝提供说明"
+      ],
+      "source_id": "comp_cross",
+      "locator": "第9、21条",
+      "expected_material": "有权机关持有该证据及实际要求提供、拒绝原因",
+      "claimant_effect": "仅在法定实际掌握且无正当理由拒绝等条件下核不利认定",
+      "counterparty_effect": "核是否现实持有、提供义务、正当理由与反证",
+      "counter_evidence_or_exception": "阅卷未见、目录未列、未有持有证据不能直接认定拒绝或推定事实成立"
+    },
+    {
+      "item_code": "COMP_COMMITTEE_DECISION",
+      "codes": [
+        "委赔",
+        "委赔提",
+        "委赔再"
+      ],
+      "trigger": "DECISION_MADE",
+      "material_aliases": [
+        "赔偿委员会决定书",
+        "赔偿决定书",
+        "送达回证",
+        "送达记录"
+      ],
+      "source_id": "compensation",
+      "locator": "第28–30条",
+      "expected_material": "实际委员会决定与生效、送达、监督入口等",
+      "claimant_effect": "核决定处理的权利及申诉",
+      "counterparty_effect": "核决定执行责任、生效及异议",
+      "counter_evidence_or_exception": "依法书面审查不要求普通民事庭审笔录"
+    },
+    {
+      "item_code": "COMP_SUPERVISION",
+      "codes": [
+        "委赔监"
+      ],
+      "trigger": "REVIEW_APPLICATION",
+      "material_aliases": [
+        "申诉书",
+        "监督申请书",
+        "原赔偿决定",
+        "赔偿委员会决定书"
+      ],
+      "source_id": "comp_supervision",
+      "locator": "第5–10条",
+      "expected_material": "实际申诉及是否存在法定重审条件、原决定与书面审查",
+      "claimant_effect": "核申诉资格、监督入口、理由及证据",
+      "counterparty_effect": "核原决定稳定性及答复权",
+      "counter_evidence_or_exception": "监督可书面审查；不得把委赔提、委赔再都当必经后一阶段"
+    },
+    {
+      "item_code": "COMP_REVIEW_DECISION",
+      "codes": [
+        "委赔监",
+        "委赔提",
+        "委赔再"
+      ],
+      "trigger": "REVIEW_DECISION",
+      "material_aliases": [
+        "监督决定书",
+        "重新审理决定书",
+        "驳回申诉通知",
+        "赔偿委员会决定书"
+      ],
+      "source_id": "comp_supervision",
+      "locator": "第18、20–21条",
+      "expected_material": "实际监督处理或重新审理决定与可能分支",
+      "claimant_effect": "核驳回或重审程序及质证条件",
+      "counterparty_effect": "核原决定效力及重审权利",
+      "counter_evidence_or_exception": "驳回、上级提审、指令重审不能同时要求；书面审查合法性单独核"
+    },
+    {
+      "item_code": "EXEC_START",
+      "codes": [
+        "执",
+        "执恢"
+      ],
+      "trigger": "EXECUTION_STARTED",
+      "material_aliases": [
+        "执行申请书",
+        "执行通知书",
+        "报告财产令"
+      ],
+      "source_id": "civil",
+      "locator": "执行编第240–249条",
+      "expected_material": "执行依据及启动、执行通知与法定执行措施",
+      "claimant_effect": "核权利实现及办理节点",
+      "counterparty_effect": "核通知、履行及财产保护",
+      "counter_evidence_or_exception": "依职权移送执行时无当事人申请不当然缺件"
+    },
+    {
+      "item_code": "EXEC_OBJECTION",
+      "codes": [
+        "执异",
+        "执复"
+      ],
+      "trigger": "OBJECTION_FILED",
+      "material_aliases": [
+        "执行异议申请书",
+        "复议申请书",
+        "执行裁定书"
+      ],
+      "source_id": "civil",
+      "locator": "第236、238条",
+      "expected_material": "执行行为或案外人异议、复议及依法处理文书",
+      "claimant_effect": "核执行效率与权利保全",
+      "counterparty_effect": "核被执行人或案外人实体权益及救济期限",
+      "counter_evidence_or_exception": "案外人实体异议与行为异议采用不同救济入口"
+    },
+    {
+      "item_code": "EXEC_TERMINATION",
+      "codes": [
+        "执",
+        "执恢"
+      ],
+      "trigger": "TERMINATION_OCCURRED",
+      "material_aliases": [
+        "终结本次执行程序裁定书",
+        "财产调查记录",
+        "终本告知记录"
+      ],
+      "source_id": "exec_end",
+      "locator": "第1–7条",
+      "expected_material": "终本前依法通知申请人、财产调查及终本裁定和送达",
+      "claimant_effect": "核财产调查与申请人意见、恢复执行入口",
+      "counterparty_effect": "核执行措施的合法边界及义务范围",
+      "counter_evidence_or_exception": "只终本适用，不能套入所有进行中、执行完毕、其他终结程序"
+    },
+    {
+      "item_code": "ARCHIVE_LAW_CORE",
+      "codes": [
+        "*"
+      ],
+      "trigger": "ARCHIVED",
+      "material_aliases": [
+        "卷内目录",
+        "归档交接",
+        "备考表",
+        "电子归档记录"
+      ],
+      "source_id": "archive_law",
+      "locator": "第13–14、37条",
+      "expected_material": "依法应归档材料及交接、电子档案等效的一般义务；具体排列依据另核",
+      "claimant_effect": "核材料来源、连续性、合法调阅",
+      "counterparty_effect": "核保密、归档完整性及来源反证",
+      "counter_evidence_or_exception": "全国详细目录原文待取得；电子单套制不要求纸质卷重复存在"
+    }
+  ],
+  "local_reference": {
+    "source_id": "guangzhou",
+    "applicability": "LOCAL_HISTORICAL_REFERENCE_ONLY_NOT_NATIONAL_REQUIREMENTS",
+    "main_volume_article": "第11条",
+    "main_volume_groups": [
+      "立案审批表",
+      "起诉上诉抗诉案件移送等来源",
+      "原审裁判",
+      "受理应诉通知及送达",
+      "答辩及送达",
+      "诉讼费",
+      "送卷函调卷函",
+      "身份证明及委托",
+      "调查询问讯问调查取证",
+      "当事人证据",
+      "诉前和财产保全",
+      "鉴定",
+      "传票提押",
+      "开庭通知公告和庭审笔录",
+      "代理辩护陈述",
+      "延长审期审批表",
+      "撤诉",
+      "裁判调解决定司法建议等正本及送达",
+      "宣判公告笔录委托宣判",
+      "死刑执行命令",
+      "物证处理",
+      "妨碍诉讼强制措施",
+      "执行",
+      "移送退卷上级裁判",
+      "其他诉讼材料"
+    ],
+    "supplement_volume_article": "第12条",
+    "supplement_volume_groups": [
+      "阅卷笔录",
+      "审理报告",
+      "合议庭评议",
+      "审委会记录",
+      "延期申请批示",
+      "法律文书原件",
+      "死刑执行相关照片材料",
+      "其他不宜公开材料"
+    ],
+    "pagination_and_revision": "第14–22条：分卷编号，目录与材料核对，归档后补充变更有审批与备考；不得由此推出全国适用。",
+    "access": "第27–29条；法定授权及限制须逐案核对。"
+  }
+}

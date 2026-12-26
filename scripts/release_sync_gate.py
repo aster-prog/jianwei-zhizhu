@@ -19,6 +19,10 @@ REQUIRED = (
     'scripts/live_engine.py', 'skills/case-issue-engine/SKILL.md',
     'plugin.json', '.codex-plugin/plugin.json',
     'contracts/claimant-substantive-delivery.schema.json',
+    'scripts/xiantian_conductor.py', 'scripts/dossier_responsibility_review.py', 'scripts/docket_intake.py',
+    'skills/case-issue-engine/xiantian.md',
+    'scripts/xiantian_dependency_weights.py',
+    'scripts/xiantian_lifecycle.py', 'scripts/xiantian_composition.py',
 )
 EXCLUDES = {'.DS_Store'}
 
@@ -143,6 +147,8 @@ def assert_entry_wiring(root: Path) -> dict:
     skill = (root / 'skills/case-issue-engine/SKILL.md').read_text(encoding='utf-8')
     if 'python scripts/live_engine.py --input' not in skill:
         raise AssertionError('public skill still points at outdated entry')
+    if '[先天硬门](xiantian.md)' not in skill:
+        raise AssertionError('Xiantian primary skill mandatory reference absent')
     live = ast.parse((root / 'scripts/live_engine.py').read_text(encoding='utf-8'))
     methods = {n.name: n for n in live.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
     if any(name not in methods for name in ('run_unified_case', 'bind_shared_responsibility', 'verify_core_zero')):
@@ -161,10 +167,213 @@ def assert_entry_wiring(root: Path) -> dict:
     practice=(root/'scripts/official_practice_signals.py').read_text(encoding='utf-8')
     if any(x not in practice for x in ('withdrawn_guiding_case_ids','by_original_action_id','PUBLIC_SIGNAL_RELIEF_ANNOTATION_BROKEN')):
         raise AssertionError('guiding-case withdrawal and claimant route propagation absent')
-    called = {n.attr for n in ast.walk(methods['run_unified_case']) if isinstance(n, ast.Attribute)}
+    # The public entry now scopes the single-run raw extraction observation
+    # before executing the existing controller. Follow only the exact, sole
+    # unconditional delegated body under that context, never a detached
+    # helper elsewhere in the module; the former direct entry remains valid.
+    run_method=methods['run_unified_case']
+    if '_run_unified_case' in methods:
+        body=run_method.body
+        scoped=(len(body)==1 and isinstance(body[0],ast.With) and len(body[0].items)==1 and
+            isinstance(body[0].items[0].context_expr,ast.Call) and
+            ast.unparse(body[0].items[0].context_expr.func)=='_MACHINE_CONTEXT._RAW.extraction_epoch' and
+            len(body[0].body)==1 and isinstance(body[0].body[0],ast.Return) and
+            isinstance(body[0].body[0].value,ast.Call) and
+            ast.unparse(body[0].body[0].value)=='_run_unified_case(case)')
+        if not scoped:raise AssertionError('raw source observation and shared public entry not actually wired')
+        run_method=methods['_run_unified_case']
+    called = {n.attr for n in ast.walk(run_method) if isinstance(n, ast.Attribute)}
     if not {'run_unified_case', 'bind_shared_responsibility', 'verify_core_zero', 'reverse_verify'} <= called | {
-            n.id for n in ast.walk(methods['run_unified_case']) if isinstance(n, ast.Name)}:
+            n.id for n in ast.walk(run_method) if isinstance(n, ast.Name)}:
         raise AssertionError('shared run entry is not actually wired')
+    # Formal release wiring must not lose the actual Xiantian dynamic
+    # calculation or replace it by a detached terminal note.
+    run_nodes=list(ast.walk(run_method))
+    validator_nodes=list(ast.walk(methods['validate_claimant_terminal_delivery']))
+    if '_validate_claimant_terminal_delivery' in methods:
+        if not any(isinstance(n,ast.Call) and isinstance(n.func,ast.Name) and n.func.id=='_validate_claimant_terminal_delivery' for n in validator_nodes):
+            raise AssertionError('public source-scope verifier does not call mandatory substantive validator')
+        validator_nodes+=list(ast.walk(methods['_validate_claimant_terminal_delivery']))
+    def calls(nodes, owner, member):
+        return any(isinstance(n,ast.Call) and isinstance(n.func,ast.Attribute)
+                   and isinstance(n.func.value,ast.Name) and n.func.value.id==owner
+                   and n.func.attr==member for n in nodes)
+    traced_conductor_call=any(isinstance(n,ast.Call) and isinstance(n.func,ast.Attribute) and isinstance(n.func.value,ast.Name) and n.func.value.id=='downstream_trace' and n.func.attr=='call_unprofiled' and n.args and isinstance(n.args[0],ast.Attribute) and isinstance(n.args[0].value,ast.Name) and n.args[0].value.id=='_XIANTIAN' and n.args[0].attr=='build' for n in run_nodes)
+    if not (calls(run_nodes,'_XIANTIAN','Controller') and calls(run_nodes,'controller','call')
+            and traced_conductor_call and calls(validator_nodes,'_XIANTIAN','validate')):
+        raise AssertionError('Xiantian dynamic main entry or mandatory terminal validation missing')
+    for fname in ('dossier_responsibility_review','docket_intake'):
+        tree=ast.parse((root/'scripts'/f'{fname}.py').read_text(encoding='utf-8'))
+        if not {'dynamic_models','dynamic_calculate'} <= {x.name for x in tree.body if isinstance(x,ast.FunctionDef)}:
+            raise AssertionError('Xiantian fine provider adapter missing:'+fname)
+    schema=json.loads((root/'contracts/claimant-substantive-delivery.schema.json').read_text(encoding='utf-8'))
+    if 'xiantian_dynamic_conduction' not in schema.get('required',[]):
+        raise AssertionError('Xiantian terminal contract is not mandatory')
+    dynamic_schema=schema.get('properties',{}).get('xiantian_dynamic_conduction',{})
+    weight_schema=dynamic_schema.get('properties',{}).get('dependency_weight_contract',{})
+    model_schema=dynamic_schema.get('properties',{}).get('models',{}).get('items',{})
+    transition_schema=model_schema.get('properties',{}).get('transitions',{}).get('items',{})
+    weight_required={'contract_id','policy','units','legacy_weight_compartments',
+                     'unweighted_branch_inventory','model_summaries','rule_sha256'}
+    weight_policy=weight_schema.get('properties',{}).get('policy',{})
+    policy_required={'decision_owner','selected_branch_id','no_strength_guilt_or_win_probability',
+                     'no_cross_unit_aggregation','unknown_is_not_zero','not_zero_sum'}
+    if not ('dependency_weight_contract' in dynamic_schema.get('required',[]) and
+            'dependency_weight_graph' in model_schema.get('required',[]) and
+            'influence_weight_trace' in transition_schema.get('required',[]) and
+            weight_required <= set(weight_schema.get('required',[])) and
+            weight_schema.get('properties',{}).get('contract_id',{}).get('const') == 'JWZ_XIANTIAN_DEPENDENCY_WEIGHT_V1' and
+            policy_required <= set(weight_policy.get('required',[]))):
+        raise AssertionError('Xiantian dependency weight terminal contract not mandatory')
+    conductor_path=root/'scripts/xiantian_conductor.py'
+    conductor=ast.parse(conductor_path.read_text(encoding='utf-8'))
+    conductor_methods={n.name:n for n in conductor.body if isinstance(n,ast.FunctionDef)}
+    weight_identified=any(isinstance(n,ast.Import) and any(
+        item.name=='xiantian_dependency_weights' and item.asname=='_WEIGHTS' for item in n.names
+    ) for n in ast.walk(conductor))
+    build_nodes=list(ast.walk(conductor_methods['build'])) if 'build' in conductor_methods else []
+    explore_nodes=list(ast.walk(conductor_methods['_explore'])) if '_explore' in conductor_methods else []
+    validator=list(ast.walk(conductor_methods['validate'])) if 'validate' in conductor_methods else []
+    if not (weight_identified and
+            all(calls(explore_nodes,'_WEIGHTS',member) for member in
+                ('graph','provider_input','state_indicators','transition')) and
+            calls(build_nodes,'_WEIGHTS','contract') and
+            any(isinstance(n,ast.Constant) and n.value=='dependency_weight_contract' for n in build_nodes) and
+            any(isinstance(n,ast.Call) and isinstance(n.func,ast.Name) and n.func.id=='build' for n in validator)):
+        raise AssertionError('Xiantian dependency weight runtime or whole-contract validation not wired')
+    # Cause-specific state identity and source-confirmed composition must
+    # remain in the same entry/build and whole-terminal validation path.
+    balance_schema=dynamic_schema.get('properties',{}).get('same_conductor_balance_and_cross_scope',{})
+    balance_properties=balance_schema.get('properties',{})
+    true_fields={'same_original_ledger_and_state_scheduler',
+        'global_equilibrium_or_legal_termination_not_inferred_from_zero',
+        'unknown_or_unlinked_scope_not_closed','observation_without_typed_dependency_retained_unknown',
+        'all_activities_and_legal_effects_separate_from_zero_measurement',
+        'real_world_all_possible_paths_not_exhausted'}
+    balance_required=true_fields | {'contract_id','connection_audit','lifecycle_model_ids',
+        'joint_model_ids','decision_owner','selected_branch_id','user_judgment'}
+    connection=balance_properties.get('connection_audit',{})
+    connection_true={'unmatched_or_conflicting_original_models_preserved',
+                     'no_link_inferred_from_same_case','no_automatic_external_action'}
+    connection_required=connection_true | {'candidate_connections','composed_model_ids','replaced_component_ids'}
+    state_schema=model_schema.get('properties',{}).get('states',{}).get('items',{})
+    state_properties=state_schema.get('properties',{})
+    transition_properties=transition_schema.get('properties',{})
+    if not ('same_conductor_balance_and_cross_scope' in dynamic_schema.get('required',[]) and
+            balance_required <= set(balance_schema.get('required',[])) and
+            all(balance_properties.get(f,{}).get('const') is True for f in true_fields) and
+            balance_properties.get('contract_id',{}).get('const')=='JWZ_SAME_XIANTIAN_DYNAMIC_BALANCE_V1' and
+            balance_properties.get('decision_owner',{}).get('const')=='USER' and
+            all(balance_properties.get(f,{}).get('type')=='null' for f in ('selected_branch_id','user_judgment')) and
+            connection_required <= set(connection.get('required',[])) and
+            all(connection.get('properties',{}).get(f,{}).get('const') is True for f in connection_true) and
+            {'active_causal_provenance','active_causal_provenance_sha256'} <= set(state_schema.get('required',[])) and
+            state_properties.get('active_causal_provenance',{}).get('type')=='object' and
+            state_properties.get('active_causal_provenance_sha256',{}).get('$ref')=='#/$defs/sha256' and
+            'target_active_causal_provenance_sha256' in transition_schema.get('required',[]) and
+            transition_properties.get('target_active_causal_provenance_sha256',{}).get('$ref')=='#/$defs/sha256'):
+        raise AssertionError('Xiantian same-conductor cause/balance terminal contract not mandatory')
+    imports={(item.name,item.asname) for n in ast.walk(conductor) if isinstance(n,ast.Import) for item in n.names}
+    def calculator_binding(nodes, key, alias):
+        return any(isinstance(n,ast.Assign) and isinstance(n.value,ast.Attribute) and
+                   isinstance(n.value.value,ast.Name) and n.value.value.id==alias and
+                   n.value.attr=='dynamic_calculate' and any(isinstance(t,ast.Subscript) and
+                       isinstance(t.value,ast.Name) and t.value.id=='calculators' and
+                       isinstance(t.slice,ast.Constant) and t.slice.value==key for t in n.targets)
+                   for n in nodes)
+    def named_call(nodes, name):
+        return any(isinstance(n,ast.Call) and isinstance(n.func,ast.Name) and n.func.id==name for n in nodes)
+    def literal_fields(nodes, fields):
+        return fields <= {n.value for n in nodes if isinstance(n,ast.Constant) and isinstance(n.value,str)}
+    if not ({('xiantian_lifecycle','_LIFECYCLE'),('xiantian_composition','_COMPOSITION')} <= imports and
+            calls(build_nodes,'_LIFECYCLE','dynamic_models') and calls(build_nodes,'_COMPOSITION','compose') and
+            calculator_binding(build_nodes,'LIFECYCLE','_LIFECYCLE') and
+            calculator_binding(build_nodes,'COMPOSITE','_COMPOSITION') and named_call(build_nodes,'_explore') and
+            literal_fields(build_nodes,{'same_conductor_balance_and_cross_scope','JWZ_SAME_XIANTIAN_DYNAMIC_BALANCE_V1'}) and
+            all(named_call(explore_nodes,name) for name in ('initial_history','next_history','run_provider','state')) and
+            literal_fields(explore_nodes,{'history_sensitive_dimension_ids','active_causal_provenance',
+                'active_causal_provenance_sha256','target_active_causal_provenance_sha256'}) and
+            named_call(validator,'build')):
+        raise AssertionError('Xiantian same-conductor lifecycle, composition or history runtime not wired')
+    for fname, expected in (('xiantian_lifecycle',{'dynamic_models','dynamic_calculate'}),
+                            ('xiantian_composition',{'compose','dynamic_calculate'})):
+        tree=ast.parse((root/'scripts'/f'{fname}.py').read_text(encoding='utf-8'))
+        if not expected <= {x.name for x in tree.body if isinstance(x,ast.FunctionDef)}:
+            raise AssertionError('Xiantian same-conductor provider missing:'+fname)
+    # Same Xiantian mother structure supplies the real initial branching and
+    # provider inputs, then detects changes on the graph just explored. The
+    # existing full-terminal rebuilding remains the definitive integrity test.
+    geometry_schema=model_schema.get('properties',{}).get('route_hierarchy',{})
+    graph_balance_schema=model_schema.get('properties',{}).get('dynamic_balance_detection',{})
+    route_change_schema=transition_properties.get('route_hierarchy_change',{})
+    system_detection_schema=dynamic_schema.get('properties',{}).get('route_system_detection',{})
+    if not ('route_system_detection' in dynamic_schema.get('required',[]) and
+            {'route_hierarchy','dynamic_balance_detection'} <= set(model_schema.get('required',[])) and
+            'prefix_state_codes' in state_schema.get('required',[]) and
+            'route_hierarchy_change' in transition_schema.get('required',[]) and
+            {'provider_declared_read_positions','observed_prefix_layers','six_bit_views_of_observed_prefixes',
+             'route_links_by_first_divergent_layer'} <= set(geometry_schema.get('required',[])) and
+            geometry_schema.get('properties',{}).get('contract_id',{}).get('const')=='XIANTIAN_REGISTERED_ROUTE_GEOMETRY_V1' and
+            route_change_schema.get('properties',{}).get('contract_id',{}).get('const')=='XIANTIAN_REGISTERED_ROUTE_GEOMETRY_V1' and
+            {'transition_classifications','state_classifications','strongly_connected_components',
+             'conditional_graph_classification','coverage'} <= set(graph_balance_schema.get('required',[])) and
+            graph_balance_schema.get('properties',{}).get('contract_id',{}).get('const')=='JWZ_XIANTIAN_ROUTE_BALANCE_V1' and
+            system_detection_schema.get('properties',{}).get('contract_id',{}).get('const')=='JWZ_XIANTIAN_ROUTE_SYSTEM_DETECTION_V1' and
+            system_detection_schema.get('properties',{}).get('global_real_world_balance_proven',{}).get('const') is False and
+            all(system_detection_schema.get('properties',{}).get(f,{}).get('type')=='null' for f in ('selected_branch_id','user_judgment'))):
+        raise AssertionError('Xiantian ordered route hierarchy and actual graph detection terminal contract not mandatory')
+    if not ({('xiantian_route_geometry','_ROUTES'),('xiantian_route_balance','_ROUTE_BALANCE')} <= imports and
+            calls(list(ast.walk(conductor_methods['generation'])),'_ROUTES','children') and
+            calls(list(ast.walk(conductor_methods['_initial_values'])),'_ROUTES','children') and
+            calls(explore_nodes,'_ROUTES','RouteGeometry') and
+            all(calls(explore_nodes,'route_geometry',m) for m in ('project','provider_values','transition','summary')) and
+            calls(explore_nodes,'_ROUTE_BALANCE','analyze') and
+            named_call(build_nodes,'_route_system_detection') and
+            literal_fields(explore_nodes,{'route_hierarchy','route_hierarchy_change','dynamic_balance_detection','prefix_state_codes'}) and
+            literal_fields(build_nodes,{'route_system_detection'}) and named_call(validator,'build')):
+        raise AssertionError('Xiantian mother structure is not driving the same provider graph and balance detection')
+    # Real downstream review, actual backend call receipt, and source-bound
+    # per-branch delivery are mandatory; not assessment scores or verdicts.
+    if not ({'downstream_provider_trace','downstream_branch_basis'} <= set(schema.get('required',[])) and
+            'downstream_route_delivery_index' in dynamic_schema.get('required',[]) and
+            {'downstream_condition_reviews','downstream_review_receipt'} <= set(state_schema.get('required',[])) and
+            'downstream_review_changes' in transition_schema.get('required',[]) and
+            calls(run_nodes,'_DOWNSTREAM_TRACE','ProviderTrace') and
+            calls(list(ast.walk(methods['_dossier_prepare'])),'downstream_trace','activate') and
+            calls(run_nodes,'downstream_trace','receipt') and calls(run_nodes,'_DOWNSTREAM_BASIS','build') and
+            calls(validator_nodes,'_DOWNSTREAM_TRACE','validate_receipt') and calls(validator_nodes,'_DOWNSTREAM_BASIS','validate') and
+            calls(build_nodes,'_DOWNSTREAM_ROUTES','bind') and calls(build_nodes,'_DOWNSTREAM_ROUTES','index') and
+            calls(explore_nodes,'_DOWNSTREAM_ROUTES','calculate') and calls(explore_nodes,'_DOWNSTREAM_ROUTES','changes') and
+            literal_fields(explore_nodes,{'downstream_condition_reviews','downstream_review_receipt','downstream_review_changes'})):
+        raise AssertionError('Downstream actual provider receipt, conditional route or every-branch basis not mandatory')
+    # Exact repair hooks: run the optional native byte adapter inside the one
+    # full-source intake, and run evidence/procedure feedback inside the same
+    # Xiantian provider graph. These are engineering checks, never merits gates.
+    raw_intake_nodes=list(ast.walk(methods['_register_all_supplied_materials']))
+    if not calls(raw_intake_nodes,'_MACHINE_CONTEXT','prepare_raw_item'):
+        raise AssertionError('EXPLICIT_ORIGINAL_BYTE_MACHINE_INTAKE_NOT_WIRED')
+    machine_ast=ast.parse((root/'scripts'/'machine_context_corpus.py').read_text(encoding='utf-8'))
+    machine_funcs={n.name:n for n in machine_ast.body if isinstance(n,ast.FunctionDef)}
+    if not ('prepare_raw_item' in machine_funcs and '_doc_projection' in machine_funcs and
+            calls(list(ast.walk(machine_funcs['prepare_raw_item'])),'_RAW','prepare') and
+            calls(list(ast.walk(machine_funcs['_doc_projection'])),'_RAW','checked_receipt')):
+        raise AssertionError('NATIVE_INPUT_SOURCE_BYTES_REPLAY_NOT_CONNECTED')
+    if (('xiantian_evidence_feedback','_EVIDENCE_FEEDBACK') not in imports or
+            not calls(build_nodes,'_EVIDENCE_FEEDBACK','dynamic_models') or
+            not calculator_binding(build_nodes,'EVIDENCE_FEEDBACK','_EVIDENCE_FEEDBACK')):
+        raise AssertionError('Xiantian exact original-action feedback is detached from the real dynamic graph')
+    # The law-name reverse root is mandatory. This validates engineering
+    # provenance and preservation, not an additional merits or choice standard.
+    if not ('constitutional_authority_reverse' in schema.get('required',[]) and
+            calls(run_nodes,'_CONSTITUTIONAL','build_terminal_reverse') and calls(validator_nodes,'_CONSTITUTIONAL','validate_terminal_reverse')):
+        raise AssertionError('Constitutional tree reverse lookup absent from actual terminal entry')
+    const_tree=json.loads((root/'rules/authority_universe.json').read_text(encoding='utf-8'))['law_source_tree']
+    manifest=const_tree.get('operative_basis_catalog') or {}; const_path=root/'rules/constitutional_authority_index.json'
+    if manifest.get('resource')!='rules/constitutional_authority_index.json' or manifest.get('no_full_statutes_in_source') is not True or not const_path.is_file():
+        raise AssertionError('Constitutional lightweight catalog missing from actual law tree')
+    import hashlib
+    if hashlib.sha256(const_path.read_bytes()).hexdigest()!=manifest.get('sha256'):
+        raise AssertionError('Constitutional lightweight catalog source hash changed')
     law=json.loads((root/'rules/choice_chain_law.json').read_text(encoding='utf-8'))
     order=law.get('pdf_structural_order') or {}
     if len(order.get('stages') or [])!=13 or order['stages'][5]['source_heading']!='六' or order['stages'][6]['source_heading']!='六':

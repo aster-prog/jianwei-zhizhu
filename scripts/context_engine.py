@@ -10,6 +10,10 @@ from collections import Counter
 from urllib.parse import urlsplit
 import re
 import unicodedata
+from pathlib import Path
+import sys
+if str(Path(__file__).resolve().parent) not in sys.path:sys.path.insert(0,str(Path(__file__).resolve().parent))
+import machine_context_corpus as machine
 
 @dataclass(frozen=True)
 class Document:
@@ -51,6 +55,8 @@ class ContextBlock:
     doc_type: str
     date: str
     over_budget: bool
+    context_source: dict|None = None
+    matched_contexts: tuple[dict,...] = ()
 
 
 def query_plan(original: str, locked_goal: str, *, prior_subject: str|None=None,
@@ -98,34 +104,50 @@ def _rank(query:str,spans:list[Span])->list[tuple[float,Span]]:
     return sorted(ranked,key=lambda x:(-x[0],x[1].doc_id,x[1].start))
 
 
+def _source_session(docs):
+    records=[{'doc_id':d.doc_id,'body':d.body,'source_root':d.source_root,
+              'doc_type':d.doc_type,'date':d.date} for d in docs]
+    corpus=machine.build(records)
+    if len(set(d.doc_id for d in docs))!=len(docs):raise ValueError('重复doc_id；须区分每份原始文书')
+    return machine.Session(corpus,records)
+
 def restore_context(questions:str|QueryPlan, docs:Iterable[Document], *, top_k:int=5,
-                    neighbor_lines:int=1,max_context_chars:int=6000)->list[ContextBlock]:
+                    neighbor_lines:int=1,max_context_chars:int=6000,machine_session=None)->list[ContextBlock]:
     if top_k<1 or neighbor_lines<0 or max_context_chars<1:
         raise ValueError('top_k, max_context_chars应为正数；neighbor_lines不得为负')
     docs=list(docs)
-    if len({d.doc_id for d in docs})!=len(docs):raise ValueError('重复doc_id；须区分每份原始文书')
+    # Complete structured source ingestion first; scoring is only post-gate retrieval.
+    session=machine_session or _source_session(docs)
     qs=[q.text for q in questions.queries] if isinstance(questions,QueryPlan) else [questions]
-    span_map={d.doc_id:_split_source(d) for d in docs};scores={}
+    span_map={};scores={}
+    for d in docs:
+        sf=session.sources.get(d.doc_id)
+        f=next((x for x in (sf or {}).get('machine_fields',[]) if x['field_id']==(sf or {}).get('text_field_aliases',{}).get('body')),None)
+        if f is None or f['exact_supplied_text']!=d.body:raise AssertionError('QUERY_SOURCE_NOT_IN_VERIFIED_CORPUS')
+        span_map[d.doc_id]=[Span(d.doc_id,x['start'],x['start']+len(d.body[x['start']:x['end']].rstrip('\r\n')),d.body[x['start']:x['end']].rstrip('\r\n')) for x in f['structure']['paragraphs'] if d.body[x['start']:x['end']].strip()]
     for q in qs:
         for score,sp in _rank(q,[s for spans in span_map.values() for s in spans]):
             k=(sp.doc_id,sp.start,sp.end);scores[k]=max(scores.get(k,0),score)
-    selected=sorted(scores,key=lambda k:(-scores[k],k[0],k[1]))[:top_k]
+    selected=sorted(scores,key=lambda k:(-scores[k],k[0],k[1]))
     output=[]
     for doc in docs:
         spans=span_map[doc.doc_id]
-        idxs=[i for i,s in enumerate(spans) if (s.doc_id,s.start,s.end) in selected]
-        extended=sorted((max(0,i-neighbor_lines),min(len(spans)-1,i+neighbor_lines)) for i in idxs)
-        combined=[]
-        for left,right in extended:
-            if combined and left<=combined[-1][1]+1:combined[-1]=(combined[-1][0],max(right,combined[-1][1]))
-            else:combined.append((left,right))
-        for left,right in combined:
-            a,b=spans[left].start,spans[right].end
+        source=session.sources[doc.doc_id];f=next(x for x in source['machine_fields'] if x['field']=='body')
+        groups={}
+        for sp in spans:
+            if (sp.doc_id,sp.start,sp.end) not in selected:continue
+            hit=session.locate(doc.doc_id,'body',sp.start,sp.end)
+            refs=hit['full_context_ref']['section_refs']
+            if not refs:continue
+            a,b=refs[0]['start'],refs[-1]['end']
+            groups.setdefault((a,b),[]).append((sp,hit))
+        for (a,b),rows in sorted(groups.items()):
             exact=doc.body[a:b]
-            matching=tuple(s for s in spans[left:right+1] if (s.doc_id,s.start,s.end) in selected)
-            output.append(ContextBlock(doc.doc_id,doc.source_root,a,b,exact,matching,doc.doc_type,doc.date,len(exact)>max_context_chars))
+            # No context cropping, even if it exceeds presentation budget.
+            con=session.locate(doc.doc_id,'body',a,b)
+            output.append(ContextBlock(doc.doc_id,doc.source_root,a,b,exact,tuple(z[0] for z in rows),doc.doc_type,doc.date,len(exact)>max_context_chars,
+              con,tuple(z[1] for z in rows)))
     return output
-
 
 def audit_sources(docs:Iterable[Document])->dict:
     docs=list(docs); groups={}
@@ -136,7 +158,13 @@ def audit_sources(docs:Iterable[Document])->dict:
 
 def verify_exact(block:ContextBlock,docs:Iterable[Document])->bool:
     matching=[d for d in docs if d.doc_id==block.doc_id and d.source_root==block.root]
-    return len(matching)==1 and matching[0].body[block.start:block.end]==block.exact_context
+    if len(matching)!=1 or matching[0].body[block.start:block.end]!=block.exact_context or not block.context_source or not block.matched_contexts:return False
+    session=_source_session([matching[0]])
+    if not session.verify_capsule(block.context_source) or not all(session.verify_capsule(x) for x in block.matched_contexts):return False
+    if (block.context_source['start'],block.context_source['end'])!=(block.start,block.end):return False
+    refs=block.context_source['full_context_ref']['section_refs']
+    if (not refs or (refs[0]['start'],refs[-1]['end'])!=(block.start,block.end)):return False
+    return [(s.start,s.end,s.content) for s in block.matched_spans]==[(x['start'],x['end'],x['exact_hit']) for x in block.matched_contexts]
 
 # v0.9 直接在原语境引擎中扩展判决书检索，无第二套切片器。
 JUDGMENT_HEADINGS=(
@@ -155,16 +183,17 @@ SOURCE_TIERS={'guiding_case':6,'court_library':5,'gazette':4,'official_typical':
 COURT_TIERS={'supreme':5,'high':4,'intermediate':3,'basic':2,'special':2}
 
 def segment_judgment(doc:Document)->list[dict]:
-    """原文半开区间，按出现顺序切片；标题缺失时保留unknown而非臆造该分区。"""
-    body=doc.body; matches=list(HEADING_PATTERN.finditer(body)); out=[]
-    if not matches:return [{'doc_id':doc.doc_id,'section':'unclassified','heading':'','start':0,'end':len(body),'text':body}] if body else []
-    if matches[0].start()>0:
-        out.append({'doc_id':doc.doc_id,'section':'unclassified','heading':'','start':0,'end':matches[0].start(),'text':body[:matches[0].start()]})
-    for idx,m in enumerate(matches):
-        head=m.group(1); end=matches[idx+1].start() if idx+1<len(matches) else len(body)
-        out.append({'doc_id':doc.doc_id,'section':SECTION_CLASS.get(head,'unclassified'),'heading':head,
-                    'start':m.start(),'end':end,'text':body[m.start():end]})
-    return out
+    """Full structural partition; quoted or non-leading phrases are not headings."""
+    session=_source_session([doc])
+    field=next((x for x in session.sources[doc.doc_id]['machine_fields'] if x['field']=='body'),None)
+    if not field:return []
+    result=[]
+    for row in field['structure']['sections']:
+        a,b=row['start'],row['end']
+        result.append({'doc_id':doc.doc_id,'section':'unclassified' if row['section']=='unknown' else row['section'],
+            'heading':row['heading'],'start':a,'end':b,'text':doc.body[a:b],
+            'context_source':session.locate(doc.doc_id,'body',a,b)})
+    return result
 
 def _keyword_positions(text:str,terms:Mapping[str,float],base:int=0)->list[dict]:
     matches=[]
@@ -190,10 +219,13 @@ def search_judgment(doc:Document,terms:Mapping[str,float],*,section_weights:Mapp
     if top_k<1 or window<0:raise ValueError('invalid top_k or window')
     section_weights=section_weights or {'facts':1.0,'issues':1.3,'reasoning':1.5,'result':1.1,
          'claims':0.8,'defense':0.85,'law':0.9,'procedure':0.6,'unclassified':0.4}
+    session=_source_session([doc]);parts=segment_judgment(doc)
     results=[];counts=Counter();all_hits=[]
-    for part in segment_judgment(doc):
+    for part in parts:
         hits=_keyword_positions(part['text'],terms,part['start'])
-        for hit in hits:counts[hit['term']]+=1
+        for hit in hits:
+            counts[hit['term']]+=1
+            hit['context_source']=session.locate(doc.doc_id,'body',hit['start'],hit['end'])
         all_hits+=hits
         if not hits:continue
         w=float(section_weights.get(part['section'],1.0))
@@ -201,21 +233,21 @@ def search_judgment(doc:Document,terms:Mapping[str,float],*,section_weights:Mapp
         score=w*sum(h['weight'] for h in hits)
         # 排序以控制权重为主；命中密度仅作为诊断信息，不反向消解人为调整。
         highlights=[{'term':h['term'],'start':h['start'],'end':h['end'],
-                     'context_start':max(part['start'],h['start']-window),
-                     'context_end':min(part['end'],h['end']+window),
-                     'context':doc.body[max(part['start'],h['start']-window):min(part['end'],h['end']+window)]} for h in hits]
+                     'context_start':part['start'],'context_end':part['end'],
+                     'context':part['text'],'context_source':h['context_source']} for h in hits]
         results.append({'doc_id':doc.doc_id,'section':part['section'],'heading':part['heading'],
            'start':part['start'],'end':part['end'],'score':round(score,4),
            'frequency':len(hits),'highlights':highlights,'text':part['text']})
     results.sort(key=lambda r:(-r['score'],-r['frequency'],r['start']))
     return {'doc_id':doc.doc_id,'ranked_sections':results[:top_k],
-       'navigation':[{'section':x['section'],'heading':x['heading'],'start':x['start'],'end':x['end']} for x in segment_judgment(doc)],
+       'navigation':[{'section':x['section'],'heading':x['heading'],'start':x['start'],'end':x['end'],'context_source':x['context_source']} for x in parts],
        'term_frequency':dict(counts),'keyword_map':all_hits,'keyword_position_bars':_position_bars(len(doc.body),all_hits,terms),
        'current_weights':dict(terms),
        'claim':'关键词热度是检索信息，不是法庭已认定事实'}
 
 def judgment_timeline(doc:Document)->list[dict]:
     """只抽取原文显式日期及原始区间；程序节点由文书区域标示，绝不虚构阶段。"""
+    session=_source_session([doc])
     dates=re.compile(r'(?<!\d)((?:19|20)\d{2})年(\d{1,2})月(\d{1,2})日')
     out=[]
     for sect in segment_judgment(doc):
@@ -224,16 +256,16 @@ def judgment_timeline(doc:Document)->list[dict]:
             except ValueError:continue
             out.append({'date':d,'date_text':m.group(0),'section':sect['section'],
                         'start':sect['start']+m.start(),'end':sect['start']+m.end(),
-                        'event_text':sect['text'][max(0,m.start()-35):min(len(sect['text']),m.end()+35)]})
+                        'event_text':sect['text'],'context_source':session.locate(doc.doc_id,'body',sect['start']+m.start(),sect['start']+m.end())})
     return sorted(out,key=lambda x:(x['date'],x['start']))
 
 def reverse_holding_trace(doc:Document,terms:Mapping[str,float])->dict:
     """结果→理由→查明→焦点，强制保留缺失环节，不从空白文本补造规则。"""
-    parts=segment_judgment(doc);by={}
+    session=_source_session([doc]);parts=segment_judgment(doc);by={}
     for p in parts:by.setdefault(p['section'],[]).append(p)
     order=('result','reasoning','facts','issues')
     return {'doc_id':doc.doc_id,'trace':[{'section':kind,'spans':[{'start':p['start'],'end':p['end'],
-        'highlights':_keyword_positions(p['text'],terms,p['start'])} for p in by.get(kind,[])]} for kind in order],
+        'context_source':p['context_source'],'highlights':[{**h,'context_source':session.locate(doc.doc_id,'body',h['start'],h['end'])} for h in _keyword_positions(p['text'],terms,p['start'])]} for p in by.get(kind,[])]} for kind in order],
       'missing_sections':[x for x in order if x not in by],
       'status':'原文定位路径，不等于已抽取完整裁判规则'}
 
@@ -284,16 +316,18 @@ QUESTION_BY_TAG = (
 )
 
 def _original_anchor(documents:list[Document], quote:str, doc_id:str|None=None)->dict|None:
+    session=_source_session(documents)
     if not quote:return None
     for doc in documents:
         if doc_id and doc.doc_id!=doc_id:continue
         start=doc.body.find(quote)
         if start>=0:return {'doc_id':doc.doc_id,'source_root':doc.source_root,
-            'start':start,'end':start+len(quote),'exact':quote}
+            'start':start,'end':start+len(quote),'exact':quote,'context_source':session.locate(doc.doc_id,'body',start,start+len(quote))}
     return None
 
 def generate_element_questions(case:dict, documents:list[Document])->list[dict]:
     """动态命题提问：默认直接检索原始完整陈述，而非仅返回一个关键词。"""
+    session=_source_session(documents)
     events=[e for e in case.get('events',[]) or [] if isinstance(e,dict)]
     actors=case.get('actors') or {}
     context=' '.join([str(case.get('claim') or case.get('protected_goal') or '')]+
@@ -317,7 +351,7 @@ def generate_element_questions(case:dict, documents:list[Document])->list[dict]:
                     if span not in registered:
                         candidates.append({'doc_id':d.doc_id,'source_root':d.source_root,
                            'start':span[1],'end':span[2],'exact':original,
-                           'matched_terms':matching,'source_role':'待核的原始陈述，并非法律事实认定'})
+                           'matched_terms':matching,'context_hits':[c for term,c in session.search(matching) if c['doc_id']==d.doc_id and offset<=c['start']<c['end']<=offset+len(original)],'source_role':'待核的原始陈述，并非法律事实认定'})
                         registered.add(span)
                 offset+=len(line)
         # 原文没有命中，不机械要求用户先补件；保留真正需要审查的要素命题。
@@ -910,6 +944,7 @@ def _syllogism_rule_check(case:dict, ledger:dict,graph:dict,documents:list[Docum
 
 def analyze_research_packet(case:dict,documents:list[Document])->dict:
     """统一研究包：不重跑民刑主引擎，只返回可供原治理入口复用的有来源片段与规则结果。"""
+    _source_session(documents)
     goal=str(case.get('claim') or case.get('protected_goal') or case.get('question') or '')
     if not goal.strip():raise ValueError('missing protected goal')
     qs=query_plan(goal,goal,expansion_terms=case.get('retrieval_expansions',[]))

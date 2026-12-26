@@ -43,7 +43,7 @@ class SubstantiveDelivery(unittest.TestCase):
 
     def test_no_police_guideline_or_dossier_as_gate(self):
         p=self.term['tier3_claimant_relief_and_structural_procedure']
-        self.assertEqual(p['supplementary_collection_only']['role'],'LOW_PRIORITY_NOT_A_TERMINAL_SUCCESS_REQUIREMENT')
+        self.assertEqual(p['supplementary_collection_only']['role'],'OPTIONAL_NONBLOCKING_EVIDENCE_COLLECTION')
         self.assertTrue(p['supplementary_collection_only']['never_a_police_guide'])
         self.assertEqual(p['structural_pressure_candidates'][0]['route'],'RESPONDENT_STATUTORY_BURDEN_AND_NO_PROOF_EFFECT')
 
