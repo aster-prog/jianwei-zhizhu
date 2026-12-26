@@ -63,6 +63,14 @@ Use a synthetic reproducer for bugs, cite the public primary source for rule cor
 
 Do the quote, contract and payment instructions name the same company? [See how AstraWei checks suppliers in China](https://astrawei.com/bespoke/verify-in-china/?utm_source=github&utm_medium=referral&utm_campaign=jianwei_v1151&utm_content=readme_verify).
 
+我把自己亲历案件时核对卷宗、梳理证据的经验整理成了这款插件，免费开源，分享给大家。
+
+一份旧契抄进三本簿册，能算三份证据吗？读读虚构连载[《城案未结》](https://astrawei.com/zh/culture/law-stories/?utm_source=github&utm_medium=referral&utm_campaign=jianwei_v1151&utm_content=readme_serial_zh)。
+
+I built this free, open-source plugin to share what I learned from reviewing case files and tracing evidence in cases I was personally involved in.
+
+If three registers copy the same deed, how many independent sources do you have? Read the fiction series [*The Unclosed City Case*](https://astrawei.com/culture/law-stories/?utm_source=github&utm_medium=referral&utm_campaign=jianwei_v1151&utm_content=readme_serial).
+
 Maintained by AstraWei Open Source (aster-prog) · [https://astrawei.com](https://astrawei.com/?utm_source=github&utm_medium=referral&utm_campaign=jianwei_v1151&utm_content=readme_maintainer)
 
 Released for free public use under the MIT License.
