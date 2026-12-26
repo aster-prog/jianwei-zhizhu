@@ -83,11 +83,10 @@ class StatutoryReverseZeroRoot(unittest.TestCase):
         case,result=synthetic()
         case['documents'].append({'doc_id':'IMAGE_NOT_READ','case_id':'TESTCASE_A',
                                   'mime_type':'image/png','file_uri':'opaque://example'})
-        law.attach(case,result)
-        all_leads=[a for r in result['legal_authority_universe']['per_event_element_proof_matrix']
-                   for a in r['unassigned_source_document_leads']]
-        self.assertNotIn('IMAGE_NOT_READ',{a['document_id'] for a in all_leads})
+        with self.assertRaisesRegex(ValueError,'MACHINE_CONTEXT_KEYWORD_GATE_CLOSED'):law.attach(case,result)
+        self.assertNotIn('legal_authority_universe',result)
         self.assertEqual(len(result['origin_master_action_ledger']['actions']),1)
+        self.assertIn('IMAGE_NOT_READ',law._machine.build(case['documents'])['source_occurrence_ids'])
 
     def test_tamper_lost_reverse_program_detected(self):
         _,result=self.setup_result()
@@ -119,11 +118,11 @@ class StatutoryReverseZeroRoot(unittest.TestCase):
     def test_unread_original_indexed_not_claimed_scanned(self):
         case,result=synthetic()
         case['documents'].append({'doc_id':'UNREAD_IMAGE','mime_type':'image/png','file_uri':'opaque://photo'})
-        law.attach(case,result)
-        row=result['legal_authority_universe']['all_received_source_reverse_inventory'][-1]
-        self.assertFalse(row['text_available'])
-        self.assertEqual(row['investigation_state'],'UNREAD_OR_NON_TEXT_CARRIER_REQUIRES_ORIGINAL_EXTRACTION')
-        self.assertIsNone(row['readable_text_sha256'])
+        with self.assertRaisesRegex(ValueError,'MACHINE_CONTEXT_KEYWORD_GATE_CLOSED'):law.attach(case,result)
+        row=law._machine.build(case['documents'])['sources'][-1]
+        self.assertEqual(row['doc_id'],'UNREAD_IMAGE')
+        self.assertIn('NO_READABLE_SUPPLIED_TEXT',row['blocking_issues'])
+        self.assertEqual(row['machine_fields'],[])
 
     def test_tampered_unmapped_document_inventory_rejected(self):
         _,result=self.setup_result()
