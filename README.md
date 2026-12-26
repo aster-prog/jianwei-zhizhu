@@ -43,6 +43,10 @@ python3 scripts/live_engine.py --input examples/synthetic-case.json --full --out
 JWZ_OFFICIAL_FETCH_MODE=OFFLINE_EXPLICIT python3 -m unittest discover -s tests -p 'test_*.py'
 ```
 
+原件 PDF 与图像适配依赖 PyMuPDF、Pillow；本仓库自有源码仍为 MIT，第三方依赖遵循其各自许可（PyMuPDF 为 AGPL-3.0 或商业许可）。Tesseract 及相应语言包可选；缺少时如实记录 OCR 不可用，不将候选文字当作已核原文。
+
+The native PDF and image adapters use PyMuPDF and Pillow. This repository’s own source remains MIT-licensed; dependencies retain their respective licenses (PyMuPDF: AGPL-3.0 or commercial license). Tesseract and relevant language packs are optional; unavailable OCR is reported, and OCR candidates are never treated as verified source text.
+
 ## 参与维护 / Contribute
 
 通过 [Issue 表单 / Issue forms](https://github.com/aster-prog/jianwei-zhizhu/issues/new/choose) 提交程序缺陷、规则勘误或功能建议。缺陷请给出最小合成输入，规则勘误请注明条款、效力日期和公开原始来源。公开反馈只使用合成材料或经脱敏的公开指导案例摘要。
