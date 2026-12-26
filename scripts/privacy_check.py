@@ -53,7 +53,7 @@ frozen = [
     metadata["longDescription"],
     metadata["capabilities"][0],
     metadata["defaultPrompt"],
-    "Maintained by AstraWei Open Source (aster-prog) · [https://astrawei.com](https://astrawei.com)\n\nReleased for free public use under the MIT License.",
+    "Maintained by AstraWei Open Source (aster-prog) · [https://astrawei.com](https://astrawei.com/?utm_source=github&utm_medium=referral&utm_campaign=jianwei_v115&utm_content=readme_maintainer)\n\nReleased for free public use under the MIT License.",
 ]
 for phrase in frozen:
     if phrase not in readme:
