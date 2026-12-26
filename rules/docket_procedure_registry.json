@@ -1,0 +1,2508 @@
+{
+  "version": "JWZ_DOCKET_ROUTE_REGISTRY_CANDIDATE_20261225",
+  "verified_at": "2026-12-25",
+  "code_scope": "2015 official table and checked supplements 2015-12-24, 2016-03-01, 2016-06-13, 2016-08-01; not claim complete later revisions",
+  "unknown_code_policy": "Exact entire type string only; unknown or historical code retained, no procedural inference.",
+  "law_scope": "Conditional routes use checked public version; actual action-time law, eligibility, evidence and decision dates must be verified.",
+  "sources": {
+    "number": {
+      "title": "法院案号编制规定",
+      "url": "https://www.court.gov.cn/zixun/xiangqing/14970.html",
+      "version": "2016-01-01施行",
+      "locator": "第1–3、7–10、15、17条",
+      "source_status": "OFFICIAL_PUBLIC_SOURCE_CHECKED_2026-12-25"
+    },
+    "codes": {
+      "title": "法院案件类型及代字标准",
+      "url": "https://www.court.gov.cn/zixun/xiangqing/16420.html",
+      "version": "2015-05-13标准，2016-01-01起实施",
+      "locator": "",
+      "source_status": "OFFICIAL_PUBLIC_SOURCE_CHECKED_2026-12-25"
+    },
+    "codes_2015_supp": {
+      "title": "代字标准修订事项",
+      "url": "https://www.court.gov.cn/fabu/xiangqing/16416.html",
+      "version": "截至2015-12-24",
+      "locator": "",
+      "source_status": "OFFICIAL_PUBLIC_SOURCE_CHECKED_2026-12-25"
+    },
+    "protection_order_codes": {
+      "title": "人身安全保护令代字",
+      "url": "https://www.court.gov.cn/fabu/xiangqing/16664.html",
+      "version": "2016-03-01施行",
+      "locator": "",
+      "source_status": "OFFICIAL_PUBLIC_SOURCE_CHECKED_2026-12-25"
+    },
+    "education_codes": {
+      "title": "安置教育案件代字",
+      "url": "https://www.court.gov.cn/fabu/xiangqing/22211.html",
+      "version": "2016-06-13通知",
+      "locator": "",
+      "source_status": "OFFICIAL_PUBLIC_SOURCE_CHECKED_2026-12-25"
+    },
+    "bankruptcy_codes": {
+      "title": "强制清算与破产代字",
+      "url": "https://pccz.court.gov.cn/pcajxxw/pcnews/newsxq?id=B1ABD1994B9F9FAF6E9DA80508D90803",
+      "version": "2016-08-01施行；先前已编号不变",
+      "locator": "",
+      "source_status": "OFFICIAL_PUBLIC_SOURCE_CHECKED_2026-12-25"
+    },
+    "constitution": {
+      "title": "中华人民共和国宪法",
+      "url": "https://www.court.gov.cn/zixun/xiangqing/87342.html",
+      "version": "2018修正",
+      "locator": "第33、41条（平等、申诉控告及依法赔偿）",
+      "source_status": "OFFICIAL_PUBLIC_SOURCE_CHECKED_2026-12-25"
+    },
+    "civil": {
+      "title": "中华人民共和国民事诉讼法",
+      "url": "https://ipc.court.gov.cn/zh-cn/news/view-6231.html",
+      "version": "2023修正，2024-01-01施行",
+      "locator": "第157、165、171–183、209–222条及执行编",
+      "source_status": "OFFICIAL_PUBLIC_SOURCE_CHECKED_2026-12-25"
+    },
+    "criminal": {
+      "title": "中华人民共和国刑事诉讼法",
+      "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_48b3b0c3f954448e996602a71fc6f878.html",
+      "version": "2018修正；2026修正草案非生效正文",
+      "locator": "第227–244、246–258条",
+      "source_status": "OFFICIAL_PUBLIC_SOURCE_CHECKED_2026-12-25"
+    },
+    "administrative": {
+      "title": "中华人民共和国行政诉讼法",
+      "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_ba3b20d736d14aeeb1ace665f0f51a21.html",
+      "version": "2017修正",
+      "locator": "第85–93条",
+      "source_status": "OFFICIAL_PUBLIC_SOURCE_CHECKED_2026-12-25"
+    },
+    "administrative_interpretation": {
+      "title": "最高人民法院行政诉讼法解释",
+      "url": "https://www.court.gov.cn/zixun/xiangqing/80342.html",
+      "version": "2018-02-08施行",
+      "locator": "第110条等",
+      "source_status": "OFFICIAL_PUBLIC_SOURCE_CHECKED_2026-12-25"
+    },
+    "compensation": {
+      "title": "中华人民共和国国家赔偿法",
+      "url": "https://www.stats.gov.cn/gk/tjfg/xgfxfg/202503/t20250306_1958899.html",
+      "version": "2012修正",
+      "locator": "第9–14、22–30、37–40条",
+      "source_status": "OFFICIAL_PUBLIC_SOURCE_CHECKED_2026-12-25"
+    },
+    "comp_supervision": {
+      "title": "国家赔偿监督程序规定",
+      "url": "https://www.court.gov.cn/zixun/xiangqing/41152.html",
+      "version": "法释〔2017〕9号，2017-05-01施行",
+      "locator": "第1–7、10–16、20–21条",
+      "source_status": "OFFICIAL_PUBLIC_SOURCE_CHECKED_2026-12-25"
+    },
+    "comp_committee": {
+      "title": "赔偿委员会审理国家赔偿案件程序规定",
+      "url": "https://www.court.gov.cn/zixun/xiangqing/2396.html",
+      "version": "2011-03-22施行",
+      "locator": "第2–4、10–13条",
+      "source_status": "OFFICIAL_PUBLIC_SOURCE_CHECKED_2026-12-25"
+    },
+    "comp_cross": {
+      "title": "国家赔偿案件质证程序规定",
+      "url": "https://www.court.gov.cn/zixun/xiangqing/5980.html",
+      "version": "2014-03-01施行",
+      "locator": "第2、4、6–7、9、11、13–14条",
+      "source_status": "OFFICIAL_PUBLIC_SOURCE_CHECKED_2026-12-25"
+    },
+    "criminal_comp": {
+      "title": "刑事赔偿案件适用法律若干问题解释",
+      "url": "https://www.court.gov.cn/zixun/xiangqing/16409.html",
+      "version": "2016-01-01施行",
+      "locator": "第4、22条",
+      "source_status": "OFFICIAL_PUBLIC_SOURCE_CHECKED_2026-12-25"
+    },
+    "noncriminal_comp": {
+      "title": "民事行政诉讼中司法赔偿案件解释",
+      "url": "https://www.court.gov.cn/zixun/xiangqing/25751.html",
+      "version": "2016-10-01施行",
+      "locator": "第1–5、19–20条",
+      "source_status": "OFFICIAL_PUBLIC_SOURCE_CHECKED_2026-12-25"
+    },
+    "administrative_comp": {
+      "title": "审理行政赔偿案件若干问题规定",
+      "url": "https://www.court.gov.cn/zixun/xiangqing/351941.html",
+      "version": "2022-05-01施行",
+      "locator": "第13–17条",
+      "source_status": "OFFICIAL_PUBLIC_SOURCE_CHECKED_2026-12-25"
+    },
+    "case_library": {
+      "title": "人民法院案例库",
+      "url": "https://rmfyalk.court.gov.cn/",
+      "version": "公开检索入口",
+      "locator": "检索字段需以当前网页可用条件为准",
+      "source_status": "OFFICIAL_PUBLIC_SOURCE_CHECKED_2026-12-25"
+    },
+    "comp_example_43": {
+      "title": "第43批指导性案例（国家赔偿）",
+      "url": "https://www.court.gov.cn/shenpan/xiangqing/450921.html",
+      "version": "官方案例发布",
+      "locator": "",
+      "source_status": "OFFICIAL_PUBLIC_SOURCE_CHECKED_2026-12-25"
+    },
+    "comp_example_116": {
+      "title": "指导案例116号",
+      "url": "https://www.court.gov.cn/shenpan/xiangqing/216781.html",
+      "version": "官方案例发布",
+      "locator": "",
+      "source_status": "OFFICIAL_PUBLIC_SOURCE_CHECKED_2026-12-25"
+    },
+    "comp_example_116_answer": {
+      "title": "最高法赔偿委员会答记者问",
+      "url": "https://www.court.gov.cn/zixun/xiangqing/104622.html",
+      "version": "官方案例说明",
+      "locator": "",
+      "source_status": "OFFICIAL_PUBLIC_SOURCE_CHECKED_2026-12-25"
+    }
+  },
+  "codes": {
+    "刑辖": {
+      "family": "JURISDICTION",
+      "stage": "刑事管辖",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "民辖": {
+      "family": "JURISDICTION",
+      "stage": "民事管辖",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "民辖终": {
+      "family": "JURISDICTION",
+      "stage": "民事管辖上诉",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "民辖监": {
+      "family": "JURISDICTION",
+      "stage": "民事管辖监督",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "行辖": {
+      "family": "JURISDICTION",
+      "stage": "行政管辖",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "行辖终": {
+      "family": "JURISDICTION",
+      "stage": "行政管辖上诉",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "赔辖": {
+      "family": "JURISDICTION",
+      "stage": "行政赔偿管辖",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "赔辖终": {
+      "family": "JURISDICTION",
+      "stage": "行政赔偿管辖上诉",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "刑初": {
+      "family": "CRIMINAL",
+      "stage": "刑事一审",
+      "source": "codes",
+      "effective_from": "2016-01-01",
+      "legacy_stage": "FIRST_INSTANCE"
+    },
+    "刑终": {
+      "family": "CRIMINAL",
+      "stage": "刑事二审",
+      "source": "codes",
+      "effective_from": "2016-01-01",
+      "legacy_stage": "SECOND_INSTANCE"
+    },
+    "刑监": {
+      "family": "CRIMINAL",
+      "stage": "刑事依职权再审审查",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "刑申": {
+      "family": "CRIMINAL",
+      "stage": "刑事申诉再审审查",
+      "source": "codes",
+      "effective_from": "2016-01-01",
+      "legacy_stage": "RETRIAL_REVIEW"
+    },
+    "刑抗": {
+      "family": "CRIMINAL",
+      "stage": "刑事抗诉再审审查",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "刑再": {
+      "family": "CRIMINAL",
+      "stage": "刑事再审",
+      "source": "codes",
+      "effective_from": "2016-01-01",
+      "legacy_stage": "RETRIAL"
+    },
+    "刑核": {
+      "family": "CRIMINAL",
+      "stage": "刑事复核",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "刑没": {
+      "family": "CRIMINAL_SPECIAL",
+      "stage": "申请没收违法所得",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "刑医": {
+      "family": "CRIMINAL_SPECIAL",
+      "stage": "申请强制医疗审查",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "刑医解": {
+      "family": "CRIMINAL_SPECIAL",
+      "stage": "解除强制医疗审查",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "刑医复": {
+      "family": "CRIMINAL_SPECIAL",
+      "stage": "强制医疗复议",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "刑医监": {
+      "family": "CRIMINAL_SPECIAL",
+      "stage": "强制医疗监督",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "刑止": {
+      "family": "CRIMINAL_SPECIAL",
+      "stage": "停止执行死刑审查",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "刑止调": {
+      "family": "CRIMINAL_SPECIAL",
+      "stage": "停止执行死刑调查",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "刑止核": {
+      "family": "CRIMINAL_SPECIAL",
+      "stage": "停止执行死刑调查审核",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "刑更": {
+      "family": "CRIMINAL_SPECIAL",
+      "stage": "刑罚与执行变更审查",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "刑更监": {
+      "family": "CRIMINAL_SPECIAL",
+      "stage": "刑罚与执行变更监督",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "刑更备": {
+      "family": "CRIMINAL_SPECIAL",
+      "stage": "刑罚与执行变更备案",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "刑他": {
+      "family": "CRIMINAL_SPECIAL",
+      "stage": "其他刑事",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "民初": {
+      "family": "CIVIL",
+      "stage": "民事一审",
+      "source": "codes",
+      "effective_from": "2016-01-01",
+      "legacy_stage": "FIRST_INSTANCE"
+    },
+    "民终": {
+      "family": "CIVIL",
+      "stage": "民事二审",
+      "source": "codes",
+      "effective_from": "2016-01-01",
+      "legacy_stage": "SECOND_INSTANCE"
+    },
+    "民监": {
+      "family": "CIVIL",
+      "stage": "民事依职权再审审查",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "民申": {
+      "family": "CIVIL",
+      "stage": "民事申请再审审查",
+      "source": "codes",
+      "effective_from": "2016-01-01",
+      "legacy_stage": "RETRIAL_REVIEW"
+    },
+    "民抗": {
+      "family": "CIVIL",
+      "stage": "民事抗诉再审审查",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "民再": {
+      "family": "CIVIL",
+      "stage": "民事再审",
+      "source": "codes",
+      "effective_from": "2016-01-01",
+      "legacy_stage": "RETRIAL"
+    },
+    "民撤": {
+      "family": "CIVIL_SPECIAL",
+      "stage": "第三人撤销之诉",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "民特": {
+      "family": "CIVIL_SPECIAL",
+      "stage": "民事特别程序",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "民特监": {
+      "family": "CIVIL_SPECIAL",
+      "stage": "民事特别程序监督",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "民催": {
+      "family": "CIVIL_SPECIAL",
+      "stage": "催告",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "民督": {
+      "family": "CIVIL_SPECIAL",
+      "stage": "支付令申请审查",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "民督监": {
+      "family": "CIVIL_SPECIAL",
+      "stage": "支付令监督",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "民他": {
+      "family": "CIVIL_SPECIAL",
+      "stage": "其他民事",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "民破": {
+      "family": "BANKRUPTCY_HISTORIC",
+      "stage": "旧破产类",
+      "source": "codes",
+      "effective_from": "2016-01-01",
+      "effective_to_new_filing": "2016-07-31",
+      "historic_preserved": true
+    },
+    "民算": {
+      "family": "BANKRUPTCY_HISTORIC",
+      "stage": "旧强制清算类",
+      "source": "codes",
+      "effective_from": "2016-01-01",
+      "effective_to_new_filing": "2016-07-31",
+      "historic_preserved": true
+    },
+    "行初": {
+      "family": "ADMINISTRATIVE",
+      "stage": "行政一审",
+      "source": "codes",
+      "effective_from": "2016-01-01",
+      "legacy_stage": "FIRST_INSTANCE"
+    },
+    "行终": {
+      "family": "ADMINISTRATIVE",
+      "stage": "行政二审",
+      "source": "codes",
+      "effective_from": "2016-01-01",
+      "legacy_stage": "SECOND_INSTANCE"
+    },
+    "行监": {
+      "family": "ADMINISTRATIVE",
+      "stage": "行政依职权再审审查",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "行申": {
+      "family": "ADMINISTRATIVE",
+      "stage": "行政申请再审审查",
+      "source": "codes",
+      "effective_from": "2016-01-01",
+      "legacy_stage": "RETRIAL_REVIEW"
+    },
+    "行抗": {
+      "family": "ADMINISTRATIVE",
+      "stage": "行政抗诉再审审查",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "行再": {
+      "family": "ADMINISTRATIVE",
+      "stage": "行政再审",
+      "source": "codes",
+      "effective_from": "2016-01-01",
+      "legacy_stage": "RETRIAL"
+    },
+    "行审": {
+      "family": "ADMINISTRATIVE_NONLIT",
+      "stage": "非诉行政行为申请执行审查",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "行审复": {
+      "family": "ADMINISTRATIVE_NONLIT",
+      "stage": "非诉行政行为申请执行审查复议",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "行他": {
+      "family": "ADMINISTRATIVE_NONLIT",
+      "stage": "其他行政",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "行赔初": {
+      "family": "ADMINISTRATIVE_COMP",
+      "stage": "行政赔偿一审",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "行赔终": {
+      "family": "ADMINISTRATIVE_COMP",
+      "stage": "行政赔偿二审",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "行赔监": {
+      "family": "ADMINISTRATIVE_COMP",
+      "stage": "行政赔偿依职权再审审查",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "行赔申": {
+      "family": "ADMINISTRATIVE_COMP",
+      "stage": "行政赔偿申请再审审查",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "行赔抗": {
+      "family": "ADMINISTRATIVE_COMP",
+      "stage": "行政赔偿抗诉再审审查",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "行赔再": {
+      "family": "ADMINISTRATIVE_COMP",
+      "stage": "行政赔偿再审",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "法赔": {
+      "family": "JUDICIAL_COMP",
+      "stage": "法院作为赔偿义务机关自赔",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "委赔": {
+      "family": "JUDICIAL_COMP",
+      "stage": "赔偿委员会审理赔偿",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "委赔监": {
+      "family": "JUDICIAL_COMP",
+      "stage": "司法赔偿监督审查",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "委赔提": {
+      "family": "JUDICIAL_COMP",
+      "stage": "司法赔偿监督上级赔委会重审",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "委赔再": {
+      "family": "JUDICIAL_COMP",
+      "stage": "司法赔偿监督本院赔委会重审",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "赔他": {
+      "family": "COMP_OTHER",
+      "stage": "其他赔偿",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "司救刑": {
+      "family": "JUDICIAL_RESCUE",
+      "stage": "刑事司法救助",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "司救民": {
+      "family": "JUDICIAL_RESCUE",
+      "stage": "民事司法救助",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "司救行": {
+      "family": "JUDICIAL_RESCUE",
+      "stage": "行政司法救助",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "司救赔": {
+      "family": "JUDICIAL_RESCUE",
+      "stage": "国家赔偿司法救助",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "司救执": {
+      "family": "JUDICIAL_RESCUE",
+      "stage": "执行司法救助",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "司救访": {
+      "family": "JUDICIAL_RESCUE",
+      "stage": "涉诉信访司法救助",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "司救他": {
+      "family": "JUDICIAL_RESCUE",
+      "stage": "其他司法救助",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "认台": {
+      "family": "INTERREGIONAL_ASSISTANCE",
+      "stage": "认可执行台湾地区裁判或仲裁审查",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "认港": {
+      "family": "INTERREGIONAL_ASSISTANCE",
+      "stage": "认可执行香港裁判或仲裁审查",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "认澳": {
+      "family": "INTERREGIONAL_ASSISTANCE",
+      "stage": "认可执行澳门裁判或仲裁审查",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "认复": {
+      "family": "INTERREGIONAL_ASSISTANCE",
+      "stage": "认可执行审查复议",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "认他": {
+      "family": "INTERREGIONAL_ASSISTANCE",
+      "stage": "认可执行其他审查",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "请台送": {
+      "family": "INTERREGIONAL_ASSISTANCE",
+      "stage": "请求台湾地区送达",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "请港送": {
+      "family": "INTERREGIONAL_ASSISTANCE",
+      "stage": "请求香港送达",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "请澳送": {
+      "family": "INTERREGIONAL_ASSISTANCE",
+      "stage": "请求澳门送达",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "台请送": {
+      "family": "INTERREGIONAL_ASSISTANCE",
+      "stage": "台湾请求或协助送达",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "港请送": {
+      "family": "INTERREGIONAL_ASSISTANCE",
+      "stage": "香港请求或协助送达",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "澳请送": {
+      "family": "INTERREGIONAL_ASSISTANCE",
+      "stage": "澳门请求或协助送达",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "请台调": {
+      "family": "INTERREGIONAL_ASSISTANCE",
+      "stage": "请求台湾调查取证",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "请港调": {
+      "family": "INTERREGIONAL_ASSISTANCE",
+      "stage": "请求香港调查取证",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "请澳调": {
+      "family": "INTERREGIONAL_ASSISTANCE",
+      "stage": "请求澳门调查取证",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "台请调": {
+      "family": "INTERREGIONAL_ASSISTANCE",
+      "stage": "台湾请求或协助调查取证",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "港请调": {
+      "family": "INTERREGIONAL_ASSISTANCE",
+      "stage": "香港请求或协助调查取证",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "澳请调": {
+      "family": "INTERREGIONAL_ASSISTANCE",
+      "stage": "澳门请求或协助调查取证",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "请移管": {
+      "family": "INTERREGIONAL_ASSISTANCE",
+      "stage": "接收台湾被判刑人",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "助移管": {
+      "family": "INTERREGIONAL_ASSISTANCE",
+      "stage": "向台湾移管被判刑人",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "请移赃": {
+      "family": "INTERREGIONAL_ASSISTANCE",
+      "stage": "接收台湾移交罪赃",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "助移赃": {
+      "family": "INTERREGIONAL_ASSISTANCE",
+      "stage": "向台湾移交罪赃",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "协外认": {
+      "family": "INTERNATIONAL_ASSISTANCE",
+      "stage": "承认执行外国裁判或仲裁审查",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "协他": {
+      "family": "INTERNATIONAL_ASSISTANCE",
+      "stage": "承认执行其他审查",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "协外送": {
+      "family": "INTERNATIONAL_ASSISTANCE",
+      "stage": "外国请求送达审查或送达",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "请外送": {
+      "family": "INTERNATIONAL_ASSISTANCE",
+      "stage": "请求外国送达",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "协外调": {
+      "family": "INTERNATIONAL_ASSISTANCE",
+      "stage": "外国请求调查取证审查或实施",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "请外调": {
+      "family": "INTERNATIONAL_ASSISTANCE",
+      "stage": "请求外国调查取证",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "请外移": {
+      "family": "INTERNATIONAL_ASSISTANCE",
+      "stage": "接收外国被判刑人",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "协外移": {
+      "family": "INTERNATIONAL_ASSISTANCE",
+      "stage": "向外国移管被判刑人",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "请外引": {
+      "family": "INTERNATIONAL_ASSISTANCE",
+      "stage": "请求外国引渡",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "协外引": {
+      "family": "INTERNATIONAL_ASSISTANCE",
+      "stage": "协助外国引渡",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "司惩": {
+      "family": "SANCTION",
+      "stage": "司法制裁审查",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "司惩复": {
+      "family": "SANCTION",
+      "stage": "司法制裁复议",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "财保": {
+      "family": "PRESERVATION",
+      "stage": "非诉财产保全审查",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "行保": {
+      "family": "PRESERVATION",
+      "stage": "非诉行为保全审查",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "行保复": {
+      "family": "PRESERVATION",
+      "stage": "非诉行为保全复议",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "证保": {
+      "family": "PRESERVATION",
+      "stage": "非诉证据保全审查",
+      "source": "codes",
+      "effective_from": "2016-01-01"
+    },
+    "执": {
+      "family": "ENFORCEMENT",
+      "stage": "首次执行",
+      "source": "codes",
+      "effective_from": "2016-01-01",
+      "legacy_stage": "ENFORCEMENT"
+    },
+    "执恢": {
+      "family": "ENFORCEMENT",
+      "stage": "恢复执行",
+      "source": "codes",
+      "effective_from": "2016-01-01",
+      "legacy_stage": "ENFORCEMENT"
+    },
+    "执保": {
+      "family": "ENFORCEMENT",
+      "stage": "财产保全执行",
+      "source": "codes",
+      "effective_from": "2016-01-01",
+      "legacy_stage": "ENFORCEMENT"
+    },
+    "执异": {
+      "family": "ENFORCEMENT",
+      "stage": "执行异议",
+      "source": "codes",
+      "effective_from": "2016-01-01",
+      "legacy_stage": "ENFORCEMENT"
+    },
+    "执复": {
+      "family": "ENFORCEMENT",
+      "stage": "执行复议",
+      "source": "codes",
+      "effective_from": "2016-01-01",
+      "legacy_stage": "ENFORCEMENT"
+    },
+    "执监": {
+      "family": "ENFORCEMENT",
+      "stage": "执行监督",
+      "source": "codes",
+      "effective_from": "2016-01-01",
+      "legacy_stage": "ENFORCEMENT"
+    },
+    "执协": {
+      "family": "ENFORCEMENT",
+      "stage": "执行协调",
+      "source": "codes",
+      "effective_from": "2016-01-01",
+      "legacy_stage": "ENFORCEMENT"
+    },
+    "执他": {
+      "family": "ENFORCEMENT",
+      "stage": "其他执行",
+      "source": "codes",
+      "effective_from": "2016-01-01",
+      "legacy_stage": "ENFORCEMENT"
+    },
+    "行赔他": {
+      "family": "ADMINISTRATIVE_COMP_SPECIAL",
+      "stage": "其他行政赔偿",
+      "source": "codes_2015_supp",
+      "effective_from": "2016-01-01"
+    },
+    "赔确监": {
+      "family": "HISTORIC_COMP_CONFIRM",
+      "stage": "赔偿确认申诉审查",
+      "source": "codes_2015_supp",
+      "effective_from": "2016-01-01"
+    },
+    "民保令": {
+      "family": "PROTECTION_ORDER",
+      "stage": "人身安全保护令申请审查",
+      "source": "protection_order_codes",
+      "effective_from": "2016-03-01"
+    },
+    "民保更": {
+      "family": "PROTECTION_ORDER",
+      "stage": "人身安全保护令变更",
+      "source": "protection_order_codes",
+      "effective_from": "2016-03-01"
+    },
+    "刑教": {
+      "family": "CRIMINAL_EDUCATION",
+      "stage": "安置教育申请审查",
+      "source": "education_codes",
+      "effective_from": "2016-06-13"
+    },
+    "刑教解": {
+      "family": "CRIMINAL_EDUCATION",
+      "stage": "解除安置教育审查",
+      "source": "education_codes",
+      "effective_from": "2016-06-13"
+    },
+    "刑教复": {
+      "family": "CRIMINAL_EDUCATION",
+      "stage": "安置教育复议",
+      "source": "education_codes",
+      "effective_from": "2016-06-13"
+    },
+    "刑教监": {
+      "family": "CRIMINAL_EDUCATION",
+      "stage": "安置教育监督",
+      "source": "education_codes",
+      "effective_from": "2016-06-13"
+    },
+    "清申": {
+      "family": "BANKRUPTCY",
+      "stage": "强制清算申请审查",
+      "source": "bankruptcy_codes",
+      "effective_from": "2016-08-01"
+    },
+    "破申": {
+      "family": "BANKRUPTCY",
+      "stage": "破产申请审查",
+      "source": "bankruptcy_codes",
+      "effective_from": "2016-08-01"
+    },
+    "清终": {
+      "family": "BANKRUPTCY",
+      "stage": "强制清算上诉",
+      "source": "bankruptcy_codes",
+      "effective_from": "2016-08-01"
+    },
+    "破终": {
+      "family": "BANKRUPTCY",
+      "stage": "破产上诉",
+      "source": "bankruptcy_codes",
+      "effective_from": "2016-08-01"
+    },
+    "清监": {
+      "family": "BANKRUPTCY",
+      "stage": "强制清算监督",
+      "source": "bankruptcy_codes",
+      "effective_from": "2016-08-01"
+    },
+    "破监": {
+      "family": "BANKRUPTCY",
+      "stage": "破产监督",
+      "source": "bankruptcy_codes",
+      "effective_from": "2016-08-01"
+    },
+    "强清": {
+      "family": "BANKRUPTCY",
+      "stage": "强制清算",
+      "source": "bankruptcy_codes",
+      "effective_from": "2016-08-01"
+    },
+    "破": {
+      "family": "BANKRUPTCY",
+      "stage": "破产清算重整和解",
+      "source": "bankruptcy_codes",
+      "effective_from": "2016-08-01"
+    }
+  },
+  "families": {
+    "JUDICIAL_COMP": {
+      "virtual_nodes": {
+        "COMP_REQUEST": "向实际赔偿义务机关先行申请",
+        "OTHER_AGENCY_RECONSIDERATION": "非人民法院义务机关上一级机关复议",
+        "COMMITTEE_EFFECTIVE": "赔委会生效决定",
+        "INTERNAL_SUPERVISION": "法院院长或上级法院依法监督",
+        "PROCURATORIAL_REVIEW": "有权检察机关重新审查意见",
+        "SUPERVISION_REJECTED": "监督申诉驳回或不受理",
+        "REMAND_ACCEPTANCE": "撤销错误不予受理或驳回并指令原赔委会审理",
+        "REHEARD_DECISION": "重审决定（结果另核）",
+        "PAYMENT_REVIEW": "生效决定/文书后赔偿履行与付款核验",
+        "PROCURATORIAL_DIRECT_REHEARING": "检察意见后赔委会决定直接重审（承办法院核验）"
+      },
+      "edges": [
+        {
+          "from": "COMP_REQUEST",
+          "to": "法赔",
+          "condition": "人民法院依法属于赔偿义务机关；先申请，非刑事司法赔偿另核原程序终结及例外",
+          "authority_refs": [
+            "compensation",
+            "noncriminal_comp"
+          ],
+          "evidence_required": [
+            "法院职权原件",
+            "请求人资格",
+            "侵害行为与损害",
+            "原程序终结或例外",
+            "申请收讫"
+          ],
+          "statutory_clock": {
+            "trigger": "赔偿申请实际收到",
+            "nominal_period": "一般2个月作出决定；决定后10日送达或书面通知",
+            "exceptions_to_check": "国家赔偿法第23条；审限扣除及具体程序须核原件",
+            "date_computed": false
+          }
+        },
+        {
+          "from": "COMP_REQUEST",
+          "to": "OTHER_AGENCY_RECONSIDERATION",
+          "condition": "对非人民法院义务机关决定有异议或逾期；不得套用法院直接委赔路径",
+          "authority_refs": [
+            "compensation",
+            "criminal_comp"
+          ],
+          "evidence_required": [
+            "赔偿义务机关类型",
+            "收讫记录",
+            "决定与送达",
+            "期限告知"
+          ],
+          "statutory_clock": {
+            "trigger": "决定作出或法定决定期限届满",
+            "nominal_period": "30日申请复议",
+            "exceptions_to_check": "刑事赔偿解释第4条；未告知复议权核收到决定后二年例外",
+            "date_computed": false
+          }
+        },
+        {
+          "from": "OTHER_AGENCY_RECONSIDERATION",
+          "to": "委赔",
+          "condition": "复议机关逾期或对复议决定有异议；向复议机关所在地同级法院赔委会申请",
+          "authority_refs": [
+            "compensation",
+            "criminal_comp",
+            "comp_committee"
+          ],
+          "evidence_required": [
+            "复议收讫",
+            "复议决定或期限届满记录",
+            "送达与期限告知",
+            "受理机关"
+          ],
+          "statutory_clock": {
+            "trigger": "收到复议决定或复议期限届满",
+            "nominal_period": "30日申请赔委会；复议一般2个月",
+            "exceptions_to_check": "未依法告知的例外按刑事赔偿解释第4条另核",
+            "date_computed": false
+          }
+        },
+        {
+          "from": "法赔",
+          "to": "委赔",
+          "condition": "法院自赔决定不予赔偿、方式项目数额有异议或法定期限届满未决定；符合条件向上一级法院赔委会申请，无复议中间层",
+          "authority_refs": [
+            "compensation",
+            "criminal_comp",
+            "comp_committee"
+          ],
+          "evidence_required": [
+            "法赔申请收讫",
+            "赔偿决定或期限届满",
+            "告知与送达",
+            "赔委会申请原件",
+            "上一级机构"
+          ],
+          "statutory_clock": {
+            "trigger": "自赔决定作出或法定期限届满",
+            "nominal_period": "30日申请赔委会",
+            "exceptions_to_check": "刑事赔偿解释第4条、22条；未告知权利时核适用二年例外，不能只按案号起算或断言失权",
+            "date_computed": false
+          }
+        },
+        {
+          "from": "法赔",
+          "to": "PAYMENT_REVIEW",
+          "condition": "赔偿决定实际产生法律效力且有履行依据；无争议路径亦可能终结",
+          "authority_refs": [
+            "compensation",
+            "criminal_comp"
+          ],
+          "evidence_required": [
+            "决定原件",
+            "法定申请期间及告知送达",
+            "生效与付款凭证"
+          ]
+        },
+        {
+          "from": "委赔",
+          "to": "COMMITTEE_EFFECTIVE",
+          "condition": "赔委会依法作出赔偿决定，核原决定内容和有效状态；案号不证明已作决定",
+          "authority_refs": [
+            "compensation",
+            "comp_committee",
+            "comp_cross"
+          ],
+          "evidence_required": [
+            "受理通知",
+            "双方材料",
+            "质证或书面审理记录",
+            "决定原件"
+          ],
+          "statutory_clock": {
+            "trigger": "赔委会收到赔偿申请",
+            "nominal_period": "一般3个月；重大复杂疑难经院长批准可延长3个月",
+            "exceptions_to_check": "国家赔偿法第28–29条；程序及期间扣除待核",
+            "date_computed": false
+          }
+        },
+        {
+          "from": "COMMITTEE_EFFECTIVE",
+          "to": "委赔监",
+          "condition": "赔偿请求人或义务机关认为生效决定确有错误，向上一级赔委会申诉；主体、材料、层级与不予受理事由分别核对",
+          "authority_refs": [
+            "compensation",
+            "comp_supervision"
+          ],
+          "evidence_required": [
+            "生效赔偿委员会决定",
+            "申诉资格",
+            "法定事由",
+            "材料及受理",
+            "既往驳回或最高法决定等"
+          ],
+          "statutory_clock": {
+            "trigger": "收到符合要求的申诉材料及受理",
+            "nominal_period": "立案条件满足7日；审查一般3个月、至迟6个月，特殊经院长批准延长",
+            "exceptions_to_check": "监督规定6、7、10条；依法不受理情形包括此前逾期绕行、重复申诉等；申诉不停止生效决定执行",
+            "date_computed": false
+          }
+        },
+        {
+          "from": "COMMITTEE_EFFECTIVE",
+          "to": "INTERNAL_SUPERVISION",
+          "condition": "本院院长发现违法经审委会决定，或上级法院依法直接审理/指令重审；并非必须先当事人申诉",
+          "authority_refs": [
+            "comp_supervision",
+            "compensation"
+          ],
+          "evidence_required": [
+            "生效决定",
+            "监督事由",
+            "院长/审委会决定或上级指令原件"
+          ]
+        },
+        {
+          "from": "COMMITTEE_EFFECTIVE",
+          "to": "PROCURATORIAL_REVIEW",
+          "condition": "有权检察院发现生效赔委会决定违法，向同级法院赔委会提出重新审查意见",
+          "authority_refs": [
+            "comp_supervision",
+            "compensation"
+          ],
+          "evidence_required": [
+            "生效决定",
+            "检察权限",
+            "书面重新审查意见"
+          ]
+        },
+        {
+          "from": "COMMITTEE_EFFECTIVE",
+          "to": "PAYMENT_REVIEW",
+          "condition": "生效赔偿决定需执行；有申诉不当然停止",
+          "authority_refs": [
+            "compensation",
+            "comp_supervision"
+          ],
+          "evidence_required": [
+            "生效决定",
+            "付款申请",
+            "中止决定（如有）",
+            "支付记录"
+          ]
+        },
+        {
+          "from": "委赔监",
+          "to": "委赔提",
+          "condition": "申诉重新审理事由及条件成立，上级赔委会决定直接审理；与指令原审重审为替代路径",
+          "authority_refs": [
+            "comp_supervision"
+          ],
+          "evidence_required": [
+            "监督立案",
+            "第11条再审事由证据",
+            "第13条直接审理决定"
+          ]
+        },
+        {
+          "from": "委赔监",
+          "to": "委赔再",
+          "condition": "申诉重新审理事由及条件成立，决定指令原审法院赔委会重审；不得假定必须先委赔提",
+          "authority_refs": [
+            "comp_supervision"
+          ],
+          "evidence_required": [
+            "监督立案",
+            "第11条再审事由证据",
+            "第13条指令原审决定"
+          ]
+        },
+        {
+          "from": "委赔监",
+          "to": "SUPERVISION_REJECTED",
+          "condition": "申诉事由不成立、申诉条件不符或法定不予受理；区别不受理与实体驳回",
+          "authority_refs": [
+            "comp_supervision"
+          ],
+          "evidence_required": [
+            "申诉材料",
+            "受理审查或书面驳回",
+            "送达"
+          ]
+        },
+        {
+          "from": "委赔监",
+          "to": "REMAND_ACCEPTANCE",
+          "condition": "原决定不予受理或驳回赔偿申请错误，撤销该决定并指令原赔委会依法审理",
+          "authority_refs": [
+            "comp_supervision"
+          ],
+          "evidence_required": [
+            "原不予受理/驳回决定",
+            "撤销及指令审理原件"
+          ]
+        },
+        {
+          "from": "REMAND_ACCEPTANCE",
+          "to": "委赔",
+          "condition": "原赔委会接到依法审理指令；具体立案代字仍以原件为准",
+          "authority_refs": [
+            "comp_supervision"
+          ],
+          "evidence_required": [
+            "指令原件",
+            "原赔委会实际受理登记"
+          ]
+        },
+        {
+          "from": "INTERNAL_SUPERVISION",
+          "to": "委赔提",
+          "condition": "上级法院依法决定直接审理",
+          "authority_refs": [
+            "comp_supervision"
+          ],
+          "evidence_required": [
+            "原生效决定",
+            "上级直接审理决定"
+          ]
+        },
+        {
+          "from": "INTERNAL_SUPERVISION",
+          "to": "委赔再",
+          "condition": "本院或上级依法决定/指令本院或原审赔委会重审",
+          "authority_refs": [
+            "comp_supervision"
+          ],
+          "evidence_required": [
+            "原生效决定",
+            "院长经审委会决定或上级指令"
+          ]
+        },
+        {
+          "from": "PROCURATORIAL_REVIEW",
+          "to": "PROCURATORIAL_DIRECT_REHEARING",
+          "condition": "有权检察机关提出重新审查意见，同级赔委会依法决定直接审理；承办法院实际层级另核",
+          "authority_refs": [
+            "comp_supervision"
+          ],
+          "evidence_required": [
+            "检察意见原件",
+            "同级赔委会直接审理决定",
+            "承办法院实际层级"
+          ]
+        },
+        {
+          "from": "委赔提",
+          "to": "REHEARD_DECISION",
+          "condition": "依法重审形成决定，维持、纠正瑕疵后维持、撤销变更另作等依第21条分别处理",
+          "authority_refs": [
+            "comp_supervision"
+          ],
+          "evidence_required": [
+            "重审决定",
+            "实际审理及证据",
+            "裁判结果及送达"
+          ],
+          "statutory_clock": {
+            "trigger": "依法决定重审及受理时点核实",
+            "nominal_period": "重审2个月",
+            "exceptions_to_check": "监督规定第16–21条；中止等依原记录核",
+            "date_computed": false
+          }
+        },
+        {
+          "from": "委赔再",
+          "to": "REHEARD_DECISION",
+          "condition": "依法重审并形成决定；与委赔提为并列替代路径",
+          "authority_refs": [
+            "comp_supervision"
+          ],
+          "evidence_required": [
+            "原审重新指定审判人员",
+            "重审记录",
+            "决定及送达"
+          ],
+          "statutory_clock": {
+            "trigger": "依法决定重审及受理时点核实",
+            "nominal_period": "重审2个月",
+            "exceptions_to_check": "监督规定第16–21条",
+            "date_computed": false
+          }
+        },
+        {
+          "from": "REHEARD_DECISION",
+          "to": "PAYMENT_REVIEW",
+          "condition": "依法生效且需履行的结果，按原件验明赔偿决定或其他终局效果",
+          "authority_refs": [
+            "compensation",
+            "comp_supervision"
+          ],
+          "evidence_required": [
+            "重审决定及效力",
+            "实际执行或支付凭证"
+          ]
+        },
+        {
+          "from": "PROCURATORIAL_DIRECT_REHEARING",
+          "to": "委赔提",
+          "condition": "重审法院确系原审上级的赔委会；立案代字仍须原件确认",
+          "authority_refs": [
+            "comp_supervision"
+          ],
+          "evidence_required": [
+            "检察意见原件",
+            "同级赔委会直接审理决定",
+            "承办法院实际层级"
+          ]
+        },
+        {
+          "from": "PROCURATORIAL_DIRECT_REHEARING",
+          "to": "委赔再",
+          "condition": "依法直接重审的是原审本院赔委会；立案代字仍须原件确认",
+          "authority_refs": [
+            "comp_supervision"
+          ],
+          "evidence_required": [
+            "检察意见原件",
+            "同级赔委会直接审理决定",
+            "承办法院实际层级"
+          ]
+        }
+      ],
+      "authority_source_ids": [
+        "compensation",
+        "comp_supervision",
+        "comp_committee",
+        "comp_cross",
+        "criminal_comp",
+        "noncriminal_comp"
+      ],
+      "official_case_source_ids": [
+        "comp_example_43",
+        "comp_example_116",
+        "comp_example_116_answer"
+      ]
+    },
+    "CIVIL": {
+      "virtual_nodes": {
+        "EFFECTIVE_JUDGMENT": "实际生效裁判（尚需证明）",
+        "REVIEW_NOT_GRANTED": "审查不获准（非实体定论）"
+      },
+      "edges": [
+        {
+          "from": "民初",
+          "to": "民终",
+          "condition": "具备法定上诉主体且为可上诉未生效一审裁判，依法及时提出；不自动从案号推定可上诉",
+          "authority_refs": [
+            "civil"
+          ],
+          "evidence_required": [
+            "一审裁判原文",
+            "法定可上诉条件",
+            "送达或取得记录",
+            "上诉或抗诉收讫"
+          ],
+          "statutory_clock": {
+            "trigger": "一审向当事人送达",
+            "nominal_period": "判决15日；可诉裁定10日",
+            "exceptions_to_check": "民诉第157、165、171条；小额等一审终审和不可上诉裁定排除",
+            "date_computed": false
+          }
+        },
+        {
+          "from": "民初",
+          "to": "EFFECTIVE_JUDGMENT",
+          "condition": "一审依法终审或法定上诉期届满等实际达到生效条件；保留原件审查",
+          "authority_refs": [
+            "civil"
+          ],
+          "evidence_required": [
+            "裁判种类",
+            "送达或生效证明",
+            "法定例外与期限"
+          ]
+        },
+        {
+          "from": "民终",
+          "to": "民初",
+          "condition": "二审依法撤销发回重审，有原裁判/移卷/承办记录；不生成实际案号",
+          "authority_refs": [
+            "civil"
+          ],
+          "evidence_required": [
+            "二审裁判原件",
+            "发回及承办法院受理"
+          ]
+        },
+        {
+          "from": "民终",
+          "to": "EFFECTIVE_JUDGMENT",
+          "condition": "二审作出终局裁判；不是发回重审的程序状况",
+          "authority_refs": [
+            "civil"
+          ],
+          "evidence_required": [
+            "第二审裁判原件",
+            "法定效力和具体结果"
+          ]
+        },
+        {
+          "from": "EFFECTIVE_JUDGMENT",
+          "to": "民申",
+          "condition": "适格当事人申请/申诉再审并具有法定事由；实际期限、管辖和已提出记录待核",
+          "authority_refs": [
+            "civil"
+          ],
+          "evidence_required": [
+            "生效裁判",
+            "主体资格",
+            "法定事由及证据",
+            "申请或申诉收讫"
+          ],
+          "statutory_clock": {
+            "trigger": "生效裁判；特殊法定事由从知或应知",
+            "nominal_period": "申请再审通常6个月",
+            "exceptions_to_check": "民诉第210–216条",
+            "date_computed": false
+          }
+        },
+        {
+          "from": "EFFECTIVE_JUDGMENT",
+          "to": "民监",
+          "condition": "有权法院依法依职权再审审查，须核院长、审委会或上级决定",
+          "authority_refs": [
+            "civil"
+          ],
+          "evidence_required": [
+            "生效裁判",
+            "法定事由",
+            "实际依职权决定"
+          ]
+        },
+        {
+          "from": "EFFECTIVE_JUDGMENT",
+          "to": "民抗",
+          "condition": "有权人民检察院依法对该生效裁判提出抗诉；审级和条件待核",
+          "authority_refs": [
+            "civil"
+          ],
+          "evidence_required": [
+            "生效裁判",
+            "有权抗诉机关",
+            "抗诉书"
+          ]
+        },
+        {
+          "from": "民申",
+          "to": "民再",
+          "condition": "申请/申诉审查符合条件，经有权法院决定再审；并非提出即再审",
+          "authority_refs": [
+            "civil"
+          ],
+          "evidence_required": [
+            "审查决定",
+            "实际再审受理"
+          ]
+        },
+        {
+          "from": "民监",
+          "to": "民再",
+          "condition": "依法决定提审、指令再审或本院再审",
+          "authority_refs": [
+            "civil"
+          ],
+          "evidence_required": [
+            "依职权再审裁定或决定",
+            "受理"
+          ]
+        },
+        {
+          "from": "民抗",
+          "to": "民再",
+          "condition": "有权机关依法抗诉且法院作出再审决定",
+          "authority_refs": [
+            "civil"
+          ],
+          "evidence_required": [
+            "抗诉书",
+            "再审裁定或决定"
+          ]
+        },
+        {
+          "from": "民申",
+          "to": "REVIEW_NOT_GRANTED",
+          "condition": "再审审查不符合条件或被驳回；其他合法救济入口按具体法规定独立核查",
+          "authority_refs": [
+            "civil"
+          ],
+          "evidence_required": [
+            "审查裁判",
+            "送达",
+            "是否存在法定例外/监督入口"
+          ]
+        },
+        {
+          "from": "民再",
+          "to": "民终",
+          "condition": "再审适用一审程序且依法可上诉或抗诉（仅适用相应案件及条件）",
+          "authority_refs": [
+            "civil"
+          ],
+          "evidence_required": [
+            "原生效裁判审级",
+            "再审裁判",
+            "上诉或抗诉原件"
+          ],
+          "statutory_clock": {
+            "trigger": "一审向当事人送达",
+            "nominal_period": "判决15日；可诉裁定10日",
+            "exceptions_to_check": "民诉第157、165、171条；小额等一审终审和不可上诉裁定排除",
+            "date_computed": false
+          }
+        },
+        {
+          "from": "民再",
+          "to": "EFFECTIVE_JUDGMENT",
+          "condition": "再审适用终审程序或达到生效条件；不自动推定再审成功",
+          "authority_refs": [
+            "civil"
+          ],
+          "evidence_required": [
+            "原审级或提审决定",
+            "重审结果与效力"
+          ]
+        }
+      ],
+      "authority_source_ids": [
+        "civil"
+      ],
+      "official_case_source_ids": []
+    },
+    "CRIMINAL": {
+      "virtual_nodes": {
+        "EFFECTIVE_JUDGMENT": "实际生效裁判（尚需证明）",
+        "REVIEW_NOT_GRANTED": "审查不获准（非实体定论）"
+      },
+      "edges": [
+        {
+          "from": "刑初",
+          "to": "刑终",
+          "condition": "具备法定上诉主体且为可上诉未生效一审裁判，依法及时提出；不自动从案号推定可上诉",
+          "authority_refs": [
+            "criminal"
+          ],
+          "evidence_required": [
+            "一审裁判原文",
+            "法定可上诉条件",
+            "送达或取得记录",
+            "上诉或抗诉收讫"
+          ],
+          "statutory_clock": {
+            "trigger": "收到判决/裁定的第二日起",
+            "nominal_period": "判决10日；裁定5日",
+            "exceptions_to_check": "刑诉第227–230条；适格主体及检察抗诉独立核对",
+            "date_computed": false
+          }
+        },
+        {
+          "from": "刑初",
+          "to": "EFFECTIVE_JUDGMENT",
+          "condition": "一审依法终审或法定上诉期届满等实际达到生效条件；保留原件审查",
+          "authority_refs": [
+            "criminal"
+          ],
+          "evidence_required": [
+            "裁判种类",
+            "送达或生效证明",
+            "法定例外与期限"
+          ]
+        },
+        {
+          "from": "刑终",
+          "to": "刑初",
+          "condition": "二审依法撤销发回重审，有原裁判/移卷/承办记录；不生成实际案号",
+          "authority_refs": [
+            "criminal"
+          ],
+          "evidence_required": [
+            "二审裁判原件",
+            "发回及承办法院受理"
+          ]
+        },
+        {
+          "from": "刑终",
+          "to": "EFFECTIVE_JUDGMENT",
+          "condition": "二审作出终局裁判；不是发回重审的程序状况",
+          "authority_refs": [
+            "criminal"
+          ],
+          "evidence_required": [
+            "第二审裁判原件",
+            "法定效力和具体结果"
+          ]
+        },
+        {
+          "from": "EFFECTIVE_JUDGMENT",
+          "to": "刑申",
+          "condition": "适格当事人申请/申诉再审并具有法定事由；实际期限、管辖和已提出记录待核",
+          "authority_refs": [
+            "criminal"
+          ],
+          "evidence_required": [
+            "生效裁判",
+            "主体资格",
+            "法定事由及证据",
+            "申请或申诉收讫"
+          ],
+          "statutory_clock": {
+            "trigger": "已生效判决裁定及申诉资格",
+            "nominal_period": "依刑诉第252–258条，不套民事6个月",
+            "exceptions_to_check": "申诉不停止判决裁定执行；具体法定事由及受理条件",
+            "date_computed": false
+          }
+        },
+        {
+          "from": "EFFECTIVE_JUDGMENT",
+          "to": "刑监",
+          "condition": "有权法院依法依职权再审审查，须核院长、审委会或上级决定",
+          "authority_refs": [
+            "criminal"
+          ],
+          "evidence_required": [
+            "生效裁判",
+            "法定事由",
+            "实际依职权决定"
+          ]
+        },
+        {
+          "from": "EFFECTIVE_JUDGMENT",
+          "to": "刑抗",
+          "condition": "有权人民检察院依法对该生效裁判提出抗诉；审级和条件待核",
+          "authority_refs": [
+            "criminal"
+          ],
+          "evidence_required": [
+            "生效裁判",
+            "有权抗诉机关",
+            "抗诉书"
+          ]
+        },
+        {
+          "from": "刑申",
+          "to": "刑再",
+          "condition": "申请/申诉审查符合条件，经有权法院决定再审；并非提出即再审",
+          "authority_refs": [
+            "criminal"
+          ],
+          "evidence_required": [
+            "审查决定",
+            "实际再审受理"
+          ]
+        },
+        {
+          "from": "刑监",
+          "to": "刑再",
+          "condition": "依法决定提审、指令再审或本院再审",
+          "authority_refs": [
+            "criminal"
+          ],
+          "evidence_required": [
+            "依职权再审裁定或决定",
+            "受理"
+          ]
+        },
+        {
+          "from": "刑抗",
+          "to": "刑再",
+          "condition": "有权机关依法抗诉且法院作出再审决定",
+          "authority_refs": [
+            "criminal"
+          ],
+          "evidence_required": [
+            "抗诉书",
+            "再审裁定或决定"
+          ]
+        },
+        {
+          "from": "刑申",
+          "to": "REVIEW_NOT_GRANTED",
+          "condition": "再审审查不符合条件或被驳回；其他合法救济入口按具体法规定独立核查",
+          "authority_refs": [
+            "criminal"
+          ],
+          "evidence_required": [
+            "审查裁判",
+            "送达",
+            "是否存在法定例外/监督入口"
+          ]
+        },
+        {
+          "from": "刑再",
+          "to": "刑终",
+          "condition": "再审适用一审程序且依法可上诉或抗诉（仅适用相应案件及条件）",
+          "authority_refs": [
+            "criminal"
+          ],
+          "evidence_required": [
+            "原生效裁判审级",
+            "再审裁判",
+            "上诉或抗诉原件"
+          ],
+          "statutory_clock": {
+            "trigger": "收到判决/裁定的第二日起",
+            "nominal_period": "判决10日；裁定5日",
+            "exceptions_to_check": "刑诉第227–230条；适格主体及检察抗诉独立核对",
+            "date_computed": false
+          }
+        },
+        {
+          "from": "刑再",
+          "to": "EFFECTIVE_JUDGMENT",
+          "condition": "再审适用终审程序或达到生效条件；不自动推定再审成功",
+          "authority_refs": [
+            "criminal"
+          ],
+          "evidence_required": [
+            "原审级或提审决定",
+            "重审结果与效力"
+          ]
+        },
+        {
+          "from": "刑初",
+          "to": "刑核",
+          "condition": "属于依法应复核的特定裁判类型，不是所有刑事一审",
+          "authority_refs": [
+            "criminal"
+          ],
+          "evidence_required": [
+            "原裁判类型",
+            "依法报核/复核文件"
+          ]
+        },
+        {
+          "from": "刑终",
+          "to": "刑核",
+          "condition": "属于依法应复核的特定裁判类型",
+          "authority_refs": [
+            "criminal"
+          ],
+          "evidence_required": [
+            "终审裁判种类",
+            "报核原件"
+          ]
+        },
+        {
+          "from": "刑核",
+          "to": "EFFECTIVE_JUDGMENT",
+          "condition": "具体复核裁判结果及效力依原件核对，不以案号推定核准",
+          "authority_refs": [
+            "criminal"
+          ],
+          "evidence_required": [
+            "复核结果原件",
+            "法律效力"
+          ]
+        }
+      ],
+      "authority_source_ids": [
+        "criminal"
+      ],
+      "official_case_source_ids": []
+    },
+    "ADMINISTRATIVE": {
+      "virtual_nodes": {
+        "EFFECTIVE_JUDGMENT": "实际生效裁判（尚需证明）",
+        "REVIEW_NOT_GRANTED": "审查不获准（非实体定论）"
+      },
+      "edges": [
+        {
+          "from": "行初",
+          "to": "行终",
+          "condition": "具备法定上诉主体且为可上诉未生效一审裁判，依法及时提出；不自动从案号推定可上诉",
+          "authority_refs": [
+            "administrative",
+            "administrative_interpretation"
+          ],
+          "evidence_required": [
+            "一审裁判原文",
+            "法定可上诉条件",
+            "送达或取得记录",
+            "上诉或抗诉收讫"
+          ],
+          "statutory_clock": {
+            "trigger": "一审裁判送达",
+            "nominal_period": "判决15日；裁定10日",
+            "exceptions_to_check": "行政诉讼法第85条",
+            "date_computed": false
+          }
+        },
+        {
+          "from": "行初",
+          "to": "EFFECTIVE_JUDGMENT",
+          "condition": "一审依法终审或法定上诉期届满等实际达到生效条件；保留原件审查",
+          "authority_refs": [
+            "administrative",
+            "administrative_interpretation"
+          ],
+          "evidence_required": [
+            "裁判种类",
+            "送达或生效证明",
+            "法定例外与期限"
+          ]
+        },
+        {
+          "from": "行终",
+          "to": "行初",
+          "condition": "二审依法撤销发回重审，有原裁判/移卷/承办记录；不生成实际案号",
+          "authority_refs": [
+            "administrative",
+            "administrative_interpretation"
+          ],
+          "evidence_required": [
+            "二审裁判原件",
+            "发回及承办法院受理"
+          ]
+        },
+        {
+          "from": "行终",
+          "to": "EFFECTIVE_JUDGMENT",
+          "condition": "二审作出终局裁判；不是发回重审的程序状况",
+          "authority_refs": [
+            "administrative",
+            "administrative_interpretation"
+          ],
+          "evidence_required": [
+            "第二审裁判原件",
+            "法定效力和具体结果"
+          ]
+        },
+        {
+          "from": "EFFECTIVE_JUDGMENT",
+          "to": "行申",
+          "condition": "适格当事人申请/申诉再审并具有法定事由；实际期限、管辖和已提出记录待核",
+          "authority_refs": [
+            "administrative",
+            "administrative_interpretation"
+          ],
+          "evidence_required": [
+            "生效裁判",
+            "主体资格",
+            "法定事由及证据",
+            "申请或申诉收讫"
+          ],
+          "statutory_clock": {
+            "trigger": "裁判生效；特殊事由从知或应知",
+            "nominal_period": "申请再审通常6个月",
+            "exceptions_to_check": "行政诉讼法解释第110条",
+            "date_computed": false
+          }
+        },
+        {
+          "from": "EFFECTIVE_JUDGMENT",
+          "to": "行监",
+          "condition": "有权法院依法依职权再审审查，须核院长、审委会或上级决定",
+          "authority_refs": [
+            "administrative",
+            "administrative_interpretation"
+          ],
+          "evidence_required": [
+            "生效裁判",
+            "法定事由",
+            "实际依职权决定"
+          ]
+        },
+        {
+          "from": "EFFECTIVE_JUDGMENT",
+          "to": "行抗",
+          "condition": "有权人民检察院依法对该生效裁判提出抗诉；审级和条件待核",
+          "authority_refs": [
+            "administrative",
+            "administrative_interpretation"
+          ],
+          "evidence_required": [
+            "生效裁判",
+            "有权抗诉机关",
+            "抗诉书"
+          ]
+        },
+        {
+          "from": "行申",
+          "to": "行再",
+          "condition": "申请/申诉审查符合条件，经有权法院决定再审；并非提出即再审",
+          "authority_refs": [
+            "administrative",
+            "administrative_interpretation"
+          ],
+          "evidence_required": [
+            "审查决定",
+            "实际再审受理"
+          ]
+        },
+        {
+          "from": "行监",
+          "to": "行再",
+          "condition": "依法决定提审、指令再审或本院再审",
+          "authority_refs": [
+            "administrative",
+            "administrative_interpretation"
+          ],
+          "evidence_required": [
+            "依职权再审裁定或决定",
+            "受理"
+          ]
+        },
+        {
+          "from": "行抗",
+          "to": "行再",
+          "condition": "有权机关依法抗诉且法院作出再审决定",
+          "authority_refs": [
+            "administrative",
+            "administrative_interpretation"
+          ],
+          "evidence_required": [
+            "抗诉书",
+            "再审裁定或决定"
+          ]
+        },
+        {
+          "from": "行申",
+          "to": "REVIEW_NOT_GRANTED",
+          "condition": "再审审查不符合条件或被驳回；其他合法救济入口按具体法规定独立核查",
+          "authority_refs": [
+            "administrative",
+            "administrative_interpretation"
+          ],
+          "evidence_required": [
+            "审查裁判",
+            "送达",
+            "是否存在法定例外/监督入口"
+          ]
+        },
+        {
+          "from": "行再",
+          "to": "行终",
+          "condition": "再审适用一审程序且依法可上诉或抗诉（仅适用相应案件及条件）",
+          "authority_refs": [
+            "administrative",
+            "administrative_interpretation"
+          ],
+          "evidence_required": [
+            "原生效裁判审级",
+            "再审裁判",
+            "上诉或抗诉原件"
+          ],
+          "statutory_clock": {
+            "trigger": "一审裁判送达",
+            "nominal_period": "判决15日；裁定10日",
+            "exceptions_to_check": "行政诉讼法第85条",
+            "date_computed": false
+          }
+        },
+        {
+          "from": "行再",
+          "to": "EFFECTIVE_JUDGMENT",
+          "condition": "再审适用终审程序或达到生效条件；不自动推定再审成功",
+          "authority_refs": [
+            "administrative",
+            "administrative_interpretation"
+          ],
+          "evidence_required": [
+            "原审级或提审决定",
+            "重审结果与效力"
+          ]
+        }
+      ],
+      "authority_source_ids": [
+        "administrative",
+        "administrative_interpretation"
+      ],
+      "official_case_source_ids": []
+    },
+    "ADMINISTRATIVE_COMP": {
+      "virtual_nodes": {
+        "EFFECTIVE_JUDGMENT": "实际生效裁判（尚需证明）",
+        "REVIEW_NOT_GRANTED": "审查不获准（非实体定论）",
+        "ADMIN_COMP_REQUEST": "行政赔偿义务机关/复议/一并诉讼入口"
+      },
+      "edges": [
+        {
+          "from": "ADMIN_COMP_REQUEST",
+          "to": "行赔初",
+          "condition": "先向行政赔偿义务机关请求、行政复议或行政诉讼中一并请求；单诉及确认违法条件另核，绝非司法赔偿委赔",
+          "authority_refs": [
+            "compensation",
+            "administrative_comp"
+          ],
+          "evidence_required": [
+            "行政侵害原件",
+            "赔偿申请或复议/起诉",
+            "行政赔偿决定及期间",
+            "法定独立起诉条件"
+          ],
+          "statutory_clock": {
+            "trigger": "收讫申请/决定/复议送达等，按实际路径分别核",
+            "nominal_period": "义务机关一般2个月决定；单诉等期限依国家赔偿法第14条及2022规定第13–17条",
+            "exceptions_to_check": "不得混同赔偿委员会30日；未告知期限等例外核原法",
+            "date_computed": false
+          }
+        },
+        {
+          "from": "行赔初",
+          "to": "行赔终",
+          "condition": "具备法定上诉主体且为可上诉未生效一审裁判，依法及时提出；不自动从案号推定可上诉",
+          "authority_refs": [
+            "administrative",
+            "administrative_interpretation",
+            "compensation",
+            "administrative_comp"
+          ],
+          "evidence_required": [
+            "一审裁判原文",
+            "法定可上诉条件",
+            "送达或取得记录",
+            "上诉或抗诉收讫"
+          ],
+          "statutory_clock": {
+            "trigger": "一审裁判送达",
+            "nominal_period": "判决15日；裁定10日",
+            "exceptions_to_check": "行政诉讼法第85条；行政赔偿不同于司法赔偿",
+            "date_computed": false
+          }
+        },
+        {
+          "from": "行赔初",
+          "to": "EFFECTIVE_JUDGMENT",
+          "condition": "一审依法终审或法定上诉期届满等实际达到生效条件；保留原件审查",
+          "authority_refs": [
+            "administrative",
+            "administrative_interpretation",
+            "compensation",
+            "administrative_comp"
+          ],
+          "evidence_required": [
+            "裁判种类",
+            "送达或生效证明",
+            "法定例外与期限"
+          ]
+        },
+        {
+          "from": "行赔终",
+          "to": "行赔初",
+          "condition": "二审依法撤销发回重审，有原裁判/移卷/承办记录；不生成实际案号",
+          "authority_refs": [
+            "administrative",
+            "administrative_interpretation",
+            "compensation",
+            "administrative_comp"
+          ],
+          "evidence_required": [
+            "二审裁判原件",
+            "发回及承办法院受理"
+          ]
+        },
+        {
+          "from": "行赔终",
+          "to": "EFFECTIVE_JUDGMENT",
+          "condition": "二审作出终局裁判；不是发回重审的程序状况",
+          "authority_refs": [
+            "administrative",
+            "administrative_interpretation",
+            "compensation",
+            "administrative_comp"
+          ],
+          "evidence_required": [
+            "第二审裁判原件",
+            "法定效力和具体结果"
+          ]
+        },
+        {
+          "from": "EFFECTIVE_JUDGMENT",
+          "to": "行赔申",
+          "condition": "适格当事人申请/申诉再审并具有法定事由；实际期限、管辖和已提出记录待核",
+          "authority_refs": [
+            "administrative",
+            "administrative_interpretation",
+            "compensation",
+            "administrative_comp"
+          ],
+          "evidence_required": [
+            "生效裁判",
+            "主体资格",
+            "法定事由及证据",
+            "申请或申诉收讫"
+          ],
+          "statutory_clock": {
+            "trigger": "裁判生效；特殊事由从知或应知",
+            "nominal_period": "申请再审通常6个月",
+            "exceptions_to_check": "行政诉讼法解释第110条及行政赔偿具体规则",
+            "date_computed": false
+          }
+        },
+        {
+          "from": "EFFECTIVE_JUDGMENT",
+          "to": "行赔监",
+          "condition": "有权法院依法依职权再审审查，须核院长、审委会或上级决定",
+          "authority_refs": [
+            "administrative",
+            "administrative_interpretation",
+            "compensation",
+            "administrative_comp"
+          ],
+          "evidence_required": [
+            "生效裁判",
+            "法定事由",
+            "实际依职权决定"
+          ]
+        },
+        {
+          "from": "EFFECTIVE_JUDGMENT",
+          "to": "行赔抗",
+          "condition": "有权人民检察院依法对该生效裁判提出抗诉；审级和条件待核",
+          "authority_refs": [
+            "administrative",
+            "administrative_interpretation",
+            "compensation",
+            "administrative_comp"
+          ],
+          "evidence_required": [
+            "生效裁判",
+            "有权抗诉机关",
+            "抗诉书"
+          ]
+        },
+        {
+          "from": "行赔申",
+          "to": "行赔再",
+          "condition": "申请/申诉审查符合条件，经有权法院决定再审；并非提出即再审",
+          "authority_refs": [
+            "administrative",
+            "administrative_interpretation",
+            "compensation",
+            "administrative_comp"
+          ],
+          "evidence_required": [
+            "审查决定",
+            "实际再审受理"
+          ]
+        },
+        {
+          "from": "行赔监",
+          "to": "行赔再",
+          "condition": "依法决定提审、指令再审或本院再审",
+          "authority_refs": [
+            "administrative",
+            "administrative_interpretation",
+            "compensation",
+            "administrative_comp"
+          ],
+          "evidence_required": [
+            "依职权再审裁定或决定",
+            "受理"
+          ]
+        },
+        {
+          "from": "行赔抗",
+          "to": "行赔再",
+          "condition": "有权机关依法抗诉且法院作出再审决定",
+          "authority_refs": [
+            "administrative",
+            "administrative_interpretation",
+            "compensation",
+            "administrative_comp"
+          ],
+          "evidence_required": [
+            "抗诉书",
+            "再审裁定或决定"
+          ]
+        },
+        {
+          "from": "行赔申",
+          "to": "REVIEW_NOT_GRANTED",
+          "condition": "再审审查不符合条件或被驳回；其他合法救济入口按具体法规定独立核查",
+          "authority_refs": [
+            "administrative",
+            "administrative_interpretation",
+            "compensation",
+            "administrative_comp"
+          ],
+          "evidence_required": [
+            "审查裁判",
+            "送达",
+            "是否存在法定例外/监督入口"
+          ]
+        },
+        {
+          "from": "行赔再",
+          "to": "行赔终",
+          "condition": "再审适用一审程序且依法可上诉或抗诉（仅适用相应案件及条件）",
+          "authority_refs": [
+            "administrative",
+            "administrative_interpretation",
+            "compensation",
+            "administrative_comp"
+          ],
+          "evidence_required": [
+            "原生效裁判审级",
+            "再审裁判",
+            "上诉或抗诉原件"
+          ],
+          "statutory_clock": {
+            "trigger": "一审裁判送达",
+            "nominal_period": "判决15日；裁定10日",
+            "exceptions_to_check": "行政诉讼法第85条；行政赔偿不同于司法赔偿",
+            "date_computed": false
+          }
+        },
+        {
+          "from": "行赔再",
+          "to": "EFFECTIVE_JUDGMENT",
+          "condition": "再审适用终审程序或达到生效条件；不自动推定再审成功",
+          "authority_refs": [
+            "administrative",
+            "administrative_interpretation",
+            "compensation",
+            "administrative_comp"
+          ],
+          "evidence_required": [
+            "原审级或提审决定",
+            "重审结果与效力"
+          ]
+        }
+      ],
+      "authority_source_ids": [
+        "administrative",
+        "administrative_interpretation",
+        "compensation",
+        "administrative_comp"
+      ],
+      "official_case_source_ids": []
+    },
+    "BANKRUPTCY": {
+      "virtual_nodes": {},
+      "edges": [
+        {
+          "from": "清申",
+          "to": "强清",
+          "condition": "法院依法受理强制清算申请；具体程序按原件核对",
+          "authority_refs": [
+            "bankruptcy_codes"
+          ],
+          "evidence_required": [
+            "申请审查裁定",
+            "受理登记"
+          ]
+        },
+        {
+          "from": "破申",
+          "to": "破",
+          "condition": "法院依法受理破产申请；核清算、重整、和解实际程序",
+          "authority_refs": [
+            "bankruptcy_codes"
+          ],
+          "evidence_required": [
+            "申请审查裁定",
+            "受理登记"
+          ]
+        },
+        {
+          "from": "清申",
+          "to": "清终",
+          "condition": "不予受理或驳回申请等依法可对其裁定提起上诉",
+          "authority_refs": [
+            "bankruptcy_codes"
+          ],
+          "evidence_required": [
+            "不予受理或驳回裁定",
+            "上诉原件"
+          ]
+        },
+        {
+          "from": "破申",
+          "to": "破终",
+          "condition": "不予受理或驳回申请等依法可对其裁定提起上诉",
+          "authority_refs": [
+            "bankruptcy_codes"
+          ],
+          "evidence_required": [
+            "不予受理或驳回裁定",
+            "上诉原件"
+          ]
+        },
+        {
+          "from": "清终",
+          "to": "清监",
+          "condition": "具备监督受理条件，非必经阶段",
+          "authority_refs": [
+            "bankruptcy_codes"
+          ],
+          "evidence_required": [
+            "终局或被监督裁定",
+            "监督原件"
+          ]
+        },
+        {
+          "from": "破终",
+          "to": "破监",
+          "condition": "具备监督受理条件，非必经阶段",
+          "authority_refs": [
+            "bankruptcy_codes"
+          ],
+          "evidence_required": [
+            "终局或被监督裁定",
+            "监督原件"
+          ]
+        }
+      ],
+      "authority_source_ids": [
+        "bankruptcy_codes",
+        "civil"
+      ],
+      "official_case_source_ids": []
+    },
+    "JURISDICTION": {
+      "virtual_nodes": {},
+      "edges": [],
+      "authority_source_ids": [
+        "civil",
+        "criminal",
+        "administrative",
+        "compensation"
+      ],
+      "official_case_source_ids": []
+    },
+    "CRIMINAL_SPECIAL": {
+      "virtual_nodes": {},
+      "edges": [],
+      "authority_source_ids": [
+        "criminal"
+      ],
+      "official_case_source_ids": []
+    },
+    "CIVIL_SPECIAL": {
+      "virtual_nodes": {},
+      "edges": [],
+      "authority_source_ids": [
+        "civil"
+      ],
+      "official_case_source_ids": []
+    },
+    "BANKRUPTCY_HISTORIC": {
+      "virtual_nodes": {},
+      "edges": [],
+      "authority_source_ids": [
+        "bankruptcy_codes"
+      ],
+      "official_case_source_ids": []
+    },
+    "ADMINISTRATIVE_NONLIT": {
+      "virtual_nodes": {},
+      "edges": [],
+      "authority_source_ids": [
+        "administrative",
+        "administrative_interpretation"
+      ],
+      "official_case_source_ids": []
+    },
+    "ADMINISTRATIVE_COMP_SPECIAL": {
+      "virtual_nodes": {},
+      "edges": [],
+      "authority_source_ids": [
+        "compensation",
+        "administrative",
+        "administrative_comp"
+      ],
+      "official_case_source_ids": []
+    },
+    "COMP_OTHER": {
+      "virtual_nodes": {},
+      "edges": [],
+      "authority_source_ids": [
+        "compensation"
+      ],
+      "official_case_source_ids": []
+    },
+    "HISTORIC_COMP_CONFIRM": {
+      "virtual_nodes": {},
+      "edges": [],
+      "authority_source_ids": [
+        "compensation",
+        "codes_2015_supp"
+      ],
+      "official_case_source_ids": []
+    },
+    "JUDICIAL_RESCUE": {
+      "virtual_nodes": {},
+      "edges": [],
+      "authority_source_ids": [
+        "compensation",
+        "codes"
+      ],
+      "official_case_source_ids": []
+    },
+    "INTERREGIONAL_ASSISTANCE": {
+      "virtual_nodes": {},
+      "edges": [],
+      "authority_source_ids": [
+        "civil",
+        "criminal",
+        "codes"
+      ],
+      "official_case_source_ids": []
+    },
+    "INTERNATIONAL_ASSISTANCE": {
+      "virtual_nodes": {},
+      "edges": [],
+      "authority_source_ids": [
+        "civil",
+        "criminal",
+        "codes"
+      ],
+      "official_case_source_ids": []
+    },
+    "SANCTION": {
+      "virtual_nodes": {},
+      "edges": [],
+      "authority_source_ids": [
+        "civil",
+        "criminal",
+        "administrative"
+      ],
+      "official_case_source_ids": []
+    },
+    "PRESERVATION": {
+      "virtual_nodes": {},
+      "edges": [],
+      "authority_source_ids": [
+        "civil",
+        "administrative"
+      ],
+      "official_case_source_ids": []
+    },
+    "ENFORCEMENT": {
+      "virtual_nodes": {},
+      "edges": [],
+      "authority_source_ids": [
+        "civil",
+        "administrative"
+      ],
+      "official_case_source_ids": []
+    },
+    "PROTECTION_ORDER": {
+      "virtual_nodes": {},
+      "edges": [],
+      "authority_source_ids": [
+        "protection_order_codes",
+        "civil"
+      ],
+      "official_case_source_ids": []
+    },
+    "CRIMINAL_EDUCATION": {
+      "virtual_nodes": {},
+      "edges": [],
+      "authority_source_ids": [
+        "education_codes",
+        "criminal"
+      ],
+      "official_case_source_ids": []
+    }
+  },
+  "case_library_query_fields": [
+    "case_number",
+    "case_type_code",
+    "court_code",
+    "court_level_candidate",
+    "case_family",
+    "procedural_stage_candidate",
+    "actual_cause_of_action",
+    "dispositive_issue",
+    "law_version_at_act",
+    "decision_type",
+    "verified_decisive_facts"
+  ],
+  "case_examples_policy": "Official sources illustrate route conditions; not case-specific precedent matching or database execution."
+}

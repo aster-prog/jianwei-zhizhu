@@ -765,7 +765,7 @@
   "law_source_tree": {
     "tree_id": "PRC_CONSTITUTION_ROOT_WITH_DISTINCT_HKSAR_AND_PARTY_SYSTEMS_V1130",
     "constitution_root": "PRC_CONSTITUTION",
-    "node_count": 22,
+    "node_count": 23,
     "nodes": [
       {
         "node_id": "PRC_CONSTITUTION",
@@ -1008,6 +1008,17 @@
         "effect_rule": "NOT_EQUIVALENT_TO_STATUTE",
         "source_status": "OFFICIAL_ENTRY_VERIFIED_FULL_TEXT_NOT_INGESTED",
         "version_check": "MATCH_EVENT_DATE_AND_OFFICIAL_ORIGINAL"
+      },
+      {
+        "node_id": "PRC_CASE_RESEARCH",
+        "parent_id": "PRC_CONSTITUTION",
+        "title_zh": "官方案例、裁判及说明研究入口（不是制定法条文）",
+        "jurisdiction": "MAINLAND",
+        "authority_class": "CASE_RESEARCH_NOT_LEGISLATION",
+        "official_index": "https://rmfyalk.court.gov.cn/",
+        "effect_rule": "CASE_GUIDANCE_AND_PRECEDENT_EFFECT_SEPARATELY_VERIFIED",
+        "source_status": "OFFICIAL_ENTRY_VERIFIED_FULL_TEXT_NOT_INGESTED",
+        "version_check": "看案号、发布日期、撤销及后续效力，不能代替法律原文"
       }
     ],
     "indexed_instruments": [
@@ -1292,12 +1303,14 @@
       },
       {
         "instrument_id": "INST:032",
-        "node_id": "PRC_ADMIN_REG",
-        "title_zh": "中华人民共和国监察法实施条例",
+        "node_id": "PRC_SUPERVISION_REG",
+        "title_zh": "中华人民共和国监察法实施条例（旧索引别名，统一归国家监察法规）",
         "official_lookup": "https://xzfg.moj.gov.cn/",
         "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
         "temporal_validity": "VERIFY_PER_ACT",
-        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "canonical_instrument_id": "INST:034",
+        "duplicate_same_norm_alias_only": true
       },
       {
         "instrument_id": "INST:033",
@@ -1414,7 +1427,10 @@
         "official_lookup": "https://www.mod.gov.cn/gfbw/fgwx/flfg/index.html",
         "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
         "temporal_validity": "VERIFY_PER_ACT",
-        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "canonical_instrument_id": "INST:025",
+        "duplicate_same_norm_alias_only": true,
+        "military_specialized_cross_index": true
       },
       {
         "instrument_id": "INST:046",
@@ -1423,7 +1439,10 @@
         "official_lookup": "https://www.mod.gov.cn/gfbw/fgwx/flfg/index.html",
         "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
         "temporal_validity": "VERIFY_PER_ACT",
-        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "canonical_instrument_id": "INST:026",
+        "duplicate_same_norm_alias_only": true,
+        "military_specialized_cross_index": true
       },
       {
         "instrument_id": "INST:047",
@@ -1550,6 +1569,542 @@
         "article_text_status": "SEARCH_AT_OFFICIAL_ENTRY_NOT_PREINGESTED",
         "temporal_validity": "VERIFY_PER_ACT",
         "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION"
+      },
+      {
+        "instrument_id": "NEW:ADMIN_PROCEDURE_INTERPRETATION",
+        "node_id": "PRC_JUDICIAL_INTERPRETATION",
+        "title_zh": "最高人民法院关于适用《中华人民共和国行政诉讼法》的解释",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/fabu/xiangqing/80342.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:ADMIN_RECONSIDER_REG_2026",
+        "node_id": "PRC_ADMIN_REG",
+        "title_zh": "中华人民共和国行政复议法实施条例",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://flk.npc.gov.cn/",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:BRIBERY_2016",
+        "node_id": "PRC_JUDICIAL_INTERPRETATION",
+        "title_zh": "最高人民法院、最高人民检察院关于办理贪污贿赂刑事案件适用法律若干问题的解释",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/fabu.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:BRIBERY_2026",
+        "node_id": "PRC_JUDICIAL_INTERPRETATION",
+        "title_zh": "最高人民法院、最高人民检察院关于办理贪污贿赂刑事案件适用法律若干问题的解释（二）",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/fabu.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:CIVIL_EVIDENCE_RULES",
+        "node_id": "PRC_JUDICIAL_INTERPRETATION",
+        "title_zh": "最高人民法院关于民事诉讼证据的若干规定",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/zixun/xiangqing/212721.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:CIVIL_GENERAL_2022",
+        "node_id": "PRC_JUDICIAL_INTERPRETATION",
+        "title_zh": "最高人民法院关于适用《中华人民共和国民法典》总则编若干问题的解释",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/fabu.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:CIVIL_TIME_2020",
+        "node_id": "PRC_JUDICIAL_INTERPRETATION",
+        "title_zh": "最高人民法院关于适用《中华人民共和国民法典》时间效力的若干规定",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/fabu.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:CIVIL_TORT_2024",
+        "node_id": "PRC_JUDICIAL_INTERPRETATION",
+        "title_zh": "最高人民法院关于适用《中华人民共和国民法典》侵权责任编的解释（一）",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/fabu.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:COMPANY_TIME_2024",
+        "node_id": "PRC_JUDICIAL_INTERPRETATION",
+        "title_zh": "最高人民法院关于适用《中华人民共和国公司法》时间效力的若干规定",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/fabu.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:COMP_CIVIL_ADMIN_2016",
+        "node_id": "PRC_JUDICIAL_INTERPRETATION",
+        "title_zh": "最高人民法院关于审理民事、行政诉讼中司法赔偿案件适用法律若干问题的解释",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/fabu.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:COMP_COMMITTEE_2011",
+        "node_id": "PRC_JUDICIAL_INTERPRETATION",
+        "title_zh": "最高人民法院关于人民法院赔偿委员会审理国家赔偿案件程序的规定",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/fabu.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:COMP_QUALIFICATION_2014",
+        "node_id": "PRC_JUDICIAL_INTERPRETATION",
+        "title_zh": "最高人民法院关于人民法院赔偿委员会适用质证程序审理国家赔偿案件的规定",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/fabu.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:COURT_EXECUTION_OBJECTION",
+        "node_id": "PRC_JUDICIAL_INTERPRETATION",
+        "title_zh": "最高人民法院关于人民法院办理执行异议和复议案件若干问题的规定",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/fabu/xiangqing/282661.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:COURT_EXECUTION_SUPERVISION_2023",
+        "node_id": "PRC_COURT_JUDICIAL_RULES",
+        "title_zh": "最高人民法院关于办理申请执行监督案件若干问题的意见",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/fabu/xiangqing/387551.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:COURT_ONLINE_OPERATION",
+        "node_id": "PRC_COURT_JUDICIAL_RULES",
+        "title_zh": "人民法院在线运行规则",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/fabu/xiangqing/346471.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:CRIMINAL_AMENDMENT_11",
+        "node_id": "PRC_NATIONAL_LAW",
+        "title_zh": "中华人民共和国刑法修正案（十一）",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://flk.npc.gov.cn/",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:CRIMINAL_AMENDMENT_12",
+        "node_id": "PRC_NATIONAL_LAW",
+        "title_zh": "中华人民共和国刑法修正案（十二）",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://flk.npc.gov.cn/",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:CRIMINAL_AMENDMENT_9",
+        "node_id": "PRC_NATIONAL_LAW",
+        "title_zh": "中华人民共和国刑法修正案（九）",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://flk.npc.gov.cn/",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:CRIMINAL_NPC_ART313_2002",
+        "node_id": "PRC_LAW_INTERPRETATION",
+        "title_zh": "全国人民代表大会常务委员会关于《中华人民共和国刑法》第三百一十三条的解释",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://flk.npc.gov.cn/",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:CRIMINAL_PROCEDURE_INTERPRETATION",
+        "node_id": "PRC_JUDICIAL_INTERPRETATION",
+        "title_zh": "最高人民法院关于适用《中华人民共和国刑事诉讼法》的解释",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/zixun/xiangqing/286491.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:CRIMINAL_TIME_9",
+        "node_id": "PRC_JUDICIAL_INTERPRETATION",
+        "title_zh": "最高人民法院关于《中华人民共和国刑法修正案（九）》时间效力问题的解释",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/fabu.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:CRIMINAL_UNIT_ART30_2014",
+        "node_id": "PRC_LAW_INTERPRETATION",
+        "title_zh": "全国人民代表大会常务委员会关于《中华人民共和国刑法》第三十条的解释",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://flk.npc.gov.cn/",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:DUTY_CRIME_2013",
+        "node_id": "PRC_JUDICIAL_INTERPRETATION",
+        "title_zh": "最高人民法院、最高人民检察院关于办理渎职刑事案件适用法律若干问题的解释（一）",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/fabu.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:ECONOMIC_CRIME_CIVIL_2020",
+        "node_id": "PRC_JUDICIAL_INTERPRETATION",
+        "title_zh": "最高人民法院关于在审理经济纠纷案件中涉及经济犯罪嫌疑若干问题的规定",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/fabu.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:FRAUD_INTERPRETATION_2011",
+        "node_id": "PRC_JUDICIAL_INTERPRETATION",
+        "title_zh": "最高人民法院、最高人民检察院关于办理诈骗刑事案件具体应用法律若干问题的解释",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/fabu.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:JOINT_CIVIL_EXECUTION_SUPERVISION",
+        "node_id": "PRC_COURT_JUDICIAL_RULES",
+        "title_zh": "最高人民法院、最高人民检察院关于民事执行活动法律监督若干问题的规定",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.spp.gov.cn/zdgz/201612/t20161220_176175.shtml",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:LEGACY_ADMINISTRATIVE_COMP",
+        "node_id": "PRC_JUDICIAL_INTERPRETATION",
+        "title_zh": "审理行政赔偿案件若干问题规定",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/zixun/xiangqing/351941.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:LEGACY_ARCHIVE_2013",
+        "node_id": "PRC_COURT_JUDICIAL_RULES",
+        "title_zh": "法〔2013〕283号：诉讼档案管理办法及立卷规范",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/zixun/xiangqing/480761.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:LEGACY_ARCHIVE_2013_TRANSFER",
+        "node_id": "PRC_COURT_JUDICIAL_RULES",
+        "title_zh": "最高法院诉讼档案移送表样式",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/susongyangshi/xiangqing/676.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:LEGACY_ARCHIVE_2020",
+        "node_id": "PRC_COURT_JUDICIAL_RULES",
+        "title_zh": "法〔2020〕274号：诉讼卷宗材料排列规定",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.ftcourt.gov.cn/xwzx/fygg/qtgg/content/post_1659165.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:LEGACY_ARCHIVE_2025",
+        "node_id": "PRC_COURT_JUDICIAL_RULES",
+        "title_zh": "2025年案件诉讼文书材料归档排列顺序",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/jianshe/xiangqing/472261.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:LEGACY_ARCHIVE_2025_NUMBER",
+        "node_id": "PRC_COURT_JUDICIAL_RULES",
+        "title_zh": "法办〔2025〕134号及法〔2013〕283号官方引用",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.ftcourt.gov.cn/xwzx/fygg/qtgg/content/post_1986707.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:LEGACY_ARCHIVE_LAW",
+        "node_id": "PRC_NATIONAL_LAW",
+        "title_zh": "中华人民共和国档案法",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.saac.gov.cn/daj/falv/202006/79ca4f151fde470c996bec0d50601505.shtml",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:LEGACY_BANKRUPTCY_CODES",
+        "node_id": "PRC_COURT_JUDICIAL_RULES",
+        "title_zh": "强制清算与破产代字",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://pccz.court.gov.cn/pcajxxw/pcnews/newsxq?id=B1ABD1994B9F9FAF6E9DA80508D90803",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:LEGACY_CASE_LIBRARY",
+        "node_id": "PRC_CASE_RESEARCH",
+        "title_zh": "人民法院案例库",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://rmfyalk.court.gov.cn/",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:LEGACY_CIVIL_ACCESS",
+        "node_id": "PRC_JUDICIAL_INTERPRETATION",
+        "title_zh": "诉讼代理人查阅民事案件材料规定（2020修正）",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/zixun/xiangqing/282651.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:LEGACY_CODES",
+        "node_id": "PRC_COURT_JUDICIAL_RULES",
+        "title_zh": "法院案件类型及代字标准",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/zixun/xiangqing/16420.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:LEGACY_CODES_2015_SUPP",
+        "node_id": "PRC_COURT_JUDICIAL_RULES",
+        "title_zh": "代字标准修订事项",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/fabu/xiangqing/16416.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:LEGACY_COMP_EXAMPLE_116",
+        "node_id": "PRC_CASE_RESEARCH",
+        "title_zh": "指导案例116号",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/shenpan/xiangqing/216781.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:LEGACY_COMP_EXAMPLE_116_ANSWER",
+        "node_id": "PRC_CASE_RESEARCH",
+        "title_zh": "最高法赔偿委员会答记者问",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/zixun/xiangqing/104622.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:LEGACY_COMP_EXAMPLE_43",
+        "node_id": "PRC_CASE_RESEARCH",
+        "title_zh": "第43批指导性案例（国家赔偿）",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/shenpan/xiangqing/450921.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:LEGACY_COMP_SUPERVISION",
+        "node_id": "PRC_JUDICIAL_INTERPRETATION",
+        "title_zh": "国家赔偿监督程序规定",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/zixun/xiangqing/41152.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:LEGACY_CRIMINAL_COMP",
+        "node_id": "PRC_JUDICIAL_INTERPRETATION",
+        "title_zh": "刑事赔偿案件适用法律若干问题解释",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/zixun/xiangqing/16409.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:LEGACY_EDUCATION_CODES",
+        "node_id": "PRC_COURT_JUDICIAL_RULES",
+        "title_zh": "安置教育案件代字",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/fabu/xiangqing/22211.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:LEGACY_ELECTRONIC_ARCHIVE",
+        "node_id": "PRC_DEPARTMENT_RULE",
+        "title_zh": "电子档案管理办法",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.saac.gov.cn/daj/xzfgk/202412/41b270e9dfc44f48a09adcc5f4fe8296.shtml",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:LEGACY_ELECTRONIC_SINGLE",
+        "node_id": "PRC_COURT_JUDICIAL_RULES",
+        "title_zh": "人民法院电子诉讼档案单套制管理官方说明",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/zixun/xiangqing/513571.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:LEGACY_EXEC_END",
+        "node_id": "PRC_COURT_JUDICIAL_RULES",
+        "title_zh": "严格规范终结本次执行程序的规定（试行）",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/fabu/xiangqing/30111.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:LEGACY_GUANGZHOU",
+        "node_id": "PRC_COURT_JUDICIAL_RULES",
+        "title_zh": "广州市中级人民法院诉讼文书立卷归档管理办法（试行）",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.gzhzcourt.gov.cn/news/50007844.cshtml",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:LEGACY_NUMBER",
+        "node_id": "PRC_COURT_JUDICIAL_RULES",
+        "title_zh": "法院案号编制规定",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/zixun/xiangqing/14970.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:LEGACY_ONLINE",
+        "node_id": "PRC_JUDICIAL_INTERPRETATION",
+        "title_zh": "人民法院在线诉讼规则",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/zixun/xiangqing/309551.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:LEGACY_PROTECTION_ORDER_CODES",
+        "node_id": "PRC_COURT_JUDICIAL_RULES",
+        "title_zh": "人身安全保护令代字",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/fabu/xiangqing/16664.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:POLICE_ADMIN_PROCEDURE",
+        "node_id": "PRC_DEPARTMENT_RULE",
+        "title_zh": "公安机关办理行政案件程序规定",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://app.mps.gov.cn/gdnps/files/c8279297/9141816.pdf",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:POLICE_CRIMINAL_PROCEDURE",
+        "node_id": "PRC_DEPARTMENT_RULE",
+        "title_zh": "公安机关办理刑事案件程序规定",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://app.mps.gov.cn/gdnps/files/c8279338/9548479.pdf",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:POLICE_INSPECTION_REGULATION",
+        "node_id": "PRC_ADMIN_REG",
+        "title_zh": "公安机关督察条例",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://xzfg.moj.gov.cn/front/law/detail?LawID=483",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:POLICE_INTERNAL_ENFORCEMENT_SUPERVISION",
+        "node_id": "PRC_DEPARTMENT_RULE",
+        "title_zh": "公安机关内部执法监督工作规定",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://app.mps.gov.cn/gdnps/files/c8277555/9140931.pdf",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:PRC_PHYSICIAN_2021",
+        "node_id": "PRC_NATIONAL_LAW",
+        "title_zh": "中华人民共和国医师法",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://wjw.beijing.gov.cn/zwgk_20040/zcwj2022/flfg/202304/t20230407_2992842.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:PRC_TEACHER",
+        "node_id": "PRC_NATIONAL_LAW",
+        "title_zh": "中华人民共和国教师法",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_jyfl/tnull_1314.html?xxgkhide=1",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:PROCURATOR_ADMIN_SUPERVISION",
+        "node_id": "PRC_PROSECUTORIAL_RULES",
+        "title_zh": "人民检察院行政诉讼监督规则",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.spp.gov.cn/spp/xwfbh/wsfbh/202108/t20210825_527624.shtml",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:PROCURATOR_CIVIL_SUPERVISION",
+        "node_id": "PRC_PROSECUTORIAL_RULES",
+        "title_zh": "人民检察院民事诉讼监督规则",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.spp.gov.cn/spp/xwfbh/wsfbh/202107/t20210726_524858.shtml",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:REFUSE_EXECUTION_2015",
+        "node_id": "PRC_JUDICIAL_INTERPRETATION",
+        "title_zh": "最高人民法院关于审理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/fabu.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:REFUSE_EXECUTION_2024",
+        "node_id": "PRC_JUDICIAL_INTERPRETATION",
+        "title_zh": "最高人民法院、最高人民检察院关于办理拒不执行判决、裁定刑事案件适用法律若干问题的解释",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/fabu.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:REFUSE_EXECUTION_OPINION",
+        "node_id": "PRC_COURT_JUDICIAL_RULES",
+        "title_zh": "最高人民法院、最高人民检察院、公安部关于办理拒不执行判决、裁定刑事案件若干问题的意见",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/fabu.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:UNIT_CRIME_INTERPRETATION_1999",
+        "node_id": "PRC_JUDICIAL_INTERPRETATION",
+        "title_zh": "最高人民法院关于审理单位犯罪案件具体应用法律有关问题的解释",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.court.gov.cn/fabu.html",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:npc-standing-supervision",
+        "node_id": "PRC_NATIONAL_LAW",
+        "title_zh": "中华人民共和国各级人民代表大会常务委员会监督法",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://flk.npc.gov.cn/",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:npc-supervision-regulation-authority",
+        "node_id": "PRC_LAW_INTERPRETATION",
+        "title_zh": "全国人民代表大会常务委员会关于国家监察委员会制定监察法规的决定",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://flk.npc.gov.cn/",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:party-complaint-rule",
+        "node_id": "PRC_PARTY_DISCIPLINE",
+        "title_zh": "纪检监察机关处理检举控告工作规则",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.12371.cn/",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
+      },
+      {
+        "instrument_id": "NEW:party-internal-supervision",
+        "node_id": "PRC_PARTY_DISCIPLINE",
+        "title_zh": "中国共产党党内监督条例",
+        "citation_status": "NOT_A_VERIFIED_ARTICLE_CITATION",
+        "official_index": "https://www.12371.cn/",
+        "source_status": "NAME_AND_OFFICIAL_SEARCH_ENTRY_ONLY_VERIFY_BEHAVIOR_TIME_ORIGINAL"
       }
     ],
     "research_systems": [
@@ -2018,7 +2573,23 @@
         "certified_text_rule": "第614章第5条",
         "official_detail": "https://www.elegislation.gov.hk/"
       }
-    ]
+    ],
+    "operative_basis_catalog": {
+      "contract_id": "JWZ_CONSTITUTIONAL_LIGHT_INDEX_V1",
+      "resource": "rules/constitutional_authority_index.json",
+      "sha256": "af72ff8af8f54fd168ce1b11f7288d1620fe9f8695e62d8941053cc49273ed3b",
+      "canonical_instrument_count": 124,
+      "version_count": 82,
+      "indexed_article_locator_count": 2446,
+      "channel_count": 135,
+      "full_document_version_count": 80,
+      "original_text_articles_checked_in_evidence_not_embedded": 7175,
+      "named_instruments_without_version_count": 51,
+      "jurisdiction_entry_count": 11,
+      "catalog_source_size_bytes": 1280809,
+      "no_full_statutes_in_source": true,
+      "original_full_sources_are_separate_evidence_not_permanent_database": true
+    }
   },
   "official_source_providers": [
     {
