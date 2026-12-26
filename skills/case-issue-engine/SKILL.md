@@ -10,6 +10,14 @@ description: One original fact ledger; full-source intake, suspicion-first inqui
 
 ## 第 1 节｜事实根及材料范围
 
+在原始材料全部登记后、既有主体行为核心读取前，先运行案号导航：完整拆分收案年度、法院代字、整段类型代字、编号；保留每处出现的原文与区间、出处、未知/历史/OCR候选。按已核官方类型表和现行条件规则展开当前类型、前序、下一条件分支、图上最少步数、法律/解释及案例库检索字段。案号不是立案、生效、送达、审级继承或法定期限起算的证据。法赔、委赔、委赔监、委赔提、委赔再按国家赔偿法及监督程序区分；委赔提与委赔再系可能的替代重审路径，非必经连续阶段。行政赔偿与司法赔偿不混。未核代字、规则和法源版本待核，不自动设定路径成立。
+
+程序导航之后读取诉讼主体：自然人/法人/其他组织法律性质、程序身份、国籍、任职/单位及所有制/登记/规模、法定职权、授权、实际资源和书面协商授权均只记已有主体与原件来源。国籍、政治面貌及资源/授权字段须有合法且相关的来源、文书专属主体与原文区间；冲突并存，无证未知，不推断人格、政治影响、财富等级或斡旋能力，更不改变三轨责任。主体字段最终只绑定既有主体ID。案例库字段为候选检索，未实际查询不报告已连接服务或案例命中。完整结果 `docket_procedure_intake`、`docket_subject_review` 与终端 `docket_navigation`；路径图以原事实总账为根，保留原证与既有责任ID。
+
+案号范围与主体原件定位后，另核取得方式：当事人收件、提交、授权阅卷/复制、混合来源和未知。收件不等同阅卷；标题、文件数、目录和用户自称全卷不足以认定完整。阅卷按同案号、授权卷别、具体批次、目录原文区间、编号页范围、实际读件及页数核对，分卷独立编号；只认定所提供授权范围候选，电子卷、正副卷、查阅限制和法院实际归档分别核验。调取 `rules/dossier_archive_registry.json` 的行为时法律、条件化程序材料、前后与配套分支，逐项明确已见、列而未供、未读、待核、不适用、另卷保管、超授权及冲突，不把未来分支或未获副卷列为缺失。全国详细归档排列标准原文及适用关系未核不造清单，地方规则单列；没有证明法院真实未归档不认定违法。缺口逐项写明双方权利的具体影响待证、实际责任主体、因果、反证、法定例外与未知；仅关联已存在事实总账的同案同证据行为和路径，不新造事实或归责。完整输出 `dossier_archive_review`，终端 `dossier_archive_navigation`。输入 `dossier_acquisition_records`、`dossier_archive_inventories`、`dossier_procedure_triggers`、`dossier_material_links`、`dossier_archive_confirmations` 是可选的逐原件定位记录，空缺保持未知。
+
+卷宗责任/目的层逐案卷批项比较授权、交付、同文、原档、排序；同文重编号非漏件，归档规范全文、行为时效力未核不得认定违规。仅绑定既有行为人、日期、原证和三轨ID；核职责、事前知悉、可选项、实际选择、双方后果。枚举两方方向的选择性遗漏、排序、规避审查、依法限制/另卷、系统导出、管理疏失、多环节并存；逐支展示支持/反证/未知/法源/权责及用户可选路径，同源、同向、冲突保留，不裁断。赔委质证21条仅核赔偿义务机关持证无正当理由拒供；2026司法责任条例核施行/过渡、故意或重大过失严重后果及分工，不自动构罪。无归属行为要件命题及分支单列，不指派给任何人。结果 dossier_responsibility_review、终端 dossier_responsibility_navigation。可选输入 dossier_copy_comparisons 与 dossier_responsibility_observations：case_id、volume_id、batch_id、item_code、document_id；比对 copied_document_id、comparison_anchor；观测 observation_id、kind、event_date、source_anchor、actor_id（既有规范ID）、actor_source_label、action_id 或 action_record_id、effect_side、reference_document_id、order_relation（BEFORE/AFTER）、operation。核原文、日期、主体、行为；无锚点留待核。
+
 先登记全部所供材料和未读件，再核文书级、程序级、跨审级、全案件级、结构性全量。逐件保留原文、页码、来源、时间精度及哈希。同源材料只计一个独立来源，冲突分别保留。同一或关联诉讼按实际主体、审级、卷别与原件连边。唯一事实根为 `origin_master_action_ledger`，按发生时序承接权利、职权、知悉、行为和后果。跨时间、身份、组织、程序及受托关系追核已证关系与存续义务。待核身份留线索，凭原件确认。
 
 ## 第 2 节｜公开法源
@@ -21,6 +29,9 @@ description: One original fact ledger; full-source intake, suspicion-first inqui
 先提出逐人逐行为的可证伪命题，再核支持、反证、替代解释和要件。个人刑责（`PERSONAL_CRIMINAL`）、单位民责（`UNIT_CIVIL`）、其他组织责任（`ORGANIZATIONAL`）共用事实根。全程保留原行为、证据和路径ID。依 `intake → fact_network → liability → strategy → final_output` 正向承接并反向核对。
 
 ## 第 4 节｜交付顺序
+
+**全主链硬约束：算出全部条件分支与路径，选择及判断归用户。** 刑责、单位民责、组织责任、诉讼救济、目的及其他路径，含未激活、相反、未知分支，逐条列条件、原证及时序、支持/反证、法源、可能后果、原ID。不得评分排名、代选、裁断或因证据待核截枝；客观事实、法定权限/要件仍核，用户决定不改证、不自动裁判或执行。章节/依赖顺序不是选路。唯一终端 claimant_terminal_delivery.user_decision_delivery；原验证门禁重算来源、指纹及完整分支，拒绝遗漏、改写和预选；selected_branch_id/user_judgment 留空。历史选择不是用户决策。
+
 
 以 `claimant_terminal_delivery` 依次列已见行为及禁规归责、逐人逐行为的涉罪假设及缺口、可提出的救济。每项送回原文、法源版本、责任路径、申请对象及期限。缺口按待核保留。
 
@@ -50,3 +61,7 @@ description: One original fact ledger; full-source intake, suspicion-first inqui
 逐段重构正文，每段承载一项法定要件、因果或责任。正文保留决定性事实和简明证据索引。证据目录保留完整日期、案号、证据号、原文与页码。删重后从请求反查每一项要件、反证和责任是否仍可定位。
 
 详见[第 8 节规则说明](../../rules/appellate_reverse_review.md)。
+
+卷宗审计及责任/目的推演硬门：先机器全量结构化入库并核原文、页段、来源、章节、引语、表格、附件与版本批次，不以词筛料。未读、缺页或结构缺口阻断检索并保留原料；通过后每个命中及分支附原文坐标和完整语境，诉辩/证据/查明/说理/主文/引用不得混同。仅认证所供文本层，不冒认PDF/OCR或原卷完整；用户独立判断。
+
+读取并执行[先天硬门](xiantian.md)。
