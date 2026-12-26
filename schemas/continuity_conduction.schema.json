@@ -588,7 +588,8 @@
             "indexed_instruments",
             "research_systems",
             "coverage_limitation",
-            "official_text_fetch_required_for_citation"
+            "official_text_fetch_required_for_citation",
+            "operative_basis_catalog"
           ],
           "properties": {
             "tree_id": {
@@ -644,7 +645,8 @@
             },
             "official_text_fetch_required_for_citation": {
               "const": true
-            }
+            },
+            "operative_basis_catalog":{"type":"object","required":["contract_id","resource","sha256","canonical_instrument_count","version_count","no_full_statutes_in_source"],"properties":{"contract_id":{"const":"JWZ_CONSTITUTIONAL_LIGHT_INDEX_V1"},"resource":{"const":"rules/constitutional_authority_index.json"},"sha256":{"type":"string","pattern":"^[a-f0-9]{64}$"},"no_full_statutes_in_source":{"const":true}}}
           }
         }
       }
