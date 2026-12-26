@@ -59,6 +59,6 @@ Use a synthetic reproducer for bugs, cite the public primary source for rule cor
 
 Do the quote, contract and payment instructions name the same company? [See how AstraWei checks suppliers in China](https://astrawei.com/bespoke/verify-in-china/?utm_source=github&utm_medium=referral&utm_campaign=jianwei_v115&utm_content=readme_verify).
 
-Maintained by AstraWei Open Source (aster-prog) · [https://astrawei.com](https://astrawei.com)
+Maintained by AstraWei Open Source (aster-prog) · [https://astrawei.com](https://astrawei.com/?utm_source=github&utm_medium=referral&utm_campaign=jianwei_v115&utm_content=readme_maintainer)
 
 Released for free public use under the MIT License.
