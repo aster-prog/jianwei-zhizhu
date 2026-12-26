@@ -4,6 +4,14 @@
 
 - 后续规则勘误与回归测试持续记录于此。 / Future rule corrections and regression coverage will be recorded here.
 
+## [v1.15.1] - 2026-12-27
+
+- 从同一文书的裁判主文核对受理费与费用负担，识别被重复水印和页码隔开的主文标题。缴费、退费、送达与生效分别待证。 / Read fee terms from a linked disposition across verified page breaks. Payment, refunds, service and legal effect still require separate evidence.
+- 核对同一原件的页序、案号与来源。同一行为经整件和分片多次引用，只计一次。 / Match page order, docket and source. Count one underlying action once across full-document and page references.
+- 分开法院记载、当事人陈述和不同日期。缺少原始记录时保留核查事项，未核身份和权限不自动承接。 / Preserve distinct court records, party statements and dates. Unresolved attribution and authority remain open.
+- 按角色逐项追踪条件选项的增减，识别总数不变的替换。仅有来源关联时保留空权重。 / Track added and removed options by role, including equal-count replacements. Source links alone carry no numerical weight.
+- 固定无序法源集合的遍历顺序，使相同依赖的复核结果可重现。扩展公开源码的隐私检查。 / Stabilize unordered authority references for reproducible checks and extend public-source privacy checks.
+
 ## [v1.15.0] - 2026-12-26
 
 - 原有先天动态主控内接通案号、程序阶段、管辖范围、卷宗批次、证据和责任路径；依据原始材料区分程序承接、文书引用及待核关系。 / Connected docket intake, procedural scope, dossier batches, evidence and responsibility within the existing controller.
