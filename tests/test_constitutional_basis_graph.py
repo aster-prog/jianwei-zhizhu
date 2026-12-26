@@ -266,6 +266,13 @@ class SubjectConditions(unittest.TestCase):
         self.assertEqual(row['nonmember_condition_branch']['instruction'],'KEEP_INDEPENDENT_NATIONAL_LAW_AND_NONPARTY_OPTIONS')
         self.assertEqual(row['user_decision']['decision_owner'],'USER')
 
+    def test_do_not_truncate_a_qualifier_or_assign_another_person(self):
+        for wording in ('党员身份不明','合成乙为党员','非中共正式党员','党员，尚待核实','党员一事存疑'):
+            with self.subTest(wording=wording):
+                row=self.scenario(reported=wording,report_value='党员')
+                self.assertEqual(row['party_membership_state'],'PARTY_MEMBERSHIP_UNKNOWN_NOT_INFERRED')
+                self._neutral(row)
+
     def test_same_person_source_member_nonmember_unknown_and_owner_exception(self):
         for office in ('人民警察','现役军人'):
             with self.subTest(office=office):
