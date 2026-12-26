@@ -2,7 +2,9 @@
 
 [![CI](https://github.com/aster-prog/jianwei-zhizhu/actions/workflows/ci.yml/badge.svg)](https://github.com/aster-prog/jianwei-zhizhu/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/aster-prog/jianwei-zhizhu)](https://github.com/aster-prog/jianwei-zhizhu/releases)
 
-![AstraWei butterfly](assets/astrawei-butterfly.svg)
+[![AstraWei butterfly](assets/astrawei-butterfly.svg)](https://astrawei.com/?utm_source=github&utm_medium=referral&utm_campaign=jianwei_v115&utm_content=readme_butterfly)
+
+[**AstraWei Open Source** · astrawei.com](https://astrawei.com/?utm_source=github&utm_medium=referral&utm_campaign=jianwei_v115&utm_content=readme_home) · MIT
 
 诉讼辅助：核卷审证、辨责择诉、辅助成文。
 
@@ -45,6 +47,10 @@ JWZ_OFFICIAL_FETCH_MODE=OFFLINE_EXPLICIT python3 -m unittest discover -s tests -
 通过 [Issue 表单 / Issue forms](https://github.com/aster-prog/jianwei-zhizhu/issues/new/choose) 提交程序缺陷、规则勘误或功能建议。缺陷请给出最小合成输入，规则勘误请注明条款、效力日期和公开原始来源。公开反馈只使用合成材料或经脱敏的公开指导案例摘要。
 
 Use a synthetic reproducer for bugs, cite the public primary source for rule corrections, or describe a testable outcome for a feature request. See the [changelog](CHANGELOG.md) and [MIT License](LICENSE).
+
+报价单、合同和收款通知上，写的是同一家公司吗？[看看 AstraWei 怎样核验中国供应商](https://astrawei.com/zh/bespoke/verify-in-china/?utm_source=github&utm_medium=referral&utm_campaign=jianwei_v115&utm_content=readme_verify_zh)。
+
+Do the quote, contract and payment instructions name the same company? [See how AstraWei checks suppliers in China](https://astrawei.com/bespoke/verify-in-china/?utm_source=github&utm_medium=referral&utm_campaign=jianwei_v115&utm_content=readme_verify).
 
 Maintained by AstraWei Open Source (aster-prog) · [https://astrawei.com](https://astrawei.com)
 
