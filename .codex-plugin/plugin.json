@@ -11,7 +11,7 @@
     "defaultPrompt": "循时序核卷审证，辨权量责，择诉攻防，辅助成文。"
   },
   "name": "case-issue-analysis",
-  "version": "1.14.0",
+  "version": "1.15.0",
   "description": "诉讼辅助：核卷审证、辨责择诉、辅助成文。",
   "author": {
     "name": "AstraWei",
