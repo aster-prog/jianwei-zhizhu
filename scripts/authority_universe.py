@@ -6,6 +6,8 @@ No new human identities, source roots, liability paths or legal findings are cre
 from __future__ import annotations
 from collections import defaultdict
 import fact_temporal_context as _fact_context
+import machine_context_corpus as _machine
+import constitutional_basis_graph as _CONSTITUTION
 from copy import deepcopy
 from pathlib import Path
 import json
@@ -129,6 +131,7 @@ def load_registry():
         if any(not isinstance(row,list) or not row or set(row)-set(ELEMENT_AXES) for row in axes):
             raise AssertionError('unmapped or invalid statutory-element investigation axis')
     _validate_source_tree(o['law_source_tree'])
+    _CONSTITUTION.validate_catalog(o['law_source_tree'])
     return o
 
 
@@ -254,7 +257,7 @@ def _source_tree_research(case, result, registry, actions, paths):
                'research_system_id':sys['system_id'],'signal_matches':hit,
                'legal_question':sys['legal_question'],
                'official_research_entry':next(n['official_index'] for n in tree['nodes'] if n['node_id']==sys['source_node_id']),
-               'possible_instruments_not_verified':sorted({v['title_zh'] for v in tree['indexed_instruments'] if v['node_id']==sys['source_node_id']}),
+               'possible_instruments_not_verified':sorted({v['title_zh'] for v in tree['indexed_instruments'] if v['node_id']==sys['source_node_id'] and (not v.get('duplicate_same_norm_alias_only') or v.get('military_specialized_cross_index'))}),
                'original_law_text_lookup_required':True,
                'article_and_occurrence_version':'PENDING_OFFICIAL_TEXT_AND_EVENT_DATE_CHECK',
                'claimant_request':'核验具体条文、法定要件及有利例外后，'+sys['claimant_instrument'],
@@ -279,7 +282,8 @@ def _source_tree_research(case, result, registry, actions, paths):
         'per_action_system_coverage':coverage,'per_action_inquiries':inquiries,
         'status':'SOURCE_INDEX_CONNECTED_ALL_ORIGINAL_ARTICLE_TEXT_NOT_INGESTED',
         'version_and_jurisdiction_not_claimed_verified':True,
-        'law_source_catalog_not_complete_text_database':True}
+        'law_source_catalog_not_complete_text_database':True,
+        'operative_basis_ingress':_CONSTITUTION.ingress(tree,by_action)}
     result['law_source_tree_network']=report
     result['legal_authority_universe']['source_tree_id']=tree['tree_id']
     result['legal_authority_universe']['law_source_tree_system_count']=len(tree['research_systems'])
@@ -304,6 +308,8 @@ def _verify_source_tree(result, registry, acts, ledger):
     tree=registry['law_source_tree']; net=result.get('law_source_tree_network')
     if not net or net.get('tree_id')!=tree['tree_id']:
         raise AssertionError('constitution-rooted source tree disappeared before final output')
+    if net.get('operative_basis_ingress')!=_CONSTITUTION.ingress(tree,acts):
+        raise AssertionError('constitutional operative source ingress lost original action or root')
     if net.get('law_structure_nodes')!=tree['nodes'] or net.get('catalog_node_count')!=len(tree['nodes']) or \
        net.get('indexed_instrument_count')!=len(tree['indexed_instruments']) or \
        net.get('research_system_count')!=len(tree['research_systems']):
@@ -407,43 +413,31 @@ AXIS_EVIDENCE_MARKERS = {
 }
 
 
-def _source_passages(case, action, axes):
-    """Locate verbatim, attributable-to-document passages by element axes.
-
-    Neither lexical overlap nor document-to-case linkage attributes criminal
-    intent to a human. Unread carriers are preserved in the separate inventory.
-    """
-    rows=[]
-    cited={str(ref) for ref in action.get('evidence_refs') or []}
-    root=str(action.get('source_root') or '')
+def _source_passages(case, action, axes, session=None):
+    """Full source opened first; locate all exact occurrences, no hit-window clipping."""
+    session=session or _machine.session_for_case(case)
+    rows={};indices={d['doc_id']:i for i,d in enumerate(session.manifest['sources'])}
+    cited=set(map(str,action.get('evidence_refs') or []));root=str(action.get('source_root') or '')
     act_case=str(action.get('case_id') or '')
-    markers=set(word for axis in axes for word in AXIS_EVIDENCE_MARKERS[axis])
-    for index,doc in enumerate(case.get('documents') or []):
-        if not isinstance(doc,dict):continue
-        did=str(doc.get('doc_id') or doc.get('material_id') or doc.get('id') or f'UNIDENTIFIED_DOCUMENT:{index}')
-        doc_case=str(doc.get('case_id') or '')
-        relation=('SAME_CASE_SOURCE_NOT_ACTOR_PROOF' if doc_case and doc_case==act_case
-                  else 'OTHER_CASE_CONTEXT_NOT_ACTOR_PROOF' if doc_case and doc_case!=act_case
-                  else 'CASE_LINK_UNVERIFIED')
-        texts=[str(doc.get(key) or '') for key in ('body','text','original_text','extracted_text','transcript')]
-        for field,body in zip(('body','text','original_text','extracted_text','transcript'),texts):
-            if not body.strip():continue
-            for lineno,rawline in enumerate(body.splitlines() or [body],1):
-                if not any(word in rawline for word in markers):continue
-                hit=min(rawline.index(word) for word in markers if word in rawline)
-                start=max(0,hit-45)
-                excerpt=rawline[start:min(len(rawline),hit+150)]
-                if not excerpt.strip():continue
-                rows.append({'document_id':did,'intake_occurrence_index':index,
-                  'source_offset_in_line':start,
-                  'source_root':str(doc.get('source_root') or did),
-                  'source_field':field,'line_in_field':lineno,
-                  'original_page_if_supplied':doc.get('page_number') or doc.get('page'),
-                  'verbatim_excerpt':excerpt,'case_relation':relation,
-                  'linked_to_original_action_reference':did in cited or did==root,
-                  'evidentiary_status':'LOCATED_PASSAGE_NOT_ELEMENT_PROVED',
-                  'actor_and_intent_not_inferred_from_phrase':True})
-    return rows
+    terms={word for axis in axes for word in AXIS_EVIDENCE_MARKERS[axis]}
+    for word,c in session.search(terms):
+        did=c['doc_id'];source=session.sources[did];doc_case=str(source.get('case_id') or '')
+        relation=('SAME_CASE_SOURCE_NOT_ACTOR_PROOF' if doc_case and doc_case==act_case else
+            'OTHER_CASE_CONTEXT_NOT_ACTOR_PROOF' if doc_case and doc_case!=act_case else 'CASE_LINK_UNVERIFIED')
+        spans=c['containing_paragraph_refs'];start=min(p['start'] for p in spans);end=max(p['end'] for p in spans)
+        key=(did,c['field_id'],start,end,c['section'])
+        if key not in rows:
+            field=session.fields[(did,c['field_id'])][1]
+            rows[key]={'document_id':did,'intake_occurrence_index':indices[did],
+              'source_offset_in_line':0,'source_root':c['source_root'],'source_field':c['source_field'],
+              'line_in_field':spans[0]['line_start'],'original_page_if_supplied':c['original_page_numbers'],
+              'verbatim_excerpt':field['exact_supplied_text'][start:end],
+              'case_relation':relation,'linked_to_original_action_reference':did in cited or did==root,
+              'same_document_reference_is_not_speaker_or_actor_attribution':True,
+              'evidentiary_status':'LOCATED_PASSAGE_NOT_ELEMENT_PROVED','actor_and_intent_not_inferred_from_phrase':True,
+              'context_hits':[]}
+        rows[key]['context_hits'].append(c)
+    return list(rows.values())
 
 
 def _offense_hypotheses(action, registry, reverse_rows, facets, linked_facets):
@@ -488,40 +482,28 @@ def _offense_hypotheses(action, registry, reverse_rows, facets, linked_facets):
     return hypotheses
 
 
-def _source_document_leads(case, action, rule):
-    """Search every readable original carrier; never infer its author or a criminal act.
-
-    A hit outside the action's cited originals is a retrieval *lead* only.
-    Cross-case / unscoped carriers cannot establish the actor or event identity.
-    """
-    leads=[]
-    cited={str(ref) for ref in (action.get('evidence_refs') or [])}
-    root=str(action.get('source_root') or '')
-    for index,doc in enumerate(case.get('documents') or []):
-        if not isinstance(doc,dict):
-            continue
-        did=str(doc.get('doc_id') or doc.get('material_id') or doc.get('id') or f'UNIDENTIFIED_DOCUMENT:{index}')
-        content=' '.join(str(doc.get(k) or '') for k in ('body','text','original_text','extracted_text','transcript'))
-        if not content.strip():
-            # This carrier remains in the separate intake inventory; no OCR or invented passage.
-            continue
-        matched=sorted(f for f in rule['facets_any'] if any(term in content for term in FACET_TERMS[f]))
-        if not matched:
-            continue
-        doc_case=str(doc.get('case_id') or '')
-        act_case=str(action.get('case_id') or '')
-        relation=('SAME_CASE_CANDIDATE_NOT_ACTOR_PROOF' if doc_case and doc_case==act_case
-                  else 'CROSS_CASE_CONTEXT_ONLY' if doc_case and doc_case!=act_case
-                  else 'CASE_SCOPE_UNVERIFIED')
-        leads.append({'document_id':did,'intake_occurrence_index':index,
-            'source_root':str(doc.get('source_root') or did),
-            'case_relation':relation,'matched_discovery_facets':matched,
+def _source_document_leads(case, action, rule, session=None):
+    """Facets only after entire corpus audit; all original hit roles remain visible."""
+    session=session or _machine.session_for_case(case)
+    bydoc={};indices={d['doc_id']:i for i,d in enumerate(session.manifest['sources'])}
+    terms=defaultdict(set)
+    for facet in rule['facets_any']:
+        for word in FACET_TERMS[facet]:terms[word].add(facet)
+    cited=set(map(str,action.get('evidence_refs') or []));root=str(action.get('source_root') or '')
+    for word,c in session.search(terms):
+        did=c['doc_id'];dc=str(session.sources[did].get('case_id') or '');ac=str(action.get('case_id') or '')
+        relation=('SAME_CASE_CANDIDATE_NOT_ACTOR_PROOF' if dc and dc==ac else 'CROSS_CASE_CONTEXT_ONLY' if dc and dc!=ac else 'CASE_SCOPE_UNVERIFIED')
+        if did not in bydoc:bydoc[did]={'document_id':did,'intake_occurrence_index':indices[did],
+            'source_root':c['source_root'],'case_relation':relation,'matched_discovery_facets':set(),
             'not_yet_mapped_to_original_action':did not in cited and did!=root,
-            'original_document_is_not_proof_of_actor_or_law_elements':True})
-    return leads
+            'original_document_is_not_proof_of_actor_or_law_elements':True,'context_hits':[]}
+        bydoc[did]['matched_discovery_facets'].update(terms[word])
+        bydoc[did]['context_hits'].append(c)
+    for row in bydoc.values():row['matched_discovery_facets']=sorted(row['matched_discovery_facets'])
+    return list(bydoc.values())
 
 
-def _reverse_element_inquiries(case, action, rule, facets, neighbors, paths):
+def _reverse_element_inquiries(case, action, rule, facets, neighbors, paths, session):
     """Reverse every statutory element against all supplied original carriers.
 
     Deliver element, actual source passage, proof gap and contrary status. No
@@ -529,12 +511,12 @@ def _reverse_element_inquiries(case, action, rule, facets, neighbors, paths):
     """
     aid=action['action_id']
     evidence=list(action.get('evidence_refs') or [])
-    document_leads=_source_document_leads(case,action,rule)
+    document_leads=_source_document_leads(case,action,rule,session)
     linked={d:sorted(paths[d]) for d in DOMAINS}
     rows=[]
     for i,(element,axes) in enumerate(zip(rule['specific_elements_to_prove'],rule['element_inquiry_axes'])):
         inquiry_id=f'ELEMENT_PROOF:{aid}:{rule["route_id"]}:{i}'
-        passages=_source_passages(case,action,axes)
+        passages=_source_passages(case,action,axes,session)
         # Element-led source discovery also works when no offense keyword hit.
         # An unmapped excerpt is a possible additional act, not actor attribution.
         unassigned=[{
@@ -542,7 +524,7 @@ def _reverse_element_inquiries(case, action, rule, facets, neighbors, paths):
           'intake_occurrence_index':row['intake_occurrence_index'],
           'source_root':row['source_root'],
           'case_relation':row['case_relation'],
-          'original_excerpt':row['verbatim_excerpt'],
+          'original_excerpt':row['verbatim_excerpt'],'context_hits':row['context_hits'],
           'source_offset_in_line':row['source_offset_in_line'],
           'not_yet_mapped_to_original_action':True,
           'original_document_is_not_proof_of_actor_or_law_elements':True,
@@ -972,6 +954,7 @@ def _verify_signed_origin_derivation(result):
 
 def attach(case:dict,result:dict) -> dict:
     """Read ONE existing event network; generate independent Clink legal checks and user actions."""
+    session=_machine.session_for_case(case)
     registry=load_registry()
     if result.get('legal_authority_universe'):
         verify(result);return result['legal_authority_universe']
@@ -1004,7 +987,7 @@ def attach(case:dict,result:dict) -> dict:
         fset=set(facets)
         reverse_ids=[]
         for rule in registry['routes']:
-            for inquiry in _reverse_element_inquiries(case,a,rule,facets,neighbors[aid],expected):
+            for inquiry in _reverse_element_inquiries(case,a,rule,facets,neighbors[aid],expected,session):
                 reverse_inquiries.append(inquiry)
                 reverse_ids.append(inquiry['inquiry_id'])
         linked_facets=set().union(*(original_facets[x] for x in neighbors[aid])) if neighbors[aid] else set()
@@ -1364,7 +1347,7 @@ from datetime import datetime as _datetime, timezone as _timezone
 from html.parser import HTMLParser as _HTMLParser
 
 _OFFICIAL_HOSTS = {'xzfg.moj.gov.cn','flk.npc.gov.cn','www.npc.gov.cn','npc.gov.cn',
- 'www.gov.cn','www.moj.gov.cn','www.court.gov.cn','www.spp.gov.cn',
+ 'www.gov.cn','www.moj.gov.cn','www.court.gov.cn','ipc.court.gov.cn','www.spp.gov.cn',
  'www.ccdi.gov.cn','www.12371.cn','www.mod.gov.cn',
  'www.doj.gov.hk','www.elegislation.gov.hk','elegislation.gov.hk',
  'resource.data.one.gov.hk','data.gov.hk',
@@ -1391,13 +1374,15 @@ _CHINESE_ARTICLE = _re.compile(r'^\s*(第[零〇一二三四五六七八九十�
 
 def _official_url(url, allow_oss=False):
     x=_urlparse.urlsplit(str(url))
-    if x.scheme!='https' or x.username or x.password or x.port or x.hostname not in (_OFFICIAL_HOSTS | ({_OFFICIAL_FLK_OSS} if allow_oss else set())):
+    if x.scheme!='https' or not x.hostname or x.netloc.lower()!=x.hostname.lower() or x.username or x.password or x.port is not None or (x.hostname not in (_OFFICIAL_HOSTS | ({_OFFICIAL_FLK_OSS} if allow_oss else set())) and not _CONSTITUTION.exact_catalog_official_url(str(url))):
         raise ValueError('nonofficial law source URL blocked')
     return x
 
 class _NoCrossDomainRedirect(_urlrequest.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        _official_url(newurl,allow_oss=True)
+        target=_official_url(newurl,allow_oss=True)
+        origin=_official_url(req.full_url,allow_oss=True)
+        if target.hostname!=origin.hostname:raise ValueError('official cross-domain redirect blocked; query its separately registered source directly')
         return super().redirect_request(req,fp,code,msg,headers,newurl)
 
 def _official_http(url, *, method='GET', body=None, transport=None, allow_oss=False, timeout=5):
@@ -1405,9 +1390,11 @@ def _official_http(url, *, method='GET', body=None, transport=None, allow_oss=Fa
     headers={'User-Agent':'JWZ-legal-source-audit/1.13.2',
              'Accept':'application/json,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/html,*/*'}
     if body is not None:headers['Content-Type']='application/json;charset=utf-8'
-    raw=(transport(url,method,body,headers) if transport is not None else
-        _urlrequest.build_opener(_NoCrossDomainRedirect()).open(
-          _urlrequest.Request(url,data=body,headers=headers,method=method),timeout=timeout).read(18_000_000))
+    if transport is not None:raw=transport(url,method,body,headers)
+    else:
+        with _urlrequest.build_opener(_NoCrossDomainRedirect()).open(_urlrequest.Request(url,data=body,headers=headers,method=method),timeout=timeout) as response:
+            if _CONSTITUTION.exact_catalog_official_url(url) and response.geturl()!=url:raise ValueError('registered official article URL redirected; exact version/source must be separately recorded')
+            raw=response.read(18_000_001)
     if not isinstance(raw,bytes) or not raw:raise ValueError('official source returned empty or nonbinary content')
     if len(raw)>18_000_000:raise ValueError('official original exceeds bounded retrieval size')
     return raw
@@ -1441,7 +1428,7 @@ def _flk_article(title:str,number:str,event_date:str,*,transport=None):
     payload={'searchRange':1,'sxrq':[],'gbrq':[],'searchType':1,'sxx':[],
       'gbrqYear':[],'flfgCodeId':[],'zdjgCodeId':[], 'searchContent':title,
       'orderByParam':{'order':'-1','sort':''},'pageNum':1,'pageSize':100}
-    j=_json_response(_official_http(search,method='POST',body=json.dumps(payload,ensure_ascii=False).encode(),transport=transport))
+    j=_json_response(_official_http(search,method='POST',body=json.dumps(payload,ensure_ascii=False).encode(),transport=transport,timeout=15))
     rows=[r for r in j.get('rows',[]) if _re.sub(r'<[^>]+>','',str(r.get('title') or '')).strip()==title]
     if not rows:raise ValueError('official title not found in FLK; never substitute approximate law')
     if not event_date or not _re.fullmatch(r'\d{4}-\d{2}-\d{2}',event_date):
@@ -1452,19 +1439,21 @@ def _flk_article(title:str,number:str,event_date:str,*,transport=None):
     # Distinguish verified original WORD from verified *historical applicability*.
     # A list of current/latest versions cannot prove absence of earlier changes.
     eligible.sort(key=lambda r:(str(r.get('sxrq'))[:10],str(r.get('gbrq'))[:10]),reverse=True)
+    if len(eligible)>1 and (str(eligible[0].get('sxrq'))[:10],str(eligible[0].get('gbrq'))[:10])==(str(eligible[1].get('sxrq'))[:10],str(eligible[1].get('gbrq'))[:10]) and eligible[0].get('bbbs')!=eligible[1].get('bbbs'):
+        return {'status':'OFFICIAL_EXACT_TITLE_VERSION_TIE_REQUIRES_REVIEW','candidate_version_ids':[str(r.get('bbbs')) for r in eligible]}
     target=eligible[0];bbbs=str(target.get('bbbs') or '')
     if not _re.fullmatch(r'[0-9a-fA-F]{32}',bbbs):raise ValueError('official version identifier malformed')
     detail_url='https://flk.npc.gov.cn/law-search/search/flfgDetails?'+_urlparse.urlencode({'bbbs':bbbs})
-    detail=_json_response(_official_http(detail_url,transport=transport)).get('data') or {}
+    detail=_json_response(_official_http(detail_url,transport=transport,timeout=15)).get('data') or {}
     if detail.get('bbbs') not in (None,bbbs):raise ValueError('official detail identity mismatch')
     download='https://flk.npc.gov.cn/law-search/download/pc?'+_urlparse.urlencode({'format':'docx','bbbs':bbbs,'fileId':''})
-    j=_json_response(_official_http(download,transport=transport))
+    j=_json_response(_official_http(download,transport=transport,timeout=15))
     original_url=(j.get('data') or {}).get('url')
     if not original_url:raise ValueError('official Word download pointer absent')
     _official_url(original_url,allow_oss=True)
     if _urlparse.urlsplit(original_url).hostname!=_OFFICIAL_FLK_OSS:
         raise ValueError('official document redirected to unrecognized original-storage host')
-    original=_official_http(original_url,transport=transport,allow_oss=True)
+    original=_official_http(original_url,transport=transport,allow_oss=True,timeout=15)
     content=_docx_article(original,number)
     # Version-specific original is retrieved, but commencement and amendment history
     # can require a separate official retrospective chronology determination.
@@ -1486,38 +1475,83 @@ def _flk_article(title:str,number:str,event_date:str,*,transport=None):
        'original_file_type':'docx','retrieved_at':_datetime.now(_timezone.utc).isoformat()}
 
 
+class _HKBoundedZIPRange(_io.RawIOBase):
+    """Read only a ZIP directory and selected member, from one immutable ETag.
+    Official current XML ZIP exceeds 200MB; do not broaden the 18MB budget.
+    """
+    def __init__(self,url):
+        _official_url(url)
+        self.url=url;self.pos=0;self.size=0;self.etag=None;self.total=0;self.requests=0
+        self._get(0,0,initial=True)
+    def _get(self,start,end,initial=False):
+        amount=end-start+1
+        if amount<=0 or self.total+amount>18_000_000 or self.requests>=40:raise ValueError('HK range download budget exceeded')
+        headers={'Range':f'bytes={start}-{end}','Accept-Encoding':'identity','User-Agent':'JWZ-legal-source-audit/1.13.2'}
+        if self.etag:headers['If-Match']=self.etag
+        with _urlrequest.build_opener(_NoCrossDomainRedirect()).open(_urlrequest.Request(self.url,headers=headers),timeout=15) as r:
+            if r.geturl()!=self.url or r.status!=206 or r.headers.get('Content-Encoding') not in (None,'identity'):raise ValueError('HK official archive did not support exact bounded range')
+            m=_re.fullmatch(r'bytes (\d+)-(\d+)/(\d+)',r.headers.get('Content-Range',''))
+            etag=r.headers.get('ETag','')
+            if not m or (int(m[1]),int(m[2]))!=(start,end) or not etag or etag.startswith('W/'):raise ValueError('HK ZIP range or immutable ETag missing')
+            if initial:self.size=int(m[3]);self.etag=etag
+            if int(m[3])!=self.size or etag!=self.etag:raise ValueError('HK ZIP changed during fetch')
+            raw=r.read(amount+1)
+        if len(raw)!=amount:raise ValueError('HK ZIP partial range length drift')
+        self.total+=amount;self.requests+=1
+        return raw
+    def seekable(self):return True
+    def tell(self):return self.pos
+    def seek(self,offset,whence=0):
+        self.pos={0:0,1:self.pos,2:self.size}[whence]+offset
+        if self.pos<0:raise OSError('negative ZIP seek')
+        return self.pos
+    def read(self,size=-1):
+        size=self.size-self.pos if size<0 else min(size,self.size-self.pos)
+        if size<=0:return b''
+        raw=self._get(self.pos,self.pos+size-1);self.pos+=len(raw);return raw
+
 def _hksar_zip_article(cap:str,section:str,event_date:str,*,transport=None,lang='zh-Hant'):
-    """Official DOj open data: current certified text is NOT a historical proof."""
-    if not _re.fullmatch(r'\d{1,5}[A-Z]?',str(cap)) or not _re.fullmatch(r'\d{1,5}[A-Z]?',str(section)):
-        raise ValueError('invalid Hong Kong chapter or section')
+    """Official DOJ current XML; the requested historical date remains pending."""
+    if not _re.fullmatch(r'[1-9]\d{0,4}[A-Z]{0,3}',str(cap)) or not _re.fullmatch(r'\d{1,5}[A-Z]{0,3}',str(section)) or lang not in ('zh-Hant','en') or not event_date:
+        raise ValueError('invalid Hong Kong chapter, section, language or historic date')
+    try:_datetime.fromisoformat(event_date)
+    except (ValueError,TypeError):raise ValueError('invalid Hong Kong historical occurrence date')
     n=int(_re.match(r'\d+',str(cap)).group())
-    lower=((n-1)//300)*300+1;upper=lower+299
-    # The published DOI resource ranges are a directory; a missing matching ZIP
-    # cannot be claimed as a verified official statute.
-    url=f'https://resource.data.one.gov.hk/doj/data/hkel_c_leg_cap_{lower}_cap_{upper}_{lang}.zip'
-    raw=_official_http(url,transport=transport)
-    with _zipfile.ZipFile(_io.BytesIO(raw)) as z:
-        files=[name for name in z.namelist() if name.lower().endswith('.xml') and
-            _re.search(r'(?<!\d)'+_re.escape(str(cap))+r'(?!\d)',name,_re.I)]
-        if len(files)!=1:raise ValueError('Hong Kong official archive chapter entry ambiguous or absent')
-        original=z.read(files[0]);root=_ET.fromstring(original)
-    # HKLM schema varies by provision type.  Tag normalization is necessary,
-    # but identifying a section solely by a random occurrence in the XML is unsafe.
-    candidates=[]
-    for el in root.iter():
-        short=el.tag.rsplit('}',1)[-1].lower()
-        if 'section' not in short and short not in ('s','provision'):continue
-        ident=str(el.attrib.get('id') or el.attrib.get('num') or el.attrib.get('number') or '')
-        if ident==str(section):candidates.append(el)
+    group='1_cap_300' if n<=300 else '301_cap_600' if n<=600 else '601_cap_end'
+    url=f'https://resource.data.one.gov.hk/doj/data/hkel_c_leg_cap_{group}_{lang}.zip'
+    if transport is not None:
+        source=_io.BytesIO(_official_http(url,transport=transport));range_metadata={'transport_mode':'SUPPLIED_BOUNDED_ZIP_BYTES'}
+    else:
+        source=_HKBoundedZIPRange(url);range_metadata={'transport_mode':'LIVE_HTTP_RANGE_IMMUTABLE_ETAG','zip_total_size':source.size,'zip_etag':source.etag}
+    with _zipfile.ZipFile(source) as z:
+        # Exact filename and folder, never cap 1A for cap 1 or a schedule
+        # image containing digit 1. The actual HKLM chapter manifest records
+        # date and language; XML header is confirmed independently.
+        pattern=r'^cap_'+_re.escape(str(cap))+r'_'+_re.escape(lang)+r'_c/cap_'+_re.escape(str(cap))+r'_(?:\d{14}|-{14})_'+_re.escape(lang)+r'_c\.xml$'
+        files=[x for x in z.infolist() if _re.fullmatch(pattern,x.filename.replace(chr(92),'/'))]
+        if len(files)!=1:raise ValueError('Hong Kong official archive exact chapter entry ambiguous or absent')
+        f=files[0]
+        if f.file_size>18_000_000 or f.compress_size>18_000_000:raise ValueError('Hong Kong chapter XML exceeds bounded retrieval size')
+        original=z.read(f);root=_ET.fromstring(original)
+    if transport is None:range_metadata.update({'downloaded_bytes':source.total,'range_requests':source.requests})
+    ns='http://www.xml.gov.hk/schemas/hklm/1.0';prefix='{'+ns+'}';dc='{http://purl.org/dc/elements/1.1/}'
+    meta=root.find(prefix+'meta')
+    if not root.tag.startswith(prefix) or meta is None or meta.findtext(prefix+'docNumber')!=str(cap) or not str(root.get('identifier','')).startswith('/hk/cap'+str(cap)+'!') or meta.findtext(dc+'publisher')!='DoJ':
+        raise ValueError('HKLM exact chapter metadata mismatch')
+    main=root.find(prefix+'main')
+    if main is None:raise ValueError('HKLM main body missing')
+    candidates=[el for el in main.iter(prefix+'section') if el.get('name')=='s'+str(section) and el.get('temporalId')=='s'+str(section) and el.find(prefix+'num') is not None and el.find(prefix+'num').get('value')==str(section)]
     if len(candidates)!=1:raise ValueError('section XML identity not unambiguously verified against HKLM')
-    words=' '.join(x.strip() for x in candidates[0].itertext() if x.strip())
+    el=candidates[0];words=' '.join(x.strip() for x in el.itertext() if x.strip())
     if len(words)<4:raise ValueError('section XML empty')
     return {'status':'CURRENT_OFFICIAL_HK_TEXT_FETCHED_HISTORIC_DATE_UNVERIFIED','jurisdiction':'HKSAR',
        'title':'Cap.'+str(cap),'article_id':'section '+str(section),'article_text':words,
        'article_sha256':_hashlib.sha256(words.encode()).hexdigest(),
        'original_sha256':_hashlib.sha256(original).hexdigest(),
        'official_record_url':'https://www.elegislation.gov.hk/hk/cap'+str(cap),
-       'official_data_url':url,'occurrence_date':event_date,
+       'official_data_url':url,'occurrence_date':event_date,'archive_member':f.filename,
+       'official_current_document_date':meta.findtext(dc+'date'),'section_start_period':el.get('startPeriod'),'section_status':el.get('status'),'hklm_section_id':el.get('id'),
+       'archive_transport':range_metadata,'original_file_type':'hklm_xml',
        'citation_status':'OFFICIAL_CURRENT_ONLY_PAST_OCCURRENCE_NOT_VERIFIED',
        'retrieved_at':_datetime.now(_timezone.utc).isoformat()}
 
@@ -1688,11 +1722,24 @@ class _OfficialHTMLText(_HTMLParser):
         if not self.depth:self.text.append(text)
 
 
+def _official_html_content(raw):
+    # HTTP gzip transport is not the legal document. Keep original-byte hashes
+    # on raw; decode only a bounded copy for text extraction.
+    if raw[:2]==b'\x1f\x8b':
+        import gzip,io
+        try:
+            with gzip.GzipFile(fileobj=io.BytesIO(raw)) as z:decoded=z.read(18_000_001)
+        except (OSError,EOFError) as err:raise ValueError('invalid official gzip response') from err
+        if len(decoded)>18_000_000:raise ValueError('official decoded content exceeds bounded size')
+        return decoded.decode('utf-8-sig',errors='replace')
+    return raw.decode('utf-8-sig',errors='replace')
+
+
 def _official_html_article(url:str,article:str,occurrence_date:str,*,transport=None):
     """Official courts, ministries, party, military: resolve text, NOT date validity."""
     source=_official_url(url)
     raw=_official_http(url,transport=transport)
-    content=raw.decode('utf-8-sig',errors='replace')
+    content=_official_html_content(raw)
     if '<html' not in content.lower() and '<body' not in content.lower():
         raise ValueError('official page does not contain directly rendered HTML text')
     parser=_OfficialHTMLText();parser.feed(content)
@@ -1704,6 +1751,8 @@ def _official_html_article(url:str,article:str,occurrence_date:str,*,transport=N
         if not line:continue
         m=_CHINESE_ARTICLE.match(line)
         if m and started:break
+        if started and (_re.match(r'^第[零〇一二三四五六七八九十百千万0-9]+[编章节]\s*',line) or line in ('【附件下载】','工作链接','中国共产党新闻网') or _re.match(r'^(?:扫一扫[，,:：\s]|扫一扫$|扫一扫在手机打开当前页$|分享到[：:]?|分享[：:]|责任编辑[：:]|来源[：:]|主办[单位方]?[：:]|版权所有[：:]?|Copyright\b|ICP备案|[京沪粤浙苏蜀川津渝冀豫鲁闽甘陕鄂湘赣桂琼晋蒙辽吉黑贵云藏青宁新]ICP备|公安备案|网站地图|联系我们[｜|：:]|网站标识码[：:])',line,_re.I)):
+            break
         if m and m.group(1)==article:started=True
         if started:parts.append(line)
     if not parts:raise ValueError('official HTML did not expose requested concrete article')
@@ -2008,3 +2057,25 @@ def fetch_guidance_case_original(case_key:str,*,as_of_date:str,transport=None):
        'case_fact_similarity_verified':False,
        'status':'OFFICIAL_CASE_PAGE_READ_UNVERIFIED_COMPLETENESS' if complete else 'OFFICIAL_CASE_INDEX_OR_PARTIAL_TEXT_ONLY',
        'not_a_substitute_for_statute':True}
+
+
+def verify_context_projection(case,result,session=None):
+    session=session or _machine.session_for_case(case);seen=set()
+    for row in result['legal_authority_universe']['per_event_element_proof_matrix']:
+        for p in row['verbatim_original_passages']+row['unassigned_source_document_leads']:
+            hits=p.get('context_hits')
+            if not hits:raise AssertionError('SOURCE_CONTEXT_HIT_MISSING')
+            for c in hits:
+                # No reliance on a supplied digest: check exact source identity, coordinates, role and full context reference.
+                marker=_machine.sha_value(c)
+                if marker not in seen:
+                    if not session.verify_capsule(c):raise AssertionError('SOURCE_CONTEXT_CAPSULE_CHANGED')
+                    seen.add(marker)
+                if p['document_id']!=c['doc_id'] or p['source_root']!=c['source_root']:
+                    raise AssertionError('SOURCE_CONTEXT_DOCUMENT_MISATTRIBUTION')
+                if 'verbatim_excerpt' in p or 'original_excerpt' in p:
+                    spans=c['containing_paragraph_refs'];f=session.fields[(c['doc_id'],c['field_id'])][1]
+                    expect=f['exact_supplied_text'][min(x['start'] for x in spans):max(x['end'] for x in spans)]
+                    if p.get('verbatim_excerpt',p.get('original_excerpt'))!=expect:
+                        raise AssertionError('SOURCE_CONTEXT_PARAGRAPH_TRUNCATED')
+    return True

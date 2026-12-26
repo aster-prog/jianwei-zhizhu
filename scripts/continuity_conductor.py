@@ -53,10 +53,10 @@ def _project_case_links(family, actions, events):
     for cid in grouped:
         grouped[cid].sort(key=lambda r:(str(r.get('occurred_at') or ''),r['action_id']))
     seen = set()
-    def add(left,right,kind):
+    def add(left,right,kind,source=None,dest=None):
         if not left or not right or left==right or (left,right) in seen:return
         seen.add((left,right))
-        source=grouped.get(left,[]);dest=grouped.get(right,[])
+        source=grouped.get(left,[]) if source is None else source;dest=grouped.get(right,[]) if dest is None else dest
         joined=source+dest
         routes={d:sorted({pid for r in joined for pid in events[r['action_id']]['exact_event_liability_links'][d]}) for d in DOMAINS}
         source_roots={str(a.get('source_root')) for a in source if a.get('source_root')}
@@ -84,6 +84,54 @@ def _project_case_links(family, actions, events):
         current=str(member['case_id'])
         review=str(member.get('review_case_id') or '')
         add(current,review,'DECLARED_REVIEW_LINK')
+    # Expressly recorded procedural review scope (e.g. a prior decision
+    # set aside and an instruction to decide again) enters the existing
+    # stage handoff, without asserting a common contract or actor.
+    for rel in family.get('proceeding_links',[]):
+        if not isinstance(rel,dict) or not rel.get('source_anchor') or not rel.get('jurisdiction_scope'):continue
+        left,right=rel.get('from_case_id'),rel.get('to_case_id')
+        if not left or not right or left==right:continue
+        # Exact source occurrence determines the receiving document's
+        # original action. The prior proceeding's docket alone does NOT carry
+        # all prior acts, personnel or responsibility paths into this scope.
+        did=rel['source_anchor']['doc_id']
+        target=[a for a in grouped.get(right,[]) if did in (a.get('evidence_refs') or []) or a.get('source_ref')==did]
+        if len(target)!=1:target=[]
+        candidates=[]
+        key=rel.get('link_kind');anchor=''.join(rel['source_anchor']['exact'].split())
+        for a in grouped.get(left,[]):
+            c=''.join(str(a.get('original_human_context') or '').split())
+            # This is a material source candidate, not same underlying act.
+            # Match the cited decision class only where the actual unique
+            # prior document has the same docket AND disposition evidence.
+            if left.replace('（','(').replace('）',')') not in c.replace('（','(').replace('）',')'):continue
+            if key in ('REVIEW_SET_ASIDE_PRIOR_COMPENSATION_DECISION','REQUEST_NONACCEPTANCE_REVIEW'):
+                if '不予受理' in anchor and '不予受理' in c and '决定书' in c:candidates.append(a)
+                elif '不予受理' not in anchor and '赔偿决定书' in c:candidates.append(a)
+            elif key=='REMADE_DECISION_REPORTS_PRIOR_COMMITTEE_INSTRUCTION':
+                if '决定书' in c and '指令' in c and '撤销' in c:candidates.append(a)
+            elif key=='PRESERVATION_PROCEEDING_EXPLICITLY_REFERENCED':
+                if ('裁定' in anchor and '民事裁定书' in c and (('解除' in anchor)==('解除' in c)) and re.search(r'保全|查封|冻结',c)):candidates.append(a)
+            elif key=='UNDERLYING_CIVIL_PROCEEDING_EXPLICITLY_REFERENCED':
+                if '撤诉' in anchor and '裁定书' in c and re.search(r'准许[^。；]{0,40}撤回|撤诉',c):candidates.append(a)
+                elif '移送' in anchor and '裁定书' in c and re.search(r'本案移送.{2,48}?人民法院',c):candidates.append(a)
+        prior=candidates if len(candidates)==1 else []
+        add(left,right,rel.get('link_kind') or 'SOURCE_REPORTED_PROCEDURAL_REVIEW',prior,target)
+        row=next((x for x in out if x['from_case_id']==left and x['to_case_id']==right),None)
+        if row is not None:
+            scope_row={**deepcopy(rel),'exact_receiving_source_actions':[a['action_id'] for a in target],
+                'specific_prior_document_action_candidates':[a['action_id'] for a in prior],
+                'prior_action_identity_not_assumed':True,'unresolved_prior_scope_or_receiving_action':not(prior and target),
+                'not_a_merits_or_personal_mandate_handoff':True}
+            row.setdefault('source_reported_scope_relations',[]).append(scope_row)
+            row['no_personal_mandate_automatically_inherited']=True
+            if row['link_kind'] not in ('PARENT_OR_ORIGIN_LINK','DECLARED_REVIEW_LINK'):
+                # Other exact relations between this pair may add a different
+                # explicitly bound source action. Preserve all exact IDs only.
+                for name,acts in [('source_action_ids',prior),('target_action_ids',target)]:
+                    row[name]=list(dict.fromkeys(row[name]+[a['action_id'] for a in acts]))
+                row['exact_liability_path_ids_by_domain']={d:sorted({p for aid in row['source_action_ids']+row['target_action_ids'] for p in events[aid]['exact_event_liability_links'][d]}) for d in DOMAINS}
+                row['scope_limited_to_exact_source_document_actions_not_whole_docket']=True
     # A separately originated lawsuit is still connected for origin/choice review,
     # NOT an invented appeal or an automatically illegal action.
     family_status=str(family.get('origin_status') or '')
@@ -1203,9 +1251,10 @@ def _load_existing_core():
     return module
 
 
-def run_unified_case(case:dict)->dict:
+def run_unified_case(case:dict,*,allow_source_only_navigation=False)->dict:
     original=_load_existing_core()
-    result=original.run_unified_case(case)
+    result=original.run_unified_case(case,allow_source_only_navigation=allow_source_only_navigation)
+    if result.get("source_only_navigation"):return result
     if 'case_continuity_conduction' not in result:
         # The existing `conduct` producer already delivers legal requests and
         # verified authority callbacks; a second pass has no new source facts.
