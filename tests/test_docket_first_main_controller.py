@@ -72,7 +72,7 @@ class DocketParsing(unittest.TestCase):
         self.assertEqual(intake.parse_docket(docket('民破',1,2026))['type_status'],'HISTORIC_CODE_DATE_CONFLICT_REVIEW')
 
     def test_court_candidate_not_fact(self):
-        q=intake.parse_docket('（2026）最高法委赔监12号')
+        q=intake.parse_docket(docket('委赔监',12).replace('甲01','最高法'))
         self.assertEqual(q['court_level_candidate'],'SUPREME_COURT_CODE_CANDIDATE')
         self.assertFalse(q['court_identity_or_jurisdiction_proved'])
 

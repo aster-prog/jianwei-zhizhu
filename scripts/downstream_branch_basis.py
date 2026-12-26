@@ -373,7 +373,9 @@ def _dynamic_runtime_rows(dynamic):
     for mi,m in enumerate(_list(dynamic.get("models"))):
         mid=m["model_id"]; bindings={x["branch_id"]:x for x in _list((m.get("definition") or {}).get("downstream_route_bindings"))}
         if not bindings:continue
-        retained={bid:{"state_ids":[],"state_row_shas":[],"transition_ids":[]} for bid in bindings}
+        retained={bid:{"state_ids":[],"state_row_shas":[],"transition_ids":[],
+                       "effects":[],"windows":[]} for bid in bindings}
+        binding_hashes={bid:_digest(b) for bid,b in bindings.items()}
         for si,s in enumerate(_list(m.get("states"))):
             rr=s.get("downstream_condition_reviews")
             receipt=s.get("downstream_review_receipt") or {}
@@ -385,7 +387,7 @@ def _dynamic_runtime_rows(dynamic):
             for bid,r in byid.items():
                 binding=bindings[bid]
                 if (r.get("source_record_sha256")!=binding.get("source_record_sha256") or
-                    r.get("exact_binding_sha256")!=_digest(binding) or
+                    r.get("exact_binding_sha256")!=binding_hashes[bid] or
                     r.get("source_epoch_sha256")!=s.get("source_root_namespace_sha256")):
                     raise AssertionError("DOWNSTREAM_BRANCH_ACTUAL_REVIEW_SOURCE_BINDING_DRIFT")
                 retained[bid]["state_ids"].append(s["state_id"])
@@ -395,6 +397,8 @@ def _dynamic_runtime_rows(dynamic):
                 bid=d["branch_id"]
                 if bid not in retained:raise AssertionError("DOWNSTREAM_BRANCH_ACTUAL_REVIEW_EDGE_OUTSIDE_BINDING")
                 retained[bid]["transition_ids"].append(edge["transition_id"])
+                if d["conditional_effect_changed"]:retained[bid]["effects"].append(edge["transition_id"])
+                if d["role_window_deltas"]:retained[bid]["windows"].append(edge["transition_id"])
         for bid,b in bindings.items():
             val=retained[bid]
             rows[(mid,bid)]={"model_id":mid,"model_path":["xiantian_dynamic_conduction","models",mi],
@@ -403,6 +407,11 @@ def _dynamic_runtime_rows(dynamic):
                 "frontier_count":len(m.get("frontier") or []),"state_ids":val["state_ids"],
                 "ordered_state_result_sha256":_digest(list(zip(val["state_ids"],val["state_row_shas"]))),
                 "changed_transition_ids":val["transition_ids"],
+                "conditional_effect_transition_ids":val["effects"],
+                "role_window_transition_ids":val["windows"],
+                "conditional_effect_transition_count":len(val["effects"]),
+                "role_window_transition_count":len(val["windows"]),
+                "trace_only_transition_count":len(val["transition_ids"])-len(val["effects"]),
                 "actual_calculation_field":"states[].downstream_condition_reviews[branch_id]",
                 "actual_receipt_field":"states[].downstream_review_receipt",
                 "actual_changes_field":"transitions[].downstream_review_changes"}
@@ -548,13 +557,27 @@ def build(result,terminal,provider_trace):
             for bound in r.get("typed_model_provider_bindings") or []:
                 actual=runtime_rows.get((bound["model_id"],b["branch_id"]))
                 if actual:
-                    if any(actual.get(k)!=bound.get(k) for k in ("source_record_sha256","exact_binding_sha256","expanded_state_count","changed_transition_count","frontier_count")):
+                    if any(actual.get(k)!=bound.get(k) for k in ("source_record_sha256","exact_binding_sha256","expanded_state_count","changed_transition_count","frontier_count","conditional_effect_transition_count","role_window_transition_count","trace_only_transition_count")):
                         raise AssertionError("DOWNSTREAM_BRANCH_ROUTE_INDEX_ACTUAL_CALCULATION_DRIFT")
                     actual_rows.append(actual)
                 elif bound.get("expanded_state_count"):
                     raise AssertionError("DOWNSTREAM_BRANCH_RUNTIME_CALCULATION_MISSING")
+            if r.get("projected_condition"):
+                projection=r["projected_condition"]
+                review=terminal["xiantian_dynamic_conduction"]["downstream_route_delivery_index"]["material_review"]
+                for link in projection["links"]:
+                    material_trace=review["traces"][link["trace_id"]]
+                    operand=review["source_operands"][link["action_id"]]
+                    if (material_trace["model_id"]!=operand["model_id"] or not material_trace["state_value_ids"]
+                            or projection["source_record_sha256"]!=loc["source_record_sha256"]):
+                        raise AssertionError("DOWNSTREAM_PROJECTED_SOURCE_DRIFT")
+                    actual_rows.append({"model_id":material_trace["model_id"],"action_id":link["action_id"],
+                        "binding_kind":projection["method"],"material_review_trace_id":link["trace_id"],
+                        "expanded_state_count":len(material_trace["state_value_ids"]),
+                        "role_window_transition_count":material_trace["changed_transition_count"]})
             dyn={"status":r.get("status"),"typed_model_provider_bindings":deepcopy(r.get("typed_model_provider_bindings") or []),
                  "actual_state_calculation_refs":actual_rows,
+                 "projected_condition":deepcopy(r.get("projected_condition")),
                  "review_only_model_ids":deepcopy(r.get("review_only_model_ids") or []),
                  "unmapped_reason":deepcopy(r.get("unmapped_reason")),
                  "future_evidence_required":deepcopy(r.get("future_evidence_required") or []),
@@ -595,7 +618,7 @@ def build(result,terminal,provider_trace):
         counts["with_exact_runtime_output_prefix"]+=trace["status"]=="EXACT_RUNTIME_OUTPUT_PREFIX_LINKED"
         counts["with_linked_official_text"]+=law["status"]=="EXACT_BRANCH_LINKED_OFFICIAL_ARTICLE_TEXT_AVAILABLE_VERSION_PENDING"
         counts["with_law_candidates_or_locators"]+=bool(law["provider_law_candidate_refs"] or law["registered_element_law_refs"] or law["existing_verbatim_excerpt_refs"] or law["exact_official_article_request_refs"])
-        counts["with_typed_dynamic_registration"]+=bool(dyn["typed_model_provider_bindings"])
+        counts["with_typed_dynamic_registration"]+=bool(dyn["typed_model_provider_bindings"] or dyn.get("projected_condition"))
         counts["with_actual_typed_dynamic_calculation"]+=bool(dyn["actual_state_calculation_refs"])
         counts["with_scope_observation"]+=bool(observations)
     if [r["branch_id"] for r in out]!=ids:raise AssertionError("DOWNSTREAM_BRANCH_BASIS_NOT_CONSERVED")

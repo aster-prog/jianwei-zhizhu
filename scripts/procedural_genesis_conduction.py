@@ -9,6 +9,7 @@ from collections import defaultdict
 from copy import deepcopy
 from pathlib import Path
 import json
+import re
 
 ROOT=Path(__file__).resolve().parents[1]
 RULES=json.loads((ROOT/'rules/procedural_genesis_rules.json').read_text(encoding='utf-8'))
@@ -48,9 +49,33 @@ def _actual_trigger(act, spec):
 DOMAINS=('PERSONAL_CRIMINAL','UNIT_CIVIL','ORGANIZATIONAL')
 
 
+def _written_fee_cues(result):
+    # Read only the disposition of an anchored original. A requested award
+    # in the complaint is not a cost order. Never create a payment event.
+    corpus=result.get('machine_context_intake') or {}
+    cues=defaultdict(set)
+    if not corpus.get('search_open') or not result.get('documentary_source_review'):
+        return cues
+    from documentary_source_conduction import verified_carriers, disposition
+    docs={d['doc_id']:d for d in corpus['sources']}
+    for act,anchors,group,_ in verified_carriers(result,docs):
+        clause=disposition(anchors,act['case_id'],group)
+        for sentence in re.split(r'[。；]',clause):
+            if not re.match(r'^(?:[一二三四五六七八九十\d]+[、.])?(?:本案)?案件受理费',sentence):
+                continue
+            if re.search(r'申请|请求|主张|拟|是否|不予支持|另行决定|如果|假如',sentence):
+                continue
+            if re.search(r'\d[\d,.，]*元',sentence):
+                cues['FEE_DUE_PREPAYMENT'].add(act['action_id'])
+            if re.search(r'由[^。；]{1,100}?(?:负担|承担)',sentence):
+                cues['FEE_ALLOCATION_REFUND'].add(act['action_id'])
+    return cues
+
+
 def derive(result:dict)->dict:
     master=result['origin_master_action_ledger']
     actions=master['actions']
+    written=_written_fee_cues(result)
     route_ids={x['path_id'] for x in result['responsibility_ledger']}
     cases=defaultdict(list)
     by_action={str(a['action_id']):[] for a in actions}
@@ -62,7 +87,7 @@ def derive(result:dict)->dict:
         for spec in CHECKS:
             # Judicial file authenticity and procedural validity cannot be
             # inferred merely from matching words. Cues only trigger review.
-            matched=[a for a in ordered if _actual_trigger(a,spec)]
+            matched=[a for a in ordered if _actual_trigger(a,spec) or a['action_id'] in written.get(spec['id'],())]
             anchors=matched  # Never assign unrelated acts to a missing procedural source.
             aids=[str(a['action_id']) for a in anchors]
             for aid in aids:by_action[aid].append(f'{case_id}:{spec["id"]}')

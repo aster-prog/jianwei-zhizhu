@@ -21,7 +21,7 @@ REQUIRED = (
     'contracts/claimant-substantive-delivery.schema.json',
     'scripts/xiantian_conductor.py', 'scripts/dossier_responsibility_review.py', 'scripts/docket_intake.py',
     'skills/case-issue-engine/xiantian.md',
-    'scripts/xiantian_dependency_weights.py',
+    'scripts/xiantian_dependency_weights.py', 'scripts/xiantian_branch_operands.py',
     'scripts/xiantian_lifecycle.py', 'scripts/xiantian_composition.py',
 )
 EXCLUDES = {'.DS_Store'}
@@ -198,6 +198,10 @@ def assert_entry_wiring(root: Path) -> dict:
         return any(isinstance(n,ast.Call) and isinstance(n.func,ast.Attribute)
                    and isinstance(n.func.value,ast.Name) and n.func.value.id==owner
                    and n.func.attr==member for n in nodes)
+    conductor=ast.parse((root/'scripts/xiantian_conductor.py').read_text(encoding='utf-8'))
+    build=next(x for x in conductor.body if isinstance(x,ast.FunctionDef) and x.name=='build')
+    if not calls(ast.walk(build),'_OPERANDS','apply'):
+        raise AssertionError('Xiantian branch operand calculation missing from main build')
     traced_conductor_call=any(isinstance(n,ast.Call) and isinstance(n.func,ast.Attribute) and isinstance(n.func.value,ast.Name) and n.func.value.id=='downstream_trace' and n.func.attr=='call_unprofiled' and n.args and isinstance(n.args[0],ast.Attribute) and isinstance(n.args[0].value,ast.Name) and n.args[0].value.id=='_XIANTIAN' and n.args[0].attr=='build' for n in run_nodes)
     if not (calls(run_nodes,'_XIANTIAN','Controller') and calls(run_nodes,'controller','call')
             and traced_conductor_call and calls(validator_nodes,'_XIANTIAN','validate')):

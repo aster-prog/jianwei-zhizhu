@@ -143,9 +143,12 @@ class DownstreamPublic(unittest.TestCase):
             self.assertEqual(dict(Counter(x['status'] for x in rows.values())),index['status_counts'])
             self.assertTrue(index['source_association_not_misrepresented_as_typed_calculation'])
             typed=[x for x in rows.values() if x['typed_model_provider_bindings']]
-            review=[x for x in rows.values() if x['review_only_model_ids'] and not x['typed_model_provider_bindings']]
+            projected=[x for x in rows.values() if x.get('projected_condition')]
+            review=[x for x in rows.values() if x['review_only_model_ids'] and not x['typed_model_provider_bindings'] and not x.get('projected_condition')]
             unmapped=[x for x in rows.values() if x['status']=='NO_VERIFIED_DYNAMIC_DEPENDENCY']
-            self.assertTrue(typed);self.assertTrue(review);self.assertTrue(unmapped)
+            self.assertTrue(typed);self.assertTrue(projected);self.assertTrue(unmapped)
+            self.assertEqual(len(typed)+len(projected)+len(review)+len(unmapped),len(rows))
+            self.assertTrue(all(not x['unmapped_reason'] and x['projected_condition']['links'] for x in projected))
             self.assertTrue(all(x['unmapped_reason'] and x['future_evidence_required'] for x in review+unmapped))
             for m in d['models']:
                 definition=m['definition'];state_ids={s['state_id'] for s in m['states']}
@@ -261,11 +264,17 @@ class DownstreamPublic(unittest.TestCase):
         # have a precise new EVIDENCE_FEEDBACK model. Reconstruct the prior
         # no-legacy-model scope by ignoring ONLY the newly repaired adapter.
         new_model_ids={m['model_id'] for m in self.d['models'] if m['adapter']=='EVIDENCE_FEEDBACK'}
-        legacy_unlinked=[row for row in self.route_index['rows'] if not any(x['model_id'] not in new_model_ids for x in row['typed_model_provider_bindings']) and not any(x not in new_model_ids for x in row['review_only_model_ids'])]
+        legacy_unlinked=[row for row in self.d['branch_inventory']
+                         if not any(x['model_id'] not in new_model_ids for x in row['dynamic_dependency_bindings'])]
         self.assertEqual(len(legacy_unlinked),314)
         self.assertEqual(xi.digest(sorted(x['branch_id'] for x in legacy_unlinked)),'6994e88a840a62535e8dc029a323135718a6b8793d472d9bf6198ca4911d7c61')
         current_unmapped={row['branch_id'] for row in self.route_index['rows'] if row['status']=='NO_VERIFIED_DYNAMIC_DEPENDENCY'}
-        self.assertEqual(len(current_unmapped),111)
+        prior={r['branch_id'] for r in self.d['branch_inventory'] if not r['dynamic_dependency_bindings']}
+        added={r['branch_id'] for r in self.d['branch_inventory'] if r.get('projected_dependency')} & prior
+        self.assertEqual(len(prior),111)
+        self.assertEqual(len(added),68)
+        self.assertEqual(current_unmapped,prior-added)
+        self.assertEqual(len(current_unmapped),43)
         self.assertTrue(current_unmapped<={x['branch_id'] for x in legacy_unlinked})
         b2=self.b2
         # A source-lock change is not a substantive change to every unrelated original record.

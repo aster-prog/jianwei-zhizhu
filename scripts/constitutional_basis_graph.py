@@ -206,6 +206,9 @@ def _source_profile_values(profile,field,corpus,case_id,*,exact_case_only=False)
                 if sha256(exact.encode()).hexdigest()!=o.get('exact_sha256'):continue
                 if field=='political_affiliation':
                     value=o.get('value')
+                    if o.get('actor_anchor'):
+                        from docket_intake import explicit_profile_statement
+                        if not explicit_profile_statement(body,start,end,o['actor_anchor'],value,field):continue
                     if value in _MEMBER and any(n in exact for n in ('非党员','非中共党员','非中国共产党党员','不是党员','不是中共党员','不属于中共党员','党籍待核','党籍不明','党员身份待核','是否党员')):continue
                     if value in _NONMEMBER|_MEMBER and any(n in exact for n in ('尚未核实','未核实党籍','党籍未知','或为党员','是否为党员')):continue
             elif field=='political_affiliation':
@@ -344,7 +347,9 @@ def _metadata_lookup(branch,raw,L):
         if isinstance(hid,str):
             end=hid.rsplit(':',1)[-1]
             if end in L.c['existing_route_basis']:routeids.add(end)
-    for rid in routeids:
+    # Traversal order feeds reverse-basis and downstream binding digests.
+    # Order only unordered candidates, never the user's source passages.
+    for rid in sorted(routeids):
         for r in L.c['existing_route_basis'][rid]:add(r['instrument_id'],r['article_keys'],'EXACT_EXISTING_ROUTE_ID_AND_REGISTERED_LAW_LOCATOR:'+rid)
     # A specific source ID or source URL may be recognized only from the actual
     # law metadata. A source key by itself must be unambiguous in the bridge.
@@ -376,7 +381,7 @@ def _metadata_lookup(branch,raw,L):
             if len(matched)==1:
                 for iid in matched:add(iid,locators,'EXACT_LAW_METADATA_SOURCE_ID_OR_TITLE_OR_URL')
             elif len(matched)>1:
-                for iid in matched:add(iid,[],'MULTIPLE_NAMED_AUTHORITY_CANDIDATES_LOCATOR_NOT_ASSIGNED_ACROSS_NORMS')
+                for iid in sorted(matched):add(iid,[],'MULTIPLE_NAMED_AUTHORITY_CANDIDATES_LOCATOR_NOT_ASSIGNED_ACROSS_NORMS')
             # Each key within an actual source-registry object is an explicit
             # declared reference, not a word from case evidence.
             if isinstance(value.get('authority_source_registry_records'),dict):

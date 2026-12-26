@@ -107,7 +107,12 @@ class PublicWeights(unittest.TestCase):
                 self.assertEqual(model['scope']['source_root'],original['source_root'])
                 self.assertTrue(binding['original_action_report_not_proven_fact'])
         unweighted={b['branch_id']:b for b in self.c['unweighted_branch_inventory']}
-        self.assertTrue(unmapped<=unweighted.keys())
+        repaired=unmapped & {b['branch_id'] for b in self.d['branch_inventory'] if b.get('projected_dependency')}
+        self.assertEqual(len(repaired),68)
+        self.assertFalse(repaired & unweighted.keys())
+        unmapped=unmapped-repaired
+        self.assertEqual(len(unmapped),43)
+        self.assertEqual(unmapped,set(unweighted))
         for branch in unmapped:
             row=unweighted[branch]
             self.assertIsNone(row['weight']);self.assertIsNone(row['unit']);self.assertIsNone(row['sign'])
@@ -251,6 +256,8 @@ class PublicWeights(unittest.TestCase):
                (edge['source_binding'],'source_doc_ids',['FORGED']),
                (edge,'unit','UNREGISTERED_UNIT'),
                (change,'effective_dependency_weight',2),
+               (change,'effective_dependency_weight',bool(change['effective_dependency_weight'])),
+               (change,'effective_dependency_weight',float(change['effective_dependency_weight'])),
                (self.m['states'][0]['provider_trace'][0],'weight_source_sha256','bad'),
                (self.c,'unweighted_branch_inventory',self.c['unweighted_branch_inventory'][1:])]
         for obj,key,bad in items:
