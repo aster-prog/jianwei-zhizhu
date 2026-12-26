@@ -43,7 +43,36 @@ def _triplet(src, dst, domain):
     return sorted(set(src.get(domain, [])) | set(dst.get(domain, [])))
 
 
-def _project_case_links(family, actions, events):
+def _written_decision_bodies(case, actions):
+    # A short supplied description is not the text of the cited decision.
+    # Resolve a single reviewed occurrence through all original identifiers.
+    corpus = case.get('_machine_context_corpus') or {}
+    if not corpus.get('search_open'):
+        return {}
+    docs = {v['doc_id']: v for v in corpus['sources']}
+    bound = {}
+    for ref in (case.get('_documentary_source_plan') or {}).get('written_carriers', []):
+        if ref['document_kind'] not in ('RULING', 'DECISION', 'JUDGMENT'):
+            continue
+        doc = docs.get(ref['doc_id'])
+        if not doc or doc.get('case_id') != ref['case_id'] or doc['source_root'] != ref['source_root']:
+            continue
+        peers = [a for a in actions.values() if a.get('case_id') == ref['case_id']
+                 and ref['doc_id'] in (a.get('evidence_refs') or [])]
+        if len(peers) != 1 or peers[0].get('record_id') != ref['record_id'] or peers[0].get('source_root') != ref['source_root']:
+            continue
+        body = [f for f in doc['machine_fields'] if f['field'] == 'body']
+        if len(body) != 1:
+            continue
+        text = ''.join(body[0]['exact_supplied_text'].split())
+        head = text[:200].replace('（','(').replace('）',')')
+        cid = ref['case_id'].replace('（','(').replace('）',')')
+        if cid in head and '人民法院' in head and re.search(r'(?:裁定|判决|决定)书', head):
+            bound[peers[0]['action_id']] = body[0]
+    return bound
+
+
+def _project_case_links(family, actions, events, bodies=None):
     """Real stage-parent links AND fact-origin sibling proceedings, with event IDs."""
     matrix = family.get('case_matrix') or []
     out = []
@@ -100,11 +129,19 @@ def _project_case_links(family, actions, events):
         candidates=[]
         key=rel.get('link_kind');anchor=''.join(rel['source_anchor']['exact'].split())
         for a in grouped.get(left,[]):
-            c=''.join(str(a.get('original_human_context') or '').split())
+            field=(bodies or {}).get(a['action_id'])
+            c=''.join((field['exact_supplied_text'] if field else str(a.get('original_human_context') or '')).split())
             # This is a material source candidate, not same underlying act.
             # Match the cited decision class only where the actual unique
             # prior document has the same docket AND disposition evidence.
             if left.replace('（','(').replace('）',')') not in c.replace('（','(').replace('）',')'):continue
+            # A narrative in a prior document is not its disposition.
+            # For full text use only the operative clause, not party arguments.
+            if field:
+                clauses = re.split(r'(?:裁定|决定|判决)如下[：:]', c)
+                if len(clauses) != 2:
+                    continue
+                c = c[:100] + clauses[1][:350]
             if key in ('REVIEW_SET_ASIDE_PRIOR_COMPENSATION_DECISION','REQUEST_NONACCEPTANCE_REVIEW'):
                 if '不予受理' in anchor and '不予受理' in c and '决定书' in c:candidates.append(a)
                 elif '不予受理' not in anchor and '赔偿决定书' in c:candidates.append(a)
@@ -123,6 +160,11 @@ def _project_case_links(family, actions, events):
                 'specific_prior_document_action_candidates':[a['action_id'] for a in prior],
                 'prior_action_identity_not_assumed':True,'unresolved_prior_scope_or_receiving_action':not(prior and target),
                 'not_a_merits_or_personal_mandate_handoff':True}
+            if prior and prior[0]['action_id'] in (bodies or {}):
+                field = bodies[prior[0]['action_id']]
+                scope_row['prior_carrier_body_reference'] = {
+                    'action_id':prior[0]['action_id'], 'field_id':field['field_id'],
+                    'content_sha256':field['content_sha256'], 'material_comparison_only':True}
             row.setdefault('source_reported_scope_relations',[]).append(scope_row)
             row['no_personal_mandate_automatically_inherited']=True
             if row['link_kind'] not in ('PARENT_OR_ORIGIN_LINK','DECLARED_REVIEW_LINK'):
@@ -1049,7 +1091,7 @@ def conduct(case: dict, result: dict) -> dict:
         strategy['role_sanction_feedback']=deepcopy(result['role_sanction_feedback'])
     strategy['continuous_behavior_cooperation_and_procedure_review'] = deepcopy(output)
     strategy['continuous_behavior_events_and_exact_role_links'] = deepcopy(list(events.values()))
-    stages = _project_case_links(family,actions,events)
+    stages = _project_case_links(family,actions,events,_written_decision_bodies(case,actions))
     # Cross-instance inheritance goes through the SAME action-level route traces.
     for stage_link in stages:
         stage_id=stage_link['stage_link_id']

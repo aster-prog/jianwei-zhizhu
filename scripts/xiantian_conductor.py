@@ -19,6 +19,7 @@ import xiantian_composition as _COMPOSITION
 import xiantian_route_geometry as _ROUTES
 import xiantian_route_balance as _ROUTE_BALANCE
 import xiantian_downstream_routes as _DOWNSTREAM_ROUTES
+import xiantian_branch_operands as _OPERANDS
 import xiantian_evidence_feedback as _EVIDENCE_FEEDBACK
 
 CONTRACT_ID = "JWZ_XIANTIAN_DYNAMIC_V1"
@@ -256,7 +257,7 @@ def _check_model(model, source_lock, actor_ids):
         raise AssertionError("XIANTIAN_MODEL_PATH_OUTSIDE_ROOT")
     for dim in dims:
         domain = dim["initial"]
-        if not domain or len(domain) != len(set(domain)) or not set(domain) <= {0, 1}:
+        if not domain or len(domain) != len(set(domain)) or any(type(v) is not int or v not in (0,1) for v in domain):
             raise AssertionError("XIANTIAN_BAD_BINARY_CONDITION_DOMAIN")
         if dim.get("actor_ref") is not None and dim["actor_ref"] not in actor_ids:
             raise AssertionError("XIANTIAN_DIMENSION_SUBJECT_NOT_CANONICAL")
@@ -316,11 +317,14 @@ def _check_evidence_feedback_scope(model, action_root):
                 report['source_anchor']['doc_id'] not in peer['evidence_refs']):
                 raise AssertionError('DOCUMENTARY_REVIEW_REPORT_PEER_DRIFT')
         return
+    if scope.get('review_kind')=='DOCUMENTARY_CARRIER' and not _EVIDENCE_FEEDBACK.carrier_scope_matches(model,original):
+        raise AssertionError('DOCUMENTARY_CARRIER_SCOPE_DRIFT')
     original_paths={p for paths in original.get("responsibility_exact_path_ids_by_domain",{}).values() for p in paths}
     if (model.get("original_action_ids")!=[original["action_id"]] or
         set(model.get("original_path_ids",[]))!=original_paths or
         not set(model["evidence_refs"])<=set(original.get("evidence_refs") or []) or
-        model.get("declared_actor_ref") not in original.get("actor_ids",[])):
+        (scope.get('review_kind')!='DOCUMENTARY_CARRIER' and
+         model.get("declared_actor_ref") not in original.get("actor_ids",[]))):
         raise AssertionError("XIANTIAN_EVIDENCE_MODEL_ORIGINAL_ACTION_PATH_SOURCE_OR_ACTOR_DRIFT")
 
 
@@ -362,7 +366,7 @@ def _inventory(branches, models, action_root=None):
                 # Never connect by same case, source document or actor alone.
                 # All original IDs and their case/root/date/hash must agree.
                 scope=model["scope"]
-                if scope.get('review_kind')=='DOCUMENTARY_PROCEDURAL_SCOPE' and branch['family']=='ORIGINAL_PROCEEDING_LINK_REVIEW':
+                if scope.get('review_kind')=='DOCUMENTARY_PROCEDURAL_SCOPE' and branch['family']==('PARTY_REPORTED_PROCEEDING_LINK_REVIEW' if scope.get('party_comparison_only') else 'ORIGINAL_PROCEEDING_LINK_REVIEW'):
                     matching=[r for r in model['source_field_audit'] if r['exact_relation_record_sha256']==branch['source_reference']['source_record_sha256']]
                     if len(matching)==1:
                         match=matching[0]
@@ -371,6 +375,8 @@ def _inventory(branches, models, action_root=None):
                             'matched_component_model_ids':[model['model_id']],
                             'exact_original_procedural_source_link_id':match['relation_id'],
                             'original_action_report_not_proven_fact':True})
+                    continue
+                if scope.get('party_comparison_only'):
                     continue
                 if scope.get('review_kind') in ('DOCUMENTARY_DATE_VARIANTS','DOCUMENTARY_PROCEDURAL_SCOPE'):
                     peers={s['action_id']:s for s in model['comparison_action_scopes']}
@@ -470,6 +476,9 @@ def _explore(model, calculator, lock, actor_ids, linked_ids, budget=None, *, for
     order = _provider_order(specs)
     dim_ids = [d["id"] for d in dims]
     weight_graph = _WEIGHTS.graph(model,specs,lock)
+    operand_edges = {e["edge_id"]:e for e in weight_graph["edges"]}
+    review_plan=model.get("downstream_route_bindings") or []
+    review_providers=sorted({p for b in review_plan for p in b["provider_names"]})
     route_geometry = _ROUTES.RouteGeometry(model,specs,weight_graph)
     model_hash = digest(model)
     cache, state_by_code = {}, {}
@@ -509,7 +518,7 @@ def _explore(model, calculator, lock, actor_ids, linked_ids, budget=None, *, for
         # The same bottom-up Xiantian branch is the actual source of each
         # declared provider operand; no independent raw-value reading.
         routed_values = route_geometry.provider_values(name,projection)
-        weighted_input = _WEIGHTS.provider_input(weight_graph,name,routed_values,upstream,specs[name])
+        weighted_input = _WEIGHTS.provider_input(weight_graph,name,routed_values,upstream,specs[name],edge_map=operand_edges)
         inp,previous = weighted_input["values"],weighted_input["upstream"]
         # Exact changed operand/source version controls cache identity, not a
         # guessed weighted score or removal of zero-weight dependency edges.
@@ -522,8 +531,7 @@ def _explore(model, calculator, lock, actor_ids, linked_ids, budget=None, *, for
         input_bytes = _canonical_fingerprint({"condition_values": inp, "dependency_outputs": previous})[1]
         downstream_rows=None;downstream_receipt={}
         if name=="EXISTING_PATH_REVIEW":
-            plan=model.get("downstream_route_bindings") or []
-            used=sorted({p for b in plan for p in b["provider_names"]})
+            plan,used=review_plan,review_providers
             # Exact relevant provider outputs and cause history drive the
             # downstream child calculation inside the existing provider call.
             # The old provider projection can be reused independently: the
@@ -732,7 +740,7 @@ def _route_system_detection(inventory, explored, model_frontier, unresolved, con
             "has_cyclic_activity":c["has_cyclic_activity"],
             "hierarchy_link_count":m["route_hierarchy"]["observed_parent_child_link_total"],
             "source_binding_lookup":"models[model_id].route_hierarchy and dynamic_balance_detection"})
-    missing=[i["branch_id"] for i in inventory if not i["dynamic_dependency_bindings"]]
+    missing=[i["branch_id"] for i in inventory if not i["dynamic_dependency_bindings"] and not i.get("projected_dependency")]
     return {"contract_id":"JWZ_XIANTIAN_ROUTE_SYSTEM_DETECTION_V1",
         "same_xiantian_state_exploration_no_second_system":True,
         "scope_detection":scope_rows,
@@ -746,6 +754,26 @@ def _route_system_detection(inventory, explored, model_frontier, unresolved, con
         "no_cross_scope_or_cross_unit_weight_sum":True,
         "scope_condition_changes_can_reopen_only_under_own_verified_requirements":True,
         "decision_owner":"USER","selected_branch_id":None,"user_judgment":None}
+
+
+_MODEL_LIMITS = {"initial_state_ids":"initial_states_per_model",
+                 "states":"states_per_model","transitions":"transitions_per_model"}
+
+
+def _remaining_capacity(explored,limits):
+    """Use measured states and edges. Debit large composite models in full."""
+    return {k:limits["dynamic_models"]*limits[unit]-sum(len(m[k]) for m in explored)
+            for k,unit in _MODEL_LIMITS.items()}
+
+
+def _can_expand_evidence(model,remaining,limits):
+    # Keep the first pass intact. A bound review may borrow unused capacity
+    # only if a whole normal expansion can be reserved in every dimension.
+    return (model.get("adapter")=="EVIDENCE_FEEDBACK" and
+            (bool(model.get("downstream_route_bindings")) or
+             (model.get("scope",{}).get("review_kind")=="DOCUMENTARY_CARRIER"
+              and bool(model.get("original_path_ids")) and bool(model.get("source_observations")))) and
+            all(limits[unit]>0 and remaining[k]>=limits[unit] for k,unit in _MODEL_LIMITS.items()))
 
 
 def build(result, terminal, adapters, schedule, *, _verify_models=None):
@@ -788,24 +816,30 @@ def build(result, terminal, adapters, schedule, *, _verify_models=None):
     if len({m["model_id"] for m in models}) != len(models):
         raise AssertionError("XIANTIAN_MODEL_ID_COLLISION")
     inventory = _inventory(terminal["user_decision_delivery"]["branches"], models,action_root)
-    models=_DOWNSTREAM_ROUTES.bind(models,inventory,terminal["user_decision_delivery"]["branches"],result,terminal)
+    records = {}
+    branches = terminal["user_decision_delivery"]["branches"]
+    models=_DOWNSTREAM_ROUTES.bind(models,inventory,branches,result,terminal,records=records)
     linked = {m["model_id"]: [] for m in models}
     for branch in inventory:
         for d in branch["dynamic_dependency_bindings"]:
             linked[d["model_id"]].append(branch["branch_id"])
-    explored, model_frontier = [], []
+    explored, model_frontier, reused_capacity = [], [], []
     for m in models:
         if len(explored) >= BUDGET["dynamic_models"]:
-            model_frontier.append({"model_id": m["model_id"], "scope": m["scope"],
-                "typed_model": m, "reason": "MODEL_BUDGET_NOT_EXPANDED"})
-            continue
+            remaining=_remaining_capacity(explored,BUDGET)
+            if not _can_expand_evidence(m,remaining,BUDGET):
+                model_frontier.append({"model_id": m["model_id"], "scope": m["scope"],
+                    "typed_model": m, "reason": "MODEL_BUDGET_NOT_EXPANDED",
+                    "remaining_before_review":remaining})
+                continue
+            reused_capacity.append({"model_id":m["model_id"],"remaining_before_review":remaining})
         computed = _explore(m, calculators[m["adapter"]], lock, actor_ids, linked[m["model_id"]])
         if _verify_models is not None:
             # Recompute every complete model independently. Compare all values
             # before retaining the already-verified output reference; retaining
             # a second full state/edge graph across all models doubled peak RSS.
             i = len(explored)
-            if i >= len(_verify_models) or computed != _verify_models[i]:
+            if i >= len(_verify_models) or not _exact_replay(computed,_verify_models[i]):
                 raise AssertionError("XIANTIAN_TERMINAL_CONDUCTION_TAMPERED_OR_BRANCH_LOST")
             explored.append(_verify_models[i])
         else:
@@ -816,12 +850,17 @@ def build(result, terminal, adapters, schedule, *, _verify_models=None):
     # Original observed events also have explicit dependency coverage. This
     # indexes the existing ledger (not a second ledger); absence of a typed
     # dependency never invents a transition or removes a legal branch.
+    route_index=_DOWNSTREAM_ROUTES.index(models,explored,inventory,branches,model_frontier)
+    _OPERANDS.apply(route_index, inventory, {b["branch_id"]: b for b in branches}, records,
+                    action_root, (terminal.get("constitutional_authority_reverse") or {}).get("per_action_subject_scenarios", {}),
+                    models, explored, lock, result.get("procedural_rights_ledger") or [])
     observed_action_coverage = []
     for act in result["origin_master_action_ledger"]["actions"]:
         aid = act["action_id"]
         exact_models = [m["model_id"] for m in models if aid in m["original_action_ids"]]
         contextual_models = [m["model_id"] for m in models if aid in (m.get("requester_context_action_ids") or [])]
-        related = [b["branch_id"] for b in inventory if aid in b["linked_original_action_ids"]]
+        related = [b["branch_id"] for b in inventory if aid in b["linked_original_action_ids"]
+                   or aid in b.get("projected_dependency",{}).get("action_ids",[])]
         observed_action_coverage.append({"original_action_id": aid, "source_root": act.get("source_root"),
             "original_evidence_refs": act.get("evidence_refs") or [], "occurred_at": act.get("occurred_at"),
             "actor_ids": act["actor_ids"], "unattributed_not_assigned": not bool(act["actor_ids"]),
@@ -872,14 +911,24 @@ def build(result, terminal, adapters, schedule, *, _verify_models=None):
            "real_world_all_possible_paths_not_exhausted":True,
            "decision_owner":"USER","selected_branch_id":None,"user_judgment":None},
         "route_system_detection": _route_system_detection(inventory,explored,model_frontier,unresolved,connection_audit),
-        "downstream_route_delivery_index": _DOWNSTREAM_ROUTES.index(models,explored,inventory,terminal["user_decision_delivery"]["branches"],model_frontier),
+        "downstream_route_delivery_index": route_index,
         "dependency_weight_contract":_WEIGHTS.contract(inventory,explored,models,model_frontier,
-            terminal["user_decision_delivery"]["branches"]),
+            terminal["user_decision_delivery"]["branches"],route_index=route_index),
         "coverage": {"registered_conditional_branches": len(inventory),
-            "branches_with_typed_scope_dependencies": sum(bool(x["dynamic_dependency_bindings"]) for x in inventory),
-            "branches_retained_without_typed_dynamic_dependencies": sum(not x["dynamic_dependency_bindings"] for x in inventory),
+            "branches_with_calculated_condition":route_index["status_counts"].get("EXACT_TYPED_CONDITIONAL_REVIEW_CALCULATED",0),
+            "scope_association_includes_source_review_only":True,
+            "branches_with_typed_scope_dependencies": sum(bool(x["dynamic_dependency_bindings"] or x.get("projected_dependency")) for x in inventory),
+            "branches_retained_without_typed_dynamic_dependencies": sum(not x["dynamic_dependency_bindings"] and not x.get("projected_dependency") for x in inventory),
+            "branches_with_projected_material_condition": sum("projected_dependency" in x for x in inventory),
             "registered_dynamic_models": len(models), "expanded_dynamic_models": len(explored),
             "unexpanded_models": model_frontier,
+            **({"evidence_capacity_reuse":{
+                "protected_first_pass_model_count":BUDGET["dynamic_models"],
+                "ordinary_pool_limits":{k:BUDGET["dynamic_models"]*BUDGET[unit] for k,unit in _MODEL_LIMITS.items()},
+                "extra_bound_reviews":reused_capacity,
+                "remaining_after_review":_remaining_capacity(explored,BUDGET),
+                "no_change_to_per_model_or_depth_limits":True}}
+               if len(models)>BUDGET["dynamic_models"] else {}),
             "observed_action_dependency_index": observed_action_coverage,
             "unexpanded_state_or_transition_count": sum(len(m["frontier"]) for m in explored),
             "frontier_count_definition": "count of frontier records, including symbolic initial prefixes; not number of distinct real-world outcomes",
@@ -900,6 +949,20 @@ def build(result, terminal, adapters, schedule, *, _verify_models=None):
     return result0
 
 
+def _exact_replay(left,right):
+    # JSON false and 0.0 both compare equal to 0 under Python's normal ==.
+    # Traverse once without serializing a second full graph. Shared, already
+    # verified objects need no further work.
+    if left is right:return True
+    if type(left) is not type(right):return False
+    if isinstance(left,dict):
+        if len(left)!=len(right):return False
+        return all(k in right and _exact_replay(v,right[k]) for k,v in left.items())
+    if isinstance(left,(list,tuple)):
+        return len(left)==len(right) and all(_exact_replay(x,y) for x,y in zip(left,right))
+    return left==right
+
+
 def validate(result, terminal, adapters):
     data = terminal.get("xiantian_dynamic_conduction")
     if not isinstance(data, dict):
@@ -907,6 +970,6 @@ def validate(result, terminal, adapters):
     schedule = data.get("provider_schedule")
     _verify_schedule(terminal["machine_context_intake"], schedule, result, terminal)
     expected_models = data.get("models")
-    if not isinstance(expected_models, list) or data != build(result, terminal, adapters, schedule, _verify_models=expected_models):
+    if not isinstance(expected_models, list) or not _exact_replay(data,build(result, terminal, adapters, schedule, _verify_models=expected_models)):
         raise AssertionError("XIANTIAN_TERMINAL_CONDUCTION_TAMPERED_OR_BRANCH_LOST")
     return True

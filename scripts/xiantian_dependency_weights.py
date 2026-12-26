@@ -73,26 +73,44 @@ def measurement(scope_id, source_epoch, subject_key, indicator_id, unit, value=N
     if unit not in UNITS:
         raise AssertionError("WEIGHT_UNIT_UNREGISTERED")
     numeric = status in ("EXACT_CONDITIONAL", "SOURCE_VERIFIED_NUMERIC")
-    if numeric != (type(value) is int):
+    if (numeric and type(value) is not int) or (not numeric and value is not None):
         raise AssertionError("WEIGHT_UNKNOWN_OR_CONFLICT_MUST_NOT_BE_NUMERIC")
-    if interval is not None:
-        if (status != "SOURCE_BOUNDED_INTERVAL" or len(interval) != 2 or
+    if isinstance(sources, (str,bytes)):
+        raise AssertionError("WEIGHT_EXPECTED_SOURCE_REFERENCES")
+    sources = tuple(sources)
+    if any(not isinstance(s,str) or not s.strip() for s in sources):
+        raise AssertionError("WEIGHT_INVALID_SOURCE_REFERENCE")
+    if interval is not None or status == "SOURCE_BOUNDED_INTERVAL":
+        if (status != "SOURCE_BOUNDED_INTERVAL" or not isinstance(interval,(list,tuple)) or len(interval) != 2 or
             any(type(x) is not int for x in interval) or interval[0] > interval[1] or not sources):
             raise AssertionError("WEIGHT_INTERVAL_REQUIRES_COMPARABLE_SOURCE_BOUND")
     if status == "SOURCE_VERIFIED_NUMERIC" and not sources:
         raise AssertionError("WEIGHT_REAL_NUMERIC_REQUIRES_SOURCE")
+    if isinstance(option_ids,(str,bytes)):
+        raise AssertionError("WEIGHT_INVALID_OPTION_SET")
+    raw_options = list(option_ids or [])
+    if any(not isinstance(v,str) or not v.strip() for v in raw_options) or len(set(raw_options))!=len(raw_options):
+        raise AssertionError("WEIGHT_INVALID_OPTION_SET")
+    options = sorted(raw_options)
+    if unit == "CONDITIONAL_TASK_WINDOW_COUNT" and numeric and (value != len(options)):
+        raise AssertionError("WEIGHT_OPTION_SET_CARDINALITY_NOT_CONSERVED")
     return {"scope_id": scope_id, "source_epoch_sha256": source_epoch,
             "subject_key": subject_key, "indicator_id": indicator_id, "unit": unit,
             "value": value, "status": status, "interval": list(interval) if interval is not None else None,
-            "option_ids": sorted(set(option_ids or [])), "source_refs": sorted(set(sources)),
+            "option_ids": options, "source_refs": sorted(set(sources)),
             "not_actual_legal_effect_or_strength": True}
 
 
 def compare_measurements(before, after, reference_state=None, target_state=None):
     """Never add unrelated scales/subjects/epochs. Unknown has value None."""
     for k in ("scope_id", "source_epoch_sha256", "subject_key", "indicator_id", "unit"):
-        if before[k] != after[k]:
+        if type(before[k]) is not type(after[k]) or before[k] != after[k]:
             raise AssertionError("WEIGHT_INCOMMENSURABLE_METRIC:" + k)
+    for row in (before,after):
+        # Validate reloaded JSON too. In Python, False == 0 == 0.0.
+        measurement(row["scope_id"],row["source_epoch_sha256"],row["subject_key"],
+                    row["indicator_id"],row["unit"],row["value"],status=row["status"],
+                    interval=row["interval"],option_ids=row["option_ids"],sources=row["source_refs"])
     a, b = before["value"], after["value"]
     gained = sorted(set(after["option_ids"]) - set(before["option_ids"]))
     lost = sorted(set(before["option_ids"]) - set(after["option_ids"]))
@@ -144,7 +162,8 @@ def _source(model, lock, doc_ids):
            if o["source_anchor"]["doc_id"] in docs]
     return {"source_doc_ids": docs, "distinct_source_roots": roots,
             "original_observation_refs": obs,
-            "reported_behavior_dates": sorted({o["event_date"] for o in obs}),
+            "reported_behavior_dates": sorted({o["event_date"] for o in obs if o["event_date"]}),
+            "undated_observation_ids": sorted({o["observation_id"] for o in obs if not o["event_date"]}),
             "behavior_time_law_scope_ref": ("definition.behavior_time_authority_candidates"
                  if model.get("adapter") in ("DOSSIER","LIFECYCLE","EVIDENCE_FEEDBACK") else
                  "definition.component_models" if model.get("adapter")=="COMPOSITE" else "definition.edges_by_provider"),
@@ -205,11 +224,12 @@ def graph(model, specs, lock):
             "no_empirical_weight_fabricated": True}
 
 
-def provider_input(g, name, values, upstream, spec):
+def provider_input(g, name, values, upstream, spec, *, edge_map=None):
     """Actual cache input uses unique declared edges AND their rule/source fingerprint."""
     inp = {d: values[d] for d in _unique(spec["reads"])}
     previous = {p: upstream[p] for p in _unique(spec["depends_on"])}
-    edge_map = {e["edge_id"]:e for e in g["edges"]}
+    if edge_map is None:
+        edge_map = {e["edge_id"]:e for e in g["edges"]}
     edges = [edge_map[e] for e in g["provider_edge_ids"][name]]
     source_weight_sha256 = g["provider_source_weight_sha256"][name]
     operands = [{"edge_id":e["edge_id"],"unit":e["unit"],"value":inp[e["source"]["id"]]
@@ -390,13 +410,35 @@ def cycle_checks(model):
             "no_repeat_accumulation":True,"only_equal_endpoint_same_metric_compared":True}
 
 
-def contract(inventory, explored, all_models, model_frontier, user_branches=None):
+def contract(inventory, explored, all_models, model_frontier, user_branches=None, *, route_index=None):
     """Global unique contract. Explicitly keep untyped and budget-limited rows."""
     expanded={m["model_id"] for m in explored}
     originals={b["branch_id"]:b for b in (user_branches or [])}
+    if route_index is None:
+        import xiantian_downstream_routes as routes
+        route_index=routes.index(all_models,explored,inventory,user_branches or [],model_frontier)
+    by_branch={r['branch_id']:r for r in route_index['rows']}
+    if len(by_branch)!=len(inventory) or set(by_branch)!={r['branch_id'] for r in inventory}:
+        raise AssertionError("WEIGHT_BRANCH_COVERAGE_DRIFT")
     unweighted=[]
     for row in inventory:
         bid=row["branch_id"];links=row["dynamic_dependency_bindings"]
+        projection=by_branch[bid].get("projected_condition")
+        if projection:
+            from xiantian_downstream_routes import digest
+            dependency=row.get("projected_dependency") or {}
+            operands=route_index["material_review"]["source_operands"]
+            if (digest(projection)!=dependency.get("binding_sha256")
+                    or projection["source_record_sha256"]!=row["source_reference"]["source_record_sha256"]
+                    or not projection["links"] or by_branch[bid]["typed_model_provider_bindings"]
+                    or dependency["action_ids"]!=[l["action_id"] for l in projection["links"]]):
+                raise AssertionError("WEIGHT_PROJECTION_BINDING_DRIFT")
+            for link in projection["links"]:
+                trace=route_index["material_review"]["traces"][link["trace_id"]]
+                if (trace["model_id"] not in expanded or not trace["state_value_ids"]
+                        or trace["model_id"]!=operands[link["action_id"]]["model_id"]):
+                    raise AssertionError("WEIGHT_MISSING_ACTUAL_MODEL_PROJECTION")
+            continue
         if not links:
             orig=originals.get(bid,{})
             unweighted.append({"branch_id":bid,"family":row["family"],"source_reference":row["source_reference"],
@@ -412,10 +454,21 @@ def contract(inventory, explored, all_models, model_frontier, user_branches=None
                   + (["EXACT_CASE_SCOPE_NOT_BOUND"] if not row.get("case_scope") else [])) ,
                 "weight":None,"unit":None,"sign":None,
                 "status":"NO_TYPED_ACTION_DEPENDENCY_ESTABLISHED_NOT_ZERO",
-                "reason":"original actor/action or legal conditions alone do not prove a concrete typed dependency"})
-        elif not any(x["model_id"] in expanded for x in links):
+                "reason":by_branch[bid]["unmapped_reason"],
+                "future_evidence_required":by_branch[bid]["future_evidence_required"]})
+        elif not by_branch[bid]['typed_model_provider_bindings']:
+            unweighted.append({"branch_id":bid,"family":row["family"],"source_reference":row["source_reference"],
+                "weight":None,"unit":None,"sign":None,
+                "status":"SOURCE_REVIEW_ONLY_NO_TYPED_MEASUREMENT_NOT_ZERO",
+                "review_only_model_ids":by_branch[bid]["review_only_model_ids"],
+                "reason":by_branch[bid]["unmapped_reason"]})
+        elif not any(x["model_id"] in expanded and x["expanded_state_count"]
+                     for x in by_branch[bid]["typed_model_provider_bindings"]):
             unweighted.append({"branch_id":bid,"source_reference":row["source_reference"],
                 "weight":None,"unit":None,"sign":None,"status":"TYPED_SCOPE_MODEL_BUDGET_NOT_EXPANDED_NOT_ZERO"})
+    counted=route_index['status_counts'].get('EXACT_TYPED_CONDITIONAL_REVIEW_CALCULATED',0)
+    if counted+len(unweighted)!=len(inventory):
+        raise AssertionError("WEIGHT_BRANCH_MEASURED_UNKNOWN_OVERLAP")
     summaries=[]
     for m in explored:
         g=m["dependency_weight_graph"];edges=[e["influence_weight_trace"] for e in m["transitions"]]
@@ -431,6 +484,14 @@ def contract(inventory, explored, all_models, model_frontier, user_branches=None
             "units":deepcopy(UNITS),"allocation_and_dependency_rules":deepcopy(RULES),
             "legacy_weight_compartments":deepcopy(LEGACY_WEIGHT_COMPARTMENTS),
             "unweighted_branch_inventory":unweighted,"model_summaries":summaries,
+            "branch_measurement_coverage":{
+                "status_counts":dict(route_index["status_counts"]),
+                "original_branch_count":len(inventory),"calculated_branch_count":counted,
+                "without_calculated_condition_count":len(unweighted),
+                "projected_material_branch_count":sum("projected_condition" in r for r in by_branch.values()),
+                "shared_trace_count_not_added_as_independent_weight":len(route_index.get("material_review",{}).get("traces",{})),
+                "measurements_are_per_model_and_transition_only":True,
+                "unexpanded_and_review_only_branches_have_no_numeric_weight":True},
             "unexpanded_model_ids":[m["model_id"] for m in model_frontier],
             "real_world_influence_coefficient_source":None,
             "empirical_real_world_coefficients_supplied":False,

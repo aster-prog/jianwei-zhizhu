@@ -109,6 +109,7 @@ def _rows(result,terminal):
       ('COURT_PERSON_POWER_CANDIDATE',('court_organization_and_authority_first','actor_power_catalog')),
       ('ORIGINAL_AND_REVIEW_CASE_FOUNDATION',('case_family_and_foundation_first','case_matrix')),
       ('ORIGINAL_PROCEEDING_LINK_REVIEW',('case_family_and_foundation_first','proceeding_links')),
+      ('PARTY_REPORTED_PROCEEDING_LINK_REVIEW',('case_family_and_foundation_first','party_reported_scope_relations_pending')),
       ('ORIGINAL_CASE_EVIDENCE_GAP',('case_family_and_foundation_first','origin_primary_record_gaps')),
       ('PARTY_PROCEDURAL_REVIEW_OPTION',('preissue_litigation_attack','claimant_first_attacks')),
       ('ROLE_SANCTION_CONDITION',('role_sanction_feedback','actions')),
@@ -292,6 +293,10 @@ def build(case,result,terminal):
             choices['procedure']=_pick(row['procedure'],CHOICES);effects['procedure']=_pick(row['procedure'],EFFECTS)
             conditions['procedure']=_pick(row['procedure'],CONDITIONS)
         if row.get('suspicion_basis'):support['suspicion_basis']=_neutral_projection(row['suspicion_basis'])
+        if family=='PARTY_REPORTED_PROCEEDING_LINK_REVIEW':
+            conditions['party_report_only_not_procedural_succession']=True
+            support['comparison_source']=_pick(row,('source_anchor','source_voice','from_case_id','to_case_id','source_status'))
+            counter['obtain_original_decision_and_independent_receipt']=True
         if family=='PUBLIC_PRACTICE_SIGNAL_OPTION_NOT_CASE_PROOF':
             conditions['public_signal_not_case_fact_or_applicable_statute']=True
         if family in ('ANOMALY_TRACE_HYPOTHESIS','ANOMALY_CLUSTER_HYPOTHESIS'):

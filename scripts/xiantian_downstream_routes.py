@@ -76,13 +76,13 @@ def _evidence_feedback_binding(branch,raw,model,link):
     if scope.get('review_kind') in ('DOCUMENTARY_DATE_VARIANTS','DOCUMENTARY_PROCEDURAL_SCOPE'):
         # The comparison operates over individually bound carriers. Each
         # downstream original relief/responsibility path remains its own path.
-        if scope.get('review_kind')=='DOCUMENTARY_PROCEDURAL_SCOPE' and branch['family']=='ORIGINAL_PROCEEDING_LINK_REVIEW':
+        if scope.get('review_kind')=='DOCUMENTARY_PROCEDURAL_SCOPE' and branch['family']==('PARTY_REPORTED_PROCEEDING_LINK_REVIEW' if scope.get('party_comparison_only') else 'ORIGINAL_PROCEEDING_LINK_REVIEW'):
             matches=[r for r in model['source_field_audit'] if r['relation_id']==raw.get('link_id') and
                 r['exact_relation_record_sha256']==branch['source_reference']['source_record_sha256'] and
                 r['relation_id']==link.get('exact_original_procedural_source_link_id')]
             if len(matches)!=1:return None
             report=matches[0]
-            return {'branch_id':branch['branch_id'],'binding_kind':'EXACT_PROCEDURAL_JURISDICTION_SCOPE_REVIEW_WINDOWS',
+            return {'branch_id':branch['branch_id'],'binding_kind':('PARTY_SOURCE_COMPARISON_ONLY' if scope.get('party_comparison_only') else 'EXACT_PROCEDURAL_JURISDICTION_SCOPE_REVIEW_WINDOWS'),
                 'component_model_id':model['model_id'],'source_record_sha256':branch['source_reference']['source_record_sha256'],
                 'original_branch_location':branch['source_reference']['path'],'provider_names':[SOURCE,PROCEDURE],
                 'permitted_review_option_ids':sorted(SOURCE_OPTIONS|{'COMPARE_PROCEDURE_GATE','PRESERVE_UNRESOLVED_SOURCE_CONFLICT'}),
@@ -91,7 +91,7 @@ def _evidence_feedback_binding(branch,raw,model,link):
                     'source_relation_scope':report['jurisdiction_scope'],'source_field_audit_sha256':digest(model['source_field_audit'])},
                 'scope_of_calculation':'SOURCE_PROCEDURAL_REVIEW_SCOPE_ONLY_NOT_ACTUAL_JURISDICTION_OR_LIABILITY',
                 'original_legal_gate_not_changed':True}
-        if len(link['exact_action_ids'])!=1:return None
+        if scope.get('party_comparison_only') or len(link['exact_action_ids'])!=1:return None
         original_id=link['exact_action_ids'][0]
         if {a['action_id'] for a in branch.get('original_actions',[])}!={original_id}:return None
         peer=next((v for v in model['comparison_action_scopes'] if v['action_id']==original_id),None)
@@ -119,9 +119,45 @@ def _evidence_feedback_binding(branch,raw,model,link):
             'original_legal_gate_not_changed':True}
     if link['exact_action_ids']!=[aid]:return None
     if {a['action_id'] for a in branch.get('original_actions',[])}!={aid}:return None
-    if raw.get('action_id')!=aid:return None
     family=branch['family'];evidence=set(model['evidence_route_ids']);refs=set(model['evidence_refs']);source_opts=set();procedure_opts=set();operand={}
-    if family=='PROVIDER_EVIDENCE_BURDEN_PROOF_ACTIONS':
+    binding_kind='EXACT_ORIGINAL_ACTION_EVIDENCE_PROCEDURE_REVIEW'
+    if scope.get('review_kind')=='DOCUMENTARY_CARRIER':
+        # Bind only the original document proof task. Remaining material
+        # windows use the same evaluated states through the operand index.
+        if (family!='PROVIDER_EVIDENCE_BURDEN_PROOF_ACTIONS' or raw.get('action_id')!=aid
+                or raw.get('case_id')!=scope['case_id']
+                or raw.get('actor_id')!=(actor if actor else 'ACTOR_NOT_IDENTIFIED:'+aid)
+                or raw.get('evidence_route_id') not in evidence
+                or (raw.get('admissibility') or {}).get('independent_source_root')!=root):
+            return None
+        source_opts=SOURCE_OPTIONS
+        binding_kind='EXACT_DOCUMENT_CARRIER_PROOF_TASK'
+        operand={'evidence_route_id':raw['evidence_route_id'],'proof_operand':'WRITTEN_CARRIER_ONLY'}
+    elif family=='EXACT_THREE_DOMAIN_PATH':
+        # Only source review may flow to an existing responsibility path.
+        # Association alone, a sibling action or an unverified actor cannot do so.
+        pid=raw.get('path_id');domain=raw.get('domain')
+        original=link.get('exact_original_action_source_scope') or {}
+        if (scope.get('review_kind') not in ('SERVICE_RECEIPT_REQUEST','NONATTENDANCE_WITHDRAWAL_RECORD') or
+            raw.get('event_id')!=aid or original.get('action_id')!=aid or original.get('actor_ids')!=[actor] or
+            original.get('case_id')!=scope['case_id'] or original.get('source_root')!=root or
+            str(original.get('occurred_at') or '')[:10]!=scope['source_action_date'] or
+            not model.get('original_record_digest') or original.get('source_record_digest')!=model['original_record_digest'] or
+            raw.get('signed_origin_source_record_digest')!=model['original_record_digest'] or
+            pid not in model['original_path_ids'] or pid not in link['exact_path_ids'] or
+            pid not in branch['original_paths_by_exact_action'][aid].get(domain,[])):return None
+        shared=refs & set(raw.get('evidence_refs') or []) & set(original.get('evidence_refs') or [])
+        observed=sorted({r['source_anchor']['doc_id'] for r in model['source_observations']
+            if r.get('actor_id')==actor and r.get('event_date')==scope['source_action_date']
+            and r['kind'] in ('EXACT_CONTENT_SUPPORT_RECORDED_NOT_FACT','EXACT_COUNTERCONTENT_RECORDED_NOT_FACT')
+            and r['source_anchor']['doc_id'] in shared})
+        if not observed:return None
+        binding_kind='EXACT_ACTION_PATH_SOURCE_REVIEW_ONLY'
+        source_opts=SOURCE_OPTIONS
+        operand={'original_path_id':pid,'domain':domain,'matched_source_doc_ids':observed,
+                 'proof_operand':'EXACT_MATERIAL_REVIEW_NOT_LIABILITY_OR_ELIGIBILITY'}
+    elif raw.get('action_id')!=aid:return None
+    elif family=='PROVIDER_EVIDENCE_BURDEN_PROOF_ACTIONS':
         rid=raw.get('evidence_route_id')
         if rid not in evidence or raw.get('actor_id')!=actor or raw.get('case_id')!=scope['case_id'] or (raw.get('admissibility') or {}).get('independent_source_root')!=root:return None
         source_opts=SOURCE_OPTIONS;procedure_opts={'COMPARE_PROCEDURE_GATE','PRESERVE_UNRESOLVED_SOURCE_CONFLICT'};operand={'evidence_route_id':rid,'proof_operand':'EXACT_ORIGINAL_MATERIAL_AVAILABILITY_AND_REVIEW'}
@@ -140,7 +176,7 @@ def _evidence_feedback_binding(branch,raw,model,link):
         procedure_opts={'COMPARE_PROCEDURE_GATE','PRESERVE_UNRESOLVED_SOURCE_CONFLICT'};operand={'norm_binding_id':raw['norm_binding_id'],'proof_operand':'EXACT_BEHAVIOR_TIME_PROCEDURAL_AUTHORITY_REVIEW_NOT_VERIFIED_NORM'}
     else:return None
     providers=[p for p,opts in [(SOURCE,source_opts),(PROCEDURE,procedure_opts)] if opts]
-    return {'branch_id':branch['branch_id'],'binding_kind':'EXACT_ORIGINAL_ACTION_EVIDENCE_PROCEDURE_REVIEW',
+    return {'branch_id':branch['branch_id'],'binding_kind':binding_kind,
         'component_model_id':model['model_id'],'source_record_sha256':branch['source_reference']['source_record_sha256'],
         'original_branch_location':branch['source_reference']['path'],'provider_names':providers,
         'permitted_review_option_ids':sorted(source_opts|procedure_opts),'exact_scope':deepcopy(scope),
@@ -188,7 +224,7 @@ def _dossier_action_task_binding(branch,raw,model,part,prefix,link,master):
         {'original_action_id':aid,'observation_id':obs['observation_id'],'source_anchor':deepcopy(obs['source_anchor']),**proof,
          'only_current_same_item_source_and_procedure_review_not_original_fact_or_liability':True})
 
-def bind(models,inventory,branches,result,terminal):
+def bind(models,inventory,branches,result,terminal,*,records=None):
     """Attach only exact typed downstream operands, not all review affiliations."""
     by_branch={b['branch_id']:b for b in branches}
     master={a['action_id']:a for a in (result.get('origin_master_action_ledger') or {}).get('actions',[])}
@@ -197,6 +233,7 @@ def bind(models,inventory,branches,result,terminal):
     for inv in inventory:
         b=by_branch[inv['branch_id']];ref=b['source_reference'];raw=get(result if ref['origin']=='result' else terminal,ref['path'])
         if digest(raw)!=ref['source_record_sha256']:raise AssertionError('DOWNSTREAM_ROUTE_SOURCE_RECORD_DRIFT')
+        if records is not None:records[inv['branch_id']]=raw
         for link in inv['dynamic_dependency_bindings']:by_model[link['model_id']].append((b,raw,link))
     for model in models:
         found=[]
@@ -314,29 +351,88 @@ def calculate(model, upstream, history, source_epoch):
         rows.append(row)
     return rows
 
+def _option_owners(row):
+    groups=defaultdict(set)
+    observed=set()
+    for option in row['currently_conditional_review_options']:
+        oid=option['option_id']
+        if oid in observed:
+            raise AssertionError('DOWNSTREAM_DUPLICATE_OPTION')
+        observed.add(oid)
+        groups[option.get('actor_ref'),option['procedural_role']].add(oid)
+    if type(row['current_review_window_count_not_strength']) is not int or len(observed)!=row['current_review_window_count_not_strength']:
+        raise AssertionError('DOWNSTREAM_WINDOW_COUNT_DRIFT')
+    return groups
+
+
+def _actor_deltas(prior,current):
+    """One signed measurement per exact actor/role within this branch only."""
+    old,new=_option_owners(prior),_option_owners(current)
+    for key in sorted(old.keys()|new.keys(),key=lambda x:(x[0] is not None,str(x[0]),x[1])):
+        left,right=old[key],new[key]
+        if left==right:continue
+        yield {'actor_ref':key[0],'procedural_role':key[1],
+               'before_count':len(left),'after_count':len(right),
+               'signed_delta':len(right)-len(left),
+               'gained':sorted(right-left),'lost':sorted(left-right),
+               'equal_count_replacement':len(left)==len(right)}
+
+
 def changes(before,after):
     a={r['branch_id']:r for r in before};b={r['branch_id']:r for r in after}
-    if a.keys()!=b.keys():raise AssertionError('DOWNSTREAM_CONDITIONAL_REVIEW_BRANCH_LOST')
+    if len(a)!=len(before) or len(b)!=len(after) or a.keys()!=b.keys():
+        raise AssertionError('DOWNSTREAM_CONDITIONAL_REVIEW_BRANCH_LOST')
     result=[]
     for bid in a:
         if a[bid]==b[bid]:continue
+        if any(a[bid][k]!=b[bid][k] for k in ('binding_kind','exact_binding_sha256','source_record_sha256','source_epoch_sha256')):
+            raise AssertionError('DOWNSTREAM_INCOMMENSURABLE_REVIEW_SCOPE')
+        deltas=list(_actor_deltas(a[bid],b[bid]))
+        guard=a[bid].get('calculated_edge_condition')!=b[bid].get('calculated_edge_condition')
+        def by_id(row):
+            return {o['option_id']:o for o in row['currently_conditional_review_options']}
+        option_detail=by_id(a[bid])!=by_id(b[bid])
+        kind=('ROLE_WINDOW_SET_CHANGED' if deltas else 'DOCKET_GUARD_CHANGED' if guard else
+              'OPTION_DETAIL_CHANGED' if option_detail else 'PROVENANCE_OR_UPSTREAM_ONLY')
         av={o['option_id'] for o in a[bid]['currently_conditional_review_options']};bv={o['option_id'] for o in b[bid]['currently_conditional_review_options']}
         result.append({'branch_id':bid,'before_sha256':digest(a[bid]),'after_sha256':digest(b[bid]),
              'gained_conditional_review_option_ids':sorted(bv-av),'lost_conditional_review_option_ids':sorted(av-bv),
              'retained_conditional_review_option_ids':sorted(av&bv),
-             'specific_calculated_edge_condition_changed':a[bid].get('calculated_edge_condition')!=b[bid].get('calculated_edge_condition'),
+             'specific_calculated_edge_condition_changed':guard,
+             'change_kind':kind,'conditional_effect_changed':bool(guard or option_detail),
+             'window_unit':'CONDITIONAL_TASK_WINDOW_COUNT','role_window_deltas':deltas,
              'not_a_merits_change_or_decision':True})
     return result
 
 def index(models,explored,inventory,branches,model_frontier):
     binds=defaultdict(list);actual={m['model_id']:m for m in explored};bs={b['branch_id']:b for b in branches};unexpanded={m['model_id'] for m in model_frontier}
     for m in models:
-        for v in m.get('downstream_route_bindings',[]):
-            bid=v['branch_id'];e=actual.get(m['model_id']);counts={'expanded_state_count':0,'changed_transition_count':0,'frontier_count':0}
-            if e:
-                stateids=[s['state_id'] for s in e['states'] if any(row['branch_id']==bid for row in s['downstream_condition_reviews'])]
-                if len(stateids)!=len(e['states']):raise AssertionError('DOWNSTREAM_REVIEW_ACTUAL_STATE_COVERAGE_LOST')
-                counts={'expanded_state_count':len(stateids),'changed_transition_count':sum(any(r['branch_id']==bid for r in edge['downstream_review_changes']) for edge in e['transitions']), 'frontier_count':len(e['frontier'])}
+        declared=m.get('downstream_route_bindings',[])
+        expected={v['branch_id'] for v in declared}
+        if len(expected)!=len(declared):raise AssertionError('DOWNSTREAM_ROUTE_AMBIGUOUS_TYPED_BINDING')
+        e=actual.get(m['model_id'])
+        changed=Counter();effective=Counter();windows=Counter()
+        if e:
+            for state in e['states']:
+                reviews=state['downstream_condition_reviews']
+                if len(reviews)!=len(expected) or {r['branch_id'] for r in reviews}!=expected:
+                    raise AssertionError('DOWNSTREAM_REVIEW_ACTUAL_STATE_COVERAGE_LOST')
+            for edge in e['transitions']:
+                seen=set()
+                for change in edge['downstream_review_changes']:
+                    bid=change['branch_id']
+                    if bid not in expected or bid in seen:raise AssertionError('DOWNSTREAM_REVIEW_CHANGE_OUTSIDE_BINDING')
+                    seen.add(bid);changed[bid]+=1
+                    if change['conditional_effect_changed']:effective[bid]+=1
+                    if change['role_window_deltas']:windows[bid]+=1
+        for v in declared:
+            bid=v['branch_id']
+            counts={'expanded_state_count':len(e['states']) if e else 0,
+                    'changed_transition_count':changed[bid],
+                    'conditional_effect_transition_count':effective[bid] if e else None,
+                    'role_window_transition_count':windows[bid] if e else None,
+                    'trace_only_transition_count':changed[bid]-effective[bid] if e else None,
+                    'frontier_count':len(e['frontier']) if e else 0}
             binds[bid].append({'model_id':m['model_id'],'binding_kind':v['binding_kind'],'provider_names':v['provider_names'],
               'source_record_sha256':v['source_record_sha256'],'exact_binding_sha256':digest(v),**counts,
               'actual_result_ref':'models[model_id].states[].downstream_condition_reviews[branch_id]',

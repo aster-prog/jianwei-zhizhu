@@ -1181,6 +1181,7 @@ _PROCEDURAL_DOCUMENT_CUES=('庭审笔录','听证笔录','送达','传票','立�
 
 def _register_all_supplied_materials(source:dict)->dict:
     """Zero-origin intake, deterministic paths, no keyword or relevance selection."""
+    aliases=_DOCKET_INTAKE.normalize_case_fields(source)
     out=[];paths=[];ids=set();missing=[];unread=[];seen_original={};case_family=source.get('case_family') or {}
     if not isinstance(case_family,dict):raise TypeError('case_family must be object')
     groups=[('root',source,None,None)]
@@ -1288,6 +1289,7 @@ def _register_all_supplied_materials(source:dict)->dict:
                    'content_sha256':hashlib.sha256(item['body'].encode('utf8')).hexdigest() if item['body'].strip() else None})
     source['documents']=out
     return {'input_material_count':len(paths),'input_paths':paths,
+        **({'structured_case_id_spellings':aliases} if aliases else {}),
         'registered_source_ids':[x['doc_id'] for x in paths],
         'unread_material_ids':unread,'explicitly_partial_ids':missing,
         'registered_every_supplied_bucket_item':True,
@@ -1431,6 +1433,7 @@ def _scoped_input_without_unverified_carriers(original,documents,registry,full,p
             if q is not None or v is None:out[k]=q
         return out
     source=clean(original,'root',True)
+    _DOCKET_INTAKE.normalize_case_fields(source)
     source['documents']=active
     # Partial-scope computation is not a request to certify a complete dossier.
     # The supplied completeness request/expected inventory still exists in the
@@ -2761,7 +2764,7 @@ def _run_unified_case(case: dict) -> dict:
                 result['machine_calculation_scope']=scope;terminal['machine_calculation_scope']=scope
             return {'claimant_terminal_delivery':terminal,**result}
         result['docket_procedure_intake']=docket_preflight['docket_procedure_intake']
-        if any(case.get('_documentary_source_plan',{}).get(k) for k in ('reports','links','fragment_groups','signature_roles','jurisdiction_scope_reports','unresolved_filing_scope_reports')):
+        if any(case.get('_documentary_source_plan',{}).get(k) for k in ('written_carriers','reports','links','fragment_groups','signature_roles','jurisdiction_scope_reports','unresolved_filing_scope_reports')):
             import documentary_source_conduction as docsource
             result['documentary_source_review']=docsource.bind(case['_documentary_source_plan'],result,corpus)
         result['docket_subject_review']=controller.call('docket_subject_binding',lambda:_DOCKET_INTAKE.bind_subject_profiles(docket_preflight['subject_source_intake'],result['all_participant_actor_root']))
@@ -2822,6 +2825,7 @@ def _run_unified_case(case: dict) -> dict:
         _verify_execution_drift(result, immutable_root, 'BEFORE_PROCEDURAL_DERIVATION')
         # Foundation/fees derive directly from canonical zero-root BEFORE terminal
         # and BEFORE anomaly attention weights. Never promote unverified legality.
+        result['machine_context_intake']=corpus
         foundation = _load('procedural_genesis_conduction')
         result['procedural_genesis_and_fee_conduction'] = controller.call('procedural_genesis',lambda:foundation.derive(result))
         result['strategy_six_questions']['procedural_genesis_and_fee_conduction'] = deepcopy(result['procedural_genesis_and_fee_conduction'])
@@ -2845,7 +2849,6 @@ def _run_unified_case(case: dict) -> dict:
         _load('anomaly_parasitic_conduction').attach(result,claimant_delivery)
         _verify_execution_drift(result, immutable_root, 'AFTER_ANOMALY_AND_TERMINAL', claimant_delivery)
         _MACHINE_CONTEXT.verify(corpus,case['documents'],case['_machine_context_input_registry'],case.get('dossier_acquisition_records'))
-        result['machine_context_intake']=corpus
         claimant_delivery['machine_context_intake']=corpus
         result['strategy_six_questions']['machine_context_intake_ref']={'terminal_field':'claimant_terminal_delivery.machine_context_intake','corpus_sha256':corpus['corpus_sha256']}
         claimant_delivery['user_decision_delivery']=controller.call('global_user_branches',lambda:_USER_DECISION.build(case,result,claimant_delivery))
@@ -2885,7 +2888,10 @@ def main() -> None:
     p.add_argument('--full', action='store_true')
     args = p.parse_args()
     case = json.loads(Path(args.input).read_text(encoding='utf-8'))
-    result = run_unified_case(case)
+    # Native PDF backends can print setup messages. Keep stdout a JSON stream.
+    from contextlib import redirect_stdout
+    with redirect_stdout(sys.stderr):
+        result = run_unified_case(case)
     if not args.full:
         result['original_case_engine'] = {'summary_only': True, 'canonical_provider_calls': 1}
     # Preserve the exact JSON value and formatting while avoiding an extra
