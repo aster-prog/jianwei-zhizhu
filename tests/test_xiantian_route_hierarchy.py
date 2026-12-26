@@ -225,7 +225,7 @@ class PublicRoutes(unittest.TestCase):
         self.assertFalse(r['global_real_world_balance_proven']);self.assertTrue(r['same_xiantian_state_exploration_no_second_system'])
         self.assertTrue(r['no_unproved_cross_scope_product_or_influence'])
         self.assertEqual(set(r['remaining_untyped_original_branch_ids']),
-                         {b['branch_id'] for b in self.d['branch_inventory'] if not b['dynamic_dependency_bindings']})
+                         {b['branch_id'] for b in self.d['branch_inventory'] if not b['dynamic_dependency_bindings'] and not b.get('projected_dependency')})
         self.assertEqual({s['model_id'] for s in r['scope_detection']},{m['model_id'] for m in self.d['models']})
         t=self.res['claimant_terminal_delivery']
         live.validate_claimant_terminal_delivery(self.case,self.res,t)

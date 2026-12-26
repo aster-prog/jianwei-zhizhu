@@ -65,10 +65,31 @@ def parse_docket(raw):
         'leading_zero_serial_review':number.startswith('0'),'actual_case_stage_proved':False,
         'current_procedure_or_case_status_verified':False,'legal_effect_or_case_relationship_inferred':False}
 
+def normalize_case_fields(record):
+    """Normalize only complete, standard structured references on a working copy."""
+    aliases=[]
+    def visit(x,path):
+        if isinstance(x,list):
+            for i,q in enumerate(x):
+                visit(q,f'{path}[{i}]')
+        elif isinstance(x,dict):
+            for field,value in x.items():
+                here=f'{path}.{field}'
+                if field in _CASE_FIELDS and isinstance(value,str) and value.startswith('('):
+                    d=parse_docket(value)
+                    if d and d['type_status']=='STANDARD_TYPE_CANDIDATE':
+                        x[field]=d['normalized_docket']
+                        aliases.append({'input_path':here,'raw':value,'normalized_docket':x[field]})
+                elif isinstance(value,(list,dict)):
+                    visit(value,here)
+    visit(record,'root')
+    return aliases
+
+
 def title_docket(title):
     parsed=[parse_docket(m.group()) for m in _SHAPE.finditer(str(title or ''))]
     known=[x for x in parsed if x and x['type_status']=='STANDARD_TYPE_CANDIDATE']
-    return known[0]['raw'] if known and len({x['normalized_docket'] for x in parsed if x})==1 else None
+    return known[0]['normalized_docket'] if known and len({x['normalized_docket'] for x in parsed if x})==1 else None
 
 def legacy_stage(case_id):
     d=parse_docket(str(case_id or ''))
@@ -124,6 +145,9 @@ def _walk(value,path,skip=()):
 
 def docket_map(case,documents,material_keys):
     occurrences=[]; malformed=[]; grouped={}
+    quality={'STANDARD_TYPE_CANDIDATE':0,'OCR_SPACING_REVIEW':1,'CODE_VERSION_BOUNDARY_NEEDS_ACTUAL_DATE':2}
+    def priority(item):
+        return (quality.get(item['type_status'],3),item['type_status'],item['raw'])
     def record(path,text,doc=None):
         key=path.rsplit('.',1)[-1]; found=list(_SHAPE.finditer(text))
         for m in found:
@@ -132,12 +156,16 @@ def docket_map(case,documents,material_keys):
             oc={'input_path':path,'start':m.start(),'end':m.end(),'raw':m.group(),
                 'source_doc_id':str(doc['doc_id']) if doc else None,
                 'source_root':str(doc.get('source_root') or doc['doc_id']) if doc else None,
+                'type_status':d['type_status'],
                 'mention_kind':'BODY_REFERENCE_ONLY' if key in ('body','text','extracted_text','ocr_text','transcript','content') and doc else
                     ('STRUCTURED_IDENTIFIER_CANDIDATE' if key in _CASE_FIELDS else 'TEXT_REFERENCE_ONLY'),
                 'own_docket_or_cross_case_relation_proved':False}
             canonical=d['normalized_docket']; rec=grouped.get(canonical)
             if rec is None:
                 rec={'parsed':d,'procedure_map':_route_map(d),'occurrences':[]};grouped[canonical]=rec
+            elif priority(d)<priority(rec['parsed']):
+                # A prior OCR/malformed mention cannot mask an exact identifier.
+                rec.update(parsed=d,procedure_map=_route_map(d))
             rec['occurrences'].append(oc);occurrences.append({'normalized_docket':canonical,**oc})
         if not found and key in _CASE_FIELDS and text.strip():
             malformed.append({'input_path':path,'supplied_value':text,'status':'NO_COMPLETE_CURRENT_STANDARD_DOCKET_PARSED'})
@@ -151,6 +179,34 @@ def docket_map(case,documents,material_keys):
         'code_registry_scope':REGISTRY['code_scope'],'law_scope':REGISTRY['law_scope'],
         'dockets':list(grouped.values()),'occurrences':occurrences,'unparsed_structured_identifiers':malformed,
         'actual_case_links_created':0,'no_facts_or_new_actions_created':True}
+
+def explicit_profile_statement(body,start,end,actor,value,field):
+    """Require a local assertion. A supplied shorter span cannot erase a qualifier."""
+    span=body[start:end]
+    if not actor or not isinstance(value,str) or not value or span.count(actor)!=1:
+        return False
+    left=span.index(actor)+len(actor)
+    pos=span.find(value,left)
+    if pos<0:return False
+    before=body[:start+left-len(actor)]
+    after=body[start+pos+len(value):]
+    prefix=re.split(r'[。！？；\n]',before)[-1]
+    suffix=re.split(r'[。！？；\n]',after)[0]
+    if re.search(r'(?:假设|如果|倘若|是否|据称|否认|转述|尚待核实|未证实)[^，,]{0,25}$',prefix):
+        return False
+    between=re.sub(r'\s+','',span[left:pos])
+    if re.search(r'[。！？；]|不是|并非|不属于|可能|疑似|尚未|曾任|不再|否认|是否|据称|假设|如果',between):
+        return False
+    if re.search(r'^\s*[，,：:、]?\s*(?:该)?(?:身份|资格|党籍|信息|情况|岗位|一事|说法)?(?:仍|尚|还)?(?:有待|待|未|不明|不详|存疑|未知|不实|有争议|无法|需核|尚待)',suffix):
+        return False
+    if field=='political_affiliation':
+        from documentary_source_conduction import _inside_quote
+        if _inside_quote(body,start+left-len(actor)):return False
+        # No inferred affiliation from a second person's words, family or office.
+        return bool(re.fullmatch(r'[，,：:]?(?:政治面貌|政治身份|党籍(?:资料)?|党员身份|身份)?(?:登记|记载|注明|显示|明确)?(?:为|是|系|属于|[：:])?',between)
+                    and re.match(r'^\s*(?:$|[，,。；;！？、\n）)])',after))
+    return not re.search(r'(?:非|无|未|不担任)$',between)
+
 
 def _profiles_input(case,documents):
     fields=defaultdict(list); unanchored=defaultdict(set); actor_names=defaultdict(set); pending=[]; doc_by_id={str(d['doc_id']):d for d in documents}
@@ -187,8 +243,13 @@ def _profiles_input(case,documents):
             actor_link=bool(isinstance(anchor,str) and anchor and anchor in names and isinstance(exact,str) and anchor in exact
                         and sum(anchor in aliases for (scope,_),aliases in actor_names.items() if scope==localcase)==1)
             source_ok=bool(case_link and actor_link and isinstance(v,(str,int,float)) and not isinstance(v,bool) and str(v).strip()
-                        and isinstance(start,int) and isinstance(end,int) and 0<=start<end<=len(body)
+                        and type(start) is int and type(end) is int and 0<=start<end<=len(body)
                         and isinstance(exact,str) and body[start:end]==exact and str(v) in exact)
+            if source_ok and field in ('political_affiliation','statutory_office','organization_role','procedural_identity'):
+                source_ok=explicit_profile_statement(body,start,end,anchor,v,field)
+                if source_ok:
+                    source_ok=not any(other in exact for (scope,aid),labels in actor_names.items()
+                        if scope==localcase and aid!=actor for other in labels if other not in anchor)
             lawful_ok=bool((field not in _EXPLICIT_ONLY) or (r.get('lawful_source_basis') and r.get('legal_relevance')))
             resource_ok=bool(field not in _RESOURCE_FIELDS or (r.get('observed_at') and r.get('resource_kind') in ('registered_capital','documented_asset_value','audited_assets','bank_balance','documented_turnover','funding_commitment','written_mandate')))
             if field in _RESOURCE_FIELDS-{'documented_negotiation_mandate'}:

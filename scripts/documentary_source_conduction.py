@@ -144,7 +144,18 @@ _PARTY_SCOPE_MARKER=re.compile(
     r'|(?P<named_request>[㐀-鿿A-Za-z0-9·]{2,36}?(?:公司|请求人|申请人|原告|被告))请求[：:](?=[（(][一二三四五六七八九十0-9]+[）)])')
 _COURT_SCOPE_MARKER=re.compile(r'(?:本院赔偿委员会|本委员会|本院)(?:经(?:审理|审查)查明|查明|审查认为|认为)[：:]?|(?:决定|裁定|判决)如下[：:]')
 def _inside_quote(text,at):
-    return any(text.rfind(op,0,at)>text.rfind(cl,0,at) for op,cl in [('“','”'),('「','」'),('『','』')])
+    """Conservatively include nested, unmatched and straight-quoted reports."""
+    if text.count('"',0,at)%2:return True
+    return any(text.count(op,0,at)>text.count(cl,0,at)
+               for op,cl in [('“','”'),('「','」'),('『','』'),('‘','’')])
+
+
+def _reported_only(text,at,lead):
+    if _inside_quote(text,at):
+        return 'QUOTED_RELATION_PENDING_CORROBORATION'
+    if re.search(r'(?:未|并未|不予|不应|不曾|不得|不能|没有|无需|拒绝|不|否认|尚未|是否|可能|拟|如已|假设|请求|建议|申请|要求)(?:依法|予以|已经|曾|应予|予)?$',lead):
+        return 'NEGATED_OR_CONDITIONAL_RELATION_PENDING'
+    return None
 def _party_scope(text,a):
     """Maintain the explicit document's speaking section, including numbered
     party requests across clauses. Do not treat quoted court words inside
@@ -166,6 +177,7 @@ def role_for(kind,text,a):
     # quoted within a decision does not inherit the court's fact-finding role.
     start=max(text.rfind('。',0,a)+1,text.rfind('；',0,a)+1)
     lead=text[start:a]
+    if _inside_quote(text,a):return 'QUOTED_REPORT_NOT_OUTER_VOICE'
     if '自述' in lead or _QUOTE.search(lead):return 'PARTY_REPORTED_IN_DOCUMENT'
     if re.search(r'赔偿义务机关(?:称|答辩称|认为)|复议机关(?:称|认为)',lead):return 'PARTY_REPORTED_IN_DOCUMENT'
     if kind=='DEFENSE':return 'COMPENSATION_OBLIGOR_OR_OPPOSING_PARTY_REPORTED'
@@ -306,7 +318,8 @@ def source_reports(d,source):
     scope_reports=[]
     if kind=='RULING':
         for m in re.finditer(r'本案移送(?P<court>[\u3400-\u9fff]{4,48}?人民法院)(?:处理|审理)',text):
-            if '裁定如下' not in text[max(0,m.start()-120):m.start()]:continue
+            if not re.search(r'裁定如下[：:]?(?:[一二三四、，,：:]*)$',text[max(0,m.start()-120):m.start()]):continue
+            if role_for(kind,text,m.start())!='COURT_DOCUMENT_REPORT_NOT_ADJUDICATED_FACT':continue
             scope_reports.append({'scope_kind':'TRANSFER_JURISDICTION_OPERATIVE_TEXT_REPORTED',
                 'source_case_id':cid,'reported_transferee_court':m['court'],'target_docket':None,
                 'source_anchor':span(source,f,idx,m.start(),m.end()),
@@ -325,33 +338,52 @@ def source_reports(d,source):
         before=text[clause_start:lo];after=text[hi:clause_end]
         cc=text[clause_start:clause_end];own_code=own_d.get('type_code')
         predicate=None;status=None;pos=clause_start;end=clause_end
-        if code=='法赔' and own_code=='委赔' and kind in ('DECISION','RULING') and re.search(r'撤销[^。；]{0,80}$',before) and re.match(r'[《]?[^。；《》]{0,32}决定书',after):
+        if code=='法赔' and own_code=='委赔' and kind in ('DECISION','RULING') and re.search(r'撤销[^。；]{0,80}$',before) and not any(references(before[before.rfind('撤销'):])) and re.match(r'《?(?:[^。；《》（(]{0,32}决定书|(?:不予受理(?:案件)?|国家赔偿|赔偿|不予赔偿|驳回赔偿申请)?决定》?(?=$|[。；，,！？、”」』"\u2019]))',after):
             beg=before.rfind('撤销');pos=clause_start+beg;predicate='REVIEW_SET_ASIDE_PRIOR_COMPENSATION_DECISION';status='COURT_NARRATIVE_RELATION_REPORT_NOT_OPERATIVE'
             # Require numbered/standalone disposition, not a quotation of
             # another court's earlier decision in the body of this decision.
             main=re.search(r'(?:决定|裁定)如下[：:]?(?:[一二三四、，,：:]*)(?:撤销)',text[max(0,pos-35):lo])
-            if main:status='OPERATIVE_TEXT_REPORTED_NOT_EFFECT_OR_AUTHENTICITY'
+            if main and max(0,pos-35)+main.end()==pos+len('撤销'):
+                status='OPERATIVE_TEXT_REPORTED_NOT_EFFECT_OR_AUTHENTICITY'
             # Include only a directly following operative instruction, not
             # the rest of the narrative or a different case number.
-            next_clause=re.match(r'(?:[一二三四五]+、)?指令[^。；]{2,90}?作出(?:赔偿)?决定[。；]?',text[end:])
-            if next_clause:end+=next_clause.end()
+            next_clause=re.match(r'(?:[一二三四五]+、)?(?:指令|责令)[^。；]{2,90}?作出(?:赔偿)?决定[。；]?',text[end:])
+            if next_clause and not any(q[0]!=ref for q in references(next_clause.group())):
+                end+=next_clause.end()
         elif code in ('法赔','委赔') and own_code=='委赔' and re.search(r'不服[^。；]{0,85}$',before) and re.search(r'向.{0,30}?(?:赔偿委员会|人民法院)(?:提出赔偿申请|申请作出赔偿决定|申请赔偿|申请)',after):
             pos=clause_start+before.rfind('不服');predicate='REQUEST_NONACCEPTANCE_REVIEW';status='SOURCE_REPORTED_PROCEDURAL_SUCCESSION'
         elif code=='民初' and kind in ('DECISION','DEFENSE') and re.search(r'财产保全|国家赔偿|冻结|保全|撤诉|移送管辖',cc) and re.search(r'案件|民事裁定书|本案|案号|诉讼|审理|受理|撤诉',cc):
             predicate='UNDERLYING_CIVIL_PROCEEDING_EXPLICITLY_REFERENCED';status='SOURCE_REPORTED_SCOPE_LINK_NOT_PROOF_OF_IDENTICAL_TRANSACTION'
         elif code in ('执保','执') and kind in ('DECISION','DEFENSE') and re.search(r'保全|冻结|解除',cc) and re.search(r'裁定|申请|采取|执行|处理|审查|案号',cc):
             predicate='PRESERVATION_PROCEEDING_EXPLICITLY_REFERENCED';status='SOURCE_REPORTED_SCOPE_LINK_NOT_PROOF_OF_IDENTICAL_TRANSACTION'
-        elif code=='委赔' and own_code=='法赔' and kind=='DECISION' and re.search(r'^(?:决定书|决定)[，,：:]?(?:决定[：:]?|撤销|指令)',after):
+        elif code=='委赔' and own_code=='法赔' and kind=='DECISION' and re.search(r'^(?:决定书|决定)[，,：:]?(?:决定[：:]?|撤销|指令|责令)',after):
             predicate='REMADE_DECISION_REPORTS_PRIOR_COMMITTEE_INSTRUCTION';status='SOURCE_REPORTED_PROCEDURAL_SUCCESSION'
-            next_clause=re.match(r'(?:[一二三四五]+、)?指令[^。；]{2,90}?作出(?:赔偿)?决定[。；]?',text[end:])
-            if next_clause:end+=next_clause.end()
-            if '指令' not in text[pos:end]:continue
+            next_clause=re.match(r'(?:[一二三四五]+、)?(?:指令|责令)[^。；]{2,90}?作出(?:赔偿)?决定[。；]?',text[end:])
+            if next_clause and not any(q[0]!=ref for q in references(next_clause.group())):
+                end+=next_clause.end()
+            if not re.search('指令|责令',text[pos:end]):continue
+            if re.search('(?:未|没有|不予|拒绝|请求|是否|拟)(?:予以)?(?:指令|责令)',text[pos:end]):
+                status='NEGATED_OR_CONDITIONAL_RELATION_PENDING'
+        elif (kind in ('PARTY','DEFENSE') and code in ('法赔','委赔') and own_code=='委赔'
+              and re.match(r'《决定书》(?:的冲突|明确[：:]|载明|记载|与|中)',after)
+              and not _inside_quote(text,lo)
+              and not re.search(r'(?:假设|如果|是否|并非|不涉及|未引用)[^。；]{0,25}$',before)):
+            # Only an attributed comparison in a submission. Do not construct
+            # an appeal, receipt, disposition or operative succession from it.
+            predicate='PARTY_COMPENSATION_DECISION_COMPARISON'
+            status='PARTY_REPORTED_RELATION_PENDING_CORROBORATION'
         if not predicate:continue
         voice=role_for(kind,text,lo)
         if kind in ('PARTY','DEFENSE') or voice=='PARTY_REPORTED_IN_DOCUMENT':
             # A person's or compensation obligor's own account is useful for
             # comparison but is not an authoritative procedural handoff.
             status='PARTY_REPORTED_RELATION_PENDING_CORROBORATION'
+        else:
+            guard=_reported_only(text,lo if _inside_quote(text,lo) else pos,text[clause_start:pos])
+            if guard:
+                # Retain the polarity and complete sentence for counter-review.
+                status=guard
+                pos=clause_start
         anchor=span(source,f,idx,pos,end)
         relation={'from_case_id':ref,'to_case_id':cid,'link_kind':predicate,'source_status':status,'source_voice':voice,'source_anchor':anchor,'same_transaction_not_asserted':True,'actual_link_or_legal_effect_not_adjudicated':True}
         voice_scope=_party_scope(text,lo) if kind in ('RULING','DECISION','JUDGMENT') else None
@@ -520,6 +552,7 @@ _SCOPE_PRESERVE=[{'instrument_id':'INST:011','article_keys':['38'],'condition':'
 
 def relation_scope(r):
     policy={
+        'PARTY_COMPENSATION_DECISION_COMPARISON':('PARTY_COMPENSATION_COMPARISON','当事人对具名决定的转述或争议，仅比对原文、陈述主体及相反材料，不证明受理、承接或决定效力',_SCOPE_COMP),
         'REVIEW_SET_ASIDE_PRIOR_COMPENSATION_DECISION':('STATE_COMPENSATION_REVIEW','原不予受理或者被审查赔偿决定，仅限原文主文所指事项；是否另令作决定须有明确文本',_SCOPE_COMP),
         'REQUEST_NONACCEPTANCE_REVIEW':('STATE_COMPENSATION_REVIEW','具体赔偿决定的复审申请；实际收件、审查范围和主管机关独立待核',_SCOPE_COMP),
         'REMADE_DECISION_REPORTS_PRIOR_COMMITTEE_INSTRUCTION':('STATE_COMPENSATION_REMADE_DECISION','上级赔委指令记载与新决定的程序承接；不扩张实体争议',_SCOPE_COMP),
@@ -543,6 +576,25 @@ def prepare(case,documents,corpus):
     if not corpus.get('search_open'):return {'covered_doc_ids':[],'reports':[],'links':[],'fragment_groups':[]}
     docs={d['doc_id']:d for d in documents};family=case.setdefault('case_family',{})
     original_event=_explicit_doc_events(case);groups=fragment_groups(documents)
+    # Restrict explicit documentary carriers to a uniquely supplied written
+    # act with identical source, record, case and root. No title-only match.
+    carriers=[]
+    for did,entries in original_event.items():
+        doc=docs.get(did)
+        if not doc or len(entries)!=1 or not base_doc_type(doc):continue
+        cid,record,field=entries[0]
+        if (field=='events' and record.get('source_document_written_action_only') is True
+                and record.get('id') and cid==doc.get('case_id') and did in (record.get('evidence_refs') or [])
+                and record.get('source_root') and record['source_root']==doc.get('source_root')):
+            local=record.get('actor_id')
+            declarations=case.get('actors')
+            shadowed=any(isinstance(member,dict) and member.get('case_id')==cid
+                         and local in (member.get('actors') or {}) for member in family.get('cases',[]))
+            unambiguous=(isinstance(local,str) and local and isinstance(declarations,dict)
+                         and isinstance(declarations.get(local),dict) and not shadowed)
+            carriers.append({'case_id':cid,'doc_id':did,'source_root':record['source_root'],
+                             'declared_local_actor_id':local if unambiguous else None,
+                             'record_id':record['id'],'document_kind':base_doc_type(doc)})
     links=[];reports=[];scope_reports=[];signature_roles=[];pending_filing=[];covered=set();analyses={}
     for source in corpus.get('sources',[]):
         d=docs[source['doc_id']];a=source_reports(d,source)
@@ -623,7 +675,10 @@ def prepare(case,documents,corpus):
     links=[x for x in links if x['to_case_id'] in existing or x['to_case_id']==case.get('case_id')]
     for r in links:
         r['jurisdiction_scope']=relation_scope(r)
-        r['link_id']='DOCUMENT-RELATION:'+dig([r['from_case_id'],r['to_case_id'],r['link_kind'],r['source_anchor']['sha256']])[:28]
+        a=r['source_anchor']
+        # Identical words can occur in independent records or different voices.
+        occurrence=[a[k] for k in ('source_root','doc_id','field_id','start','end','sha256')]
+        r['link_id']='DOCUMENT-RELATION:'+dig([r['from_case_id'],r['to_case_id'],r['link_kind'],occurrence,r['source_voice'],r['source_status']])[:28]
     for r in scope_reports:
         r['jurisdiction_scope']=transfer_scope(r)
     # Source anchor rechecked now; downstream rechecks against the same
@@ -631,8 +686,12 @@ def prepare(case,documents,corpus):
     assert all(checked_anchor(corpus,r['source_anchor']) for r in reports+links+scope_reports+pending_filing)
     assert all(checked_anchor(corpus,r['speaker_scope_report']['section_marker_anchor']) for r in reports+links if r.get('speaker_scope_report'))
     assert all(checked_anchor(corpus,a) for r in reports if r.get('target_scope_report') for a in [r['target_scope_report']['sentence_anchor'],*r['target_scope_report']['docket_reference_anchors']])
-    family['source_reported_procedural_links']=list({r['link_id']:r for r in links}.values())
-    return {'covered_doc_ids':sorted(covered),'reports':reports,'links':family['source_reported_procedural_links'],
+    distinct={}
+    for r in links:
+        if distinct.setdefault(r['link_id'],r)!=r:
+            raise AssertionError('DOCUMENT_RELATION_OCCURRENCE_CONFLICT')
+    family['source_reported_procedural_links']=[distinct[k] for k in sorted(distinct)]
+    return {'written_carriers':carriers,'covered_doc_ids':sorted(covered),'reports':reports,'links':family['source_reported_procedural_links'],
             'fragment_groups':list({g['group_id']:g for g in groups.values()}.values()),'jurisdiction_scope_reports':scope_reports,'signature_roles':signature_roles,'unresolved_filing_scope_reports':pending_filing}
 
 
@@ -682,7 +741,97 @@ def bind(plan,result,corpus):
         acts=[v for v in bydoc[a['doc_id']] if v.get('case_id')==r['case_id'] and candidates[0] in v.get('actor_ids',[])]
         if len(acts)!=1:continue
         signature_roles.append({**r,'actor_id':candidates[0],'original_action_id':acts[0]['action_id'],'original_action_digest':acts[0]['source_record_digest'],'not_a_party_membership_or_mandate_finding':True})
-    return {'document_source_reports':out,'source_signature_role_bindings':signature_roles,'source_reported_procedural_links':plan.get('links',[]),
+    carriers=[]
+    for ref in plan.get('written_carriers',[]):
+        row=dict(ref);local=ref.get('declared_local_actor_id')
+        if local:
+            peers=[p['actor_id'] for p in participants if any(
+                q.get('case_id')==ref['case_id'] and q.get('local_actor_id')==local
+                for q in p.get('case_roles',[]))]
+            matches=[a for a in bydoc[ref['doc_id']] if a['case_id']==ref['case_id']
+                     and a['record_id']==ref['record_id'] and a['source_root']==ref['source_root']]
+            if len(peers)==len(matches)==1 and matches[0]['actor_ids']==peers:
+                row['written_role_record']={'action_id':matches[0]['action_id'],'actor_id':peers[0],
+                    'local_actor_id':local,'case_id':ref['case_id'],'record_id':ref['record_id'],
+                    'source_record_digest':matches[0]['source_record_digest'],'source_ref':ref['doc_id'],
+                    'not_an_identity_or_authority_finding':True}
+        carriers.append(row)
+    return {'explicit_written_carriers':carriers,'document_source_reports':out,'source_signature_role_bindings':signature_roles,'source_reported_procedural_links':plan.get('links',[]),
             'same_document_fragment_groups':plan.get('fragment_groups',[]),'date_variant_review_paths':variants,'jurisdiction_scope_reports':plan.get('jurisdiction_scope_reports',[]),
             'unbound_report_count':len(plan.get('reports',[]))-len(out),'unresolved_filing_scope_reports':unresolved,'uses_existing_original_action_ids_only':True,
             'decision_owner':'USER','not_a_second_ledger_or_fact_finding':True}
+
+
+def verified_carriers(result, docs, occupied=()):
+    """Supply the same locked, unambiguous original to all material checks."""
+    from collections import Counter
+    from machine_context_corpus import sha_text
+    corpus=result['machine_context_intake']
+    declared=result.get('documentary_source_review',{}).get('explicit_written_carriers',[])
+    actions=result['origin_master_action_ledger']['actions']
+    occurrences=Counter((a.get('case_id'),doc) for a in actions for doc in a.get('evidence_refs',[]))
+    for a in actions:
+        aid=a['action_id'];case=a.get('case_id');root=a.get('source_root')
+        refs=a.get('evidence_refs') or []
+        if (aid in occupied or not root or not case or not refs or not a.get('source_record_digest')
+                or any(occurrences[case,k]!=1 for k in refs) or len(a.get('actor_ids') or [])>1):
+            continue
+        did=refs[0];group=None
+        if len(refs)>1:
+            # Only the producer's declared, consecutive original page group.
+            # A list of other corroborating materials is not a continuation.
+            groups=[g for g in result.get('documentary_source_review',{}).get('same_document_fragment_groups',[])
+                    if g['case_id']==case and g['doc_ids']==refs and g['group_id']==root
+                    and g.get('same_underlying_document_not_independent_acts') is True
+                    and g['reported_page_numbers']==list(range(1,len(refs)+1))]
+            if len(groups)!=1:continue
+            group=groups[0]
+        anchors=[]
+        for ref in refs:
+            doc=docs.get(ref) or {}
+            if doc.get('case_id')!=case or (not group and doc.get('source_root')!=root):break
+            fields=[v for v in doc['machine_fields'] if v['field']=='body' and v['exact_supplied_text'].strip()]
+            if len(fields)!=1:break
+            field=fields[0];text=field['exact_supplied_text']
+            anchor={'doc_id':ref,'source_root':doc['source_root'],'field_id':field['field_id'],'start':0,'end':len(text),
+                    'exact':text,'sha256':sha_text(text),'field_sha256':field['content_sha256'],'record_not_fact':True}
+            if not checked_anchor(corpus,anchor):raise AssertionError('DOCUMENTARY_CARRIER_ANCHOR_DRIFT')
+            anchors.append(anchor)
+        if len(anchors)!=len(refs):continue
+        generated=(a.get('documented_procedure_event_type') in (('DOCUMENTARY_PROCEDURAL_SOURCE_REPORT','PROCEDURAL_DECISION')
+                   if group else ('DOCUMENTARY_PROCEDURAL_SOURCE_REPORT',)) and a['record_id'].startswith('DOCUMENTARY-SOURCE:')
+                   and a['original_human_context']=='\n'.join(v['exact'] for v in anchors))
+        matches=[r for r in declared if (r['case_id'],r['record_id'],r['doc_id'],r['source_root'])
+                 ==(case,a['record_id'],did,root)]
+        if not generated and (group or len(matches)!=1):continue
+        yield a,anchors,group,matches
+
+
+# A repeated, identical machine watermark immediately before a numbered
+# page break may interrupt the disposition heading. Never rewrite evidence,
+# accept a single arbitrary intervening line or bridge two different files.
+_HEADING_BREAK = re.compile(
+    r'((?:裁定|决定|判决)如)[ \t]*\r?\n'
+    r'(?P<mark>[㐀-鿿]{2,70}[A-Z0-9]{10,24})[ \t]*\r?\n'
+    r'(?:(?P=mark)[ \t]*\r?\n){1,8}[ \t]*[-－]\s*\d{1,4}\s*[-－][ \t]*\r?\n'
+    r'(?=下[：:])')
+
+
+def disposition(anchors, cid, page_group=False):
+    """Read a unique operative section, separately from factual recitals."""
+    if not anchors or not cid or (len(anchors) > 1 and not page_group):
+        return ''
+    text = ''.join(''.join(_HEADING_BREAK.sub(r'\1', v['exact']).split()) for v in anchors)
+    text = text.replace('（', '(').replace('）', ')')
+    case = cid.replace('（', '(').replace('）', ')')
+    if page_group and case.removesuffix('号') + '之一' in text[:200]:
+        case = case.removesuffix('号') + '之一'
+    if re.search(r'转述|据称|援引|引述|当事人称|申请人称|原告称|被告称|答辩称|主张', text[:200].split('人民法院',1)[0]):
+        return ''
+    if not re.match(r'^[-0-9]*[㐀-鿿]{2,42}人民法院(?:赔偿委员会)?(?:民事|国家赔偿|不予受理案件)?(?:决定|裁定|判决)书'
+                    + re.escape(case) + r'(?!之[一二三四五六七八九十\d])', text[:200]):
+        return ''
+    parts = re.split(r'(?:裁定|决定|判决)如下[：:]', text)
+    if len(parts) != 2 or not re.match(r'(?:[一二三四五六七八九十\d]+[、.])?[㐀-鿿][^。；]{1,400}[。；]', parts[1]):
+        return ''
+    return parts[1]

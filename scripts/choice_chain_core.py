@@ -376,6 +376,8 @@ def _participant_root(case):
                 event={
                     'action_id':uid,'case_id':caseid,'record_id':rid,'source_field':fld,
                     'source_record_digest':digest,
+                    **{key:deepcopy(row[key]) for key in
+                      ('foundation_category','procedural_issue','procedure_right_trigger') if row.get(key)},
                     'behavior_type':row.get('event_type') or row.get('kind') or row.get('action_type') or 'HUMAN_ACT_NEEDS_CLASSIFICATION',
                     'actor_capacity':row.get('actor_capacity') or row.get('role'),
                     'prior_case_id':str(row.get('prior_case_id') or row.get('noticed_case_id') or ''),
@@ -1235,6 +1237,8 @@ def _integrate_input(case: dict, audit: dict) -> dict:
         'source_root':a['source_root'],'case_id':a['case_id'],
         'original_record_id':a['record_id'],
         'origin_human_action_id':a['action_id'],
+        **{key:deepcopy(a[key]) for key in
+                      ('foundation_category','procedural_issue','procedure_right_trigger') if a.get(key)},
         'person_capacities':deepcopy(a['capacities']),
         'actor_ids':sorted({v for k,v in a['capacities'].items()
                           if k in ('acting_actor','decision_maker','implementer','document_author',

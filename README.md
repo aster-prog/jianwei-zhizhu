@@ -2,9 +2,9 @@
 
 [![CI](https://github.com/aster-prog/jianwei-zhizhu/actions/workflows/ci.yml/badge.svg)](https://github.com/aster-prog/jianwei-zhizhu/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/aster-prog/jianwei-zhizhu)](https://github.com/aster-prog/jianwei-zhizhu/releases)
 
-[![AstraWei butterfly](assets/astrawei-butterfly.svg)](https://astrawei.com/?utm_source=github&utm_medium=referral&utm_campaign=jianwei_v115&utm_content=readme_butterfly)
+[![AstraWei butterfly](assets/astrawei-butterfly.svg)](https://astrawei.com/?utm_source=github&utm_medium=referral&utm_campaign=jianwei_v1151&utm_content=readme_butterfly)
 
-[**AstraWei Open Source** · astrawei.com](https://astrawei.com/?utm_source=github&utm_medium=referral&utm_campaign=jianwei_v115&utm_content=readme_home) · MIT
+[**AstraWei Open Source** · astrawei.com](https://astrawei.com/?utm_source=github&utm_medium=referral&utm_campaign=jianwei_v1151&utm_content=readme_home) · MIT
 
 诉讼辅助：核卷审证、辨责择诉、辅助成文。
 
@@ -17,18 +17,22 @@
 
 Jianwei Zhizhu is a Python engine and a collection of agent skills for litigation analysis in China. It connects dated events with evidence, authority and responsibility so that a reader can trace a procedural argument back to its source.
 
+**v1.15.1** · 文书摘要漏掉费用负担时，可从有明确出处的裁判主文继续核对。系统分别列出费用负担与实际付款记录，并保留相反陈述。详见[更新记录](CHANGELOG.md)。
+
+If a summary omits a cost order, the engine can check the operative text of the linked decision. It keeps the order, payment records and conflicting accounts separate. See the [changelog](CHANGELOG.md).
+
 ## Python 引擎源码目录 / Python engine source tree
 
-v1.15.0 源码共 186 个文件、2,111 个 Python 函数，含 42 个 `scripts/*.py`、78 个 `tests/*.py` 和 12 个技能入口。 / The v1.15.0 source contains 186 files and 2,111 Python functions across 42 scripts, 78 test files and 12 skill entry points.
+v1.15.1 源码共 189 个文件、2,204 个 Python 函数，含 43 个 `scripts/*.py`、80 个 `tests/*.py` 和 12 个技能入口。 / The v1.15.1 source contains 189 files and 2,204 Python functions across 43 scripts, 80 test files and 12 skill entry points.
 
 | 路径 / Path | 用途 / Purpose |
 | --- | --- |
 | `scripts/live_engine.py` | 读取 JSON 输入并运行分析的命令行入口 / JSON-input command-line entry point |
-| `scripts/` | 42 个 Python 文件，包括引擎入口及隐私自检 / 42 Python files, including the engine entry point and privacy check |
+| `scripts/` | 43 个 Python 文件，包括引擎入口及隐私自检 / 43 Python files, including the engine entry point and privacy check |
 | `skills/` | 12 个技能入口。主入口为 `skills/case-issue-engine/SKILL.md` / 12 skill entry points, including the main case-issue skill |
 | `rules/` | 规则、规范来源及二审反向复核说明 / Rules, authority references and appellate review instructions |
 | `schemas/`、`contracts/` | 8 份分析 JSON Schema 及 4 份交付结构定义 / 8 analysis schemas and 4 output contracts |
-| `examples/synthetic-case.json`、`tests/` | 合成输入与 78 个 Python 测试文件 / Synthetic input and 78 Python test files |
+| `examples/synthetic-case.json`、`tests/` | 合成输入与 80 个 Python 测试文件 / Synthetic input and 80 Python test files |
 
 ## 快速开始 / 本地运行与测试
 
@@ -55,10 +59,10 @@ The native PDF and image adapters use PyMuPDF and Pillow. This repository’s ow
 
 Use a synthetic reproducer for bugs, cite the public primary source for rule corrections, or describe a testable outcome for a feature request. See the [changelog](CHANGELOG.md) and [MIT License](LICENSE).
 
-报价单、合同和收款通知上，写的是同一家公司吗？[看看 AstraWei 怎样核验中国供应商](https://astrawei.com/zh/bespoke/verify-in-china/?utm_source=github&utm_medium=referral&utm_campaign=jianwei_v115&utm_content=readme_verify_zh)。
+报价单、合同和收款通知上，写的是同一家公司吗？[看看 AstraWei 怎样核验中国供应商](https://astrawei.com/zh/bespoke/verify-in-china/?utm_source=github&utm_medium=referral&utm_campaign=jianwei_v1151&utm_content=readme_verify_zh)。
 
-Do the quote, contract and payment instructions name the same company? [See how AstraWei checks suppliers in China](https://astrawei.com/bespoke/verify-in-china/?utm_source=github&utm_medium=referral&utm_campaign=jianwei_v115&utm_content=readme_verify).
+Do the quote, contract and payment instructions name the same company? [See how AstraWei checks suppliers in China](https://astrawei.com/bespoke/verify-in-china/?utm_source=github&utm_medium=referral&utm_campaign=jianwei_v1151&utm_content=readme_verify).
 
-Maintained by AstraWei Open Source (aster-prog) · [https://astrawei.com](https://astrawei.com/?utm_source=github&utm_medium=referral&utm_campaign=jianwei_v115&utm_content=readme_maintainer)
+Maintained by AstraWei Open Source (aster-prog) · [https://astrawei.com](https://astrawei.com/?utm_source=github&utm_medium=referral&utm_campaign=jianwei_v1151&utm_content=readme_maintainer)
 
 Released for free public use under the MIT License.

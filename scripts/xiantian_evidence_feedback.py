@@ -52,10 +52,26 @@ def _anchor(source,field,start,end):
     return {**x,'exact':x['exact_hit'],'text_sha256':x['sha256']}
 
 
+def _service_response(phrase,description):
+    # A missing acknowledgment is a separate lead, not a denial of submission.
+    # Require the same party, delivery document and complete request.
+    subject=re.match(_PARTY,description)
+    if not subject:return None
+    subject=re.escape(subject.group())
+    for m in re.finditer(subject+r'(?:并未|没有|未)(?:递交|提交)(?:过)?书面[^，,。；！？\n]*',phrase):
+        equivalent=re.sub(r'(?:并未|没有|未)(?:递交|提交)(?:过)?书面','提交书面',m.group(),count=1)
+        if _SERVICE_DECLARATION.fullmatch(equivalent) and ('传票' in equivalent)==('传票' in description):
+            return 'DENIED_SUBMISSION'
+    if re.search(r'(?:未收到|未收取)(?:书面)?(?:核对|核验|核实|查验)'+_SERVICE_MATERIAL+r'的?(?:申请|请求)',phrase):
+        return 'RECEIPT_ONLY'
+    return None
+
+
 def _review_source(source, action, actor_local, other_actor_locals, kind):
     """All referenced body fields are already machine-ingested. Record full
     field hashes; inspect every paragraph in order. Unsupported role/identity
     never becomes positive or negative evidence by phrase matching alone."""
+    from documentary_source_conduction import _inside_quote
     rows=[];fields=[]; day=action['occurred_at'][:10]; description=action['original_human_context'].rstrip('。；')
     if source.get('case_id')!=action['case_id'] or source.get('blocking_issues'):return rows,fields
     for f in source.get('machine_fields',[]):
@@ -72,17 +88,30 @@ def _review_source(source, action, actor_local, other_actor_locals, kind):
             anchor=_anchor(source,f,at,end); matched=False
             for sentence in re.finditer(r'[^。；！？\n]+[。；！？]?',text):
                 phrase=sentence.group(); span=_anchor(source,f,at+sentence.start(),at+sentence.end())
-                eligible=span['section'] in {'procedure','evidence','facts','result'} and _local_token(phrase,actor_local) and day in phrase and not any(_local_token(phrase,other) for other in other_actor_locals)
-                unqualified=not re.search(r'转述|据称|假设|否认|并非|不实|可能|未曾',phrase)
-                support=eligible and unqualified and description in phrase
+                # One local date, one actor, and an unqualified statement.
+                # A quotation can start in an earlier sentence or paragraph.
+                dates=set(re.findall(r'\d{4}-\d{2}-\d{2}',phrase))
+                eligible=(span['section'] in {'procedure','evidence','facts','result'} and
+                          dates=={day} and re.search(r'(?<!\d)'+re.escape(day)+r'(?!\d)',phrase) and
+                          _local_token(phrase,actor_local) and not any(_local_token(phrase,other) for other in other_actor_locals))
+                unqualified=(eligible and not _inside_quote(body,at+sentence.start()) and
+                             not re.search(_REPORT_QUALIFIERS+r'|不实|不属实|是否|若|拟|待核|存疑|未核实|属实与否|未获证实|无法|不能|未能|不足以|无证据|未予确认|不予采信|尚无|未经证实|[“”「」『』‘’"？?]',phrase))
+                support=bool(unqualified and description in phrase and
+                             not re.search(r'(?:未|不|没有|不存在|无证据证明|未证实|不能证明|否定|质疑)[：:，, ]*$',phrase.split(description,1)[0]))
                 if kind=='SERVICE_RECEIPT_REQUEST':
-                    contrary=eligible and unqualified and bool(re.search(r'(?:未递交|未收到|未收取)(?:书面)?(?:核对(?:传票)?送达回执的?申请|申请要求核对(?:传票)?送达回执)',phrase))
+                    response=_service_response(phrase,description) if unqualified else None
+                    contrary=response=='DENIED_SUBMISSION'
+                    if response=='RECEIPT_ONLY':
+                        matched=True
+                        rows.append({'status':'RECEIPT_REPORT_NOT_REFUTATION_OF_SUBMISSION',
+                                     'source_anchor':span,'same_action_scope_actor_date':False})
                 else:
-                    contrary=eligible and unqualified and bool(re.search(r'原告(?:已经|已|实际)到庭|未按撤诉处理|未作出(?:按)?撤诉处理',phrase))
+                    contrary=bool(unqualified and re.search(r'原告(?:已经|已|实际)到庭|未按撤诉处理|未作出(?:按)?撤诉处理',phrase)
+                                  and not re.search('并未|不曾|并无|不认可|没有证据',phrase))
                 for status,yes in [('EXACT_CONTENT_SUPPORT_RECORDED_NOT_FACT',support),('EXACT_COUNTERCONTENT_RECORDED_NOT_FACT',contrary)]:
                     if yes:
                         matched=True;rows.append({'status':status,'source_anchor':span,'same_action_scope_actor_date':True})
-            if not matched and len(rows)==0:
+            if not matched:
                 other_dates=re.findall(r'\d{4}-\d{2}-\d{2}',text)
                 status=('OTHER_RECORDED_DATE_NOT_REFUTATION' if other_dates and day not in other_dates else 'REFERENCED_SOURCE_CONTENT_NOT_EXACT_PROPOSITION_SUPPORT')
                 rows.append({'status':status,'source_anchor':anchor,'same_action_scope_actor_date':False})
@@ -155,7 +184,7 @@ def _documentary_models(result, corpus):
             'source_field_audit':exact,'original_recorded_content_status':{'support_recorded':True,'countercontent_recorded':True,
                'conflicting_recorded_content':True,'reported_date_variants':group['recorded_date_variants'],
                'same_action_identity_pending':True,'actual_occurrence_or_actor_attribution_verified':False},
-            'source_observations':[{'observation_id':mid+':'+_digest([r['original_action_id'],r['source_anchor']['sha256']])[:24],
+            'source_observations':[{'observation_id':mid+':'+_digest([r['original_action_id'],r['source_anchor']['doc_id'],r['source_anchor']['start'],r['source_anchor']['sha256']])[:24],
                'event_date':r['reported_date'],'kind':'DISTINCT_DOCUMENTARY_DATE_REPORT_NOT_FACT','actor_id':None,
                'source_anchor':r['source_anchor'],'source_root':r['source_anchor']['source_root'],
                'source_report_scope':{k:r[k] for k in ('original_action_id','source_case_id','target_case_id','report_kind','reporting_role')},
@@ -173,7 +202,10 @@ def _procedural_scope_models(result, corpus):
     jurisdiction is transmitted merely because a docket was cited."""
     from documentary_source_conduction import checked_anchor
     master=(result.get('origin_master_action_ledger') or {}).get('actions',[])
-    actual_rows=(result.get('strategy_six_questions',{}).get('case_family_and_foundation_first') or {}).get('proceeding_links',[])
+    family=result.get('strategy_six_questions',{}).get('case_family_and_foundation_first') or {}
+    actual_rows=list(family.get('proceeding_links',[]))
+    actual_rows.extend(v for v in family.get('party_reported_scope_relations_pending',[])
+                       if v.get('source_status')=='PARTY_REPORTED_RELATION_PENDING_CORROBORATION')
     by_relation={}
     for row in actual_rows:
         if not isinstance(row,dict) or not row.get('link_id') or not row.get('source_anchor') or not row.get('jurisdiction_scope'):continue
@@ -184,7 +216,11 @@ def _procedural_scope_models(result, corpus):
         matches=[a for a in master if a.get('case_id')==source.get('case_id') and source_id in a.get('evidence_refs',[])]
         if len(matches)!=1:continue
         a=matches[0]
+        # Keep party voices in a separate comparison per source, never
+        # combined with a court's procedure relation (even the same pair).
+        party=row.get('source_status')=='PARTY_REPORTED_RELATION_PENDING_CORROBORATION'
         key=(row['from_case_id'],row['to_case_id'],row['link_kind'])
+        if party:key+=('PARTY',row['source_voice'],source_id)
         by_relation.setdefault(key,[]).append((row,a))
     output=[]
     for key,items in sorted(by_relation.items()):
@@ -209,7 +245,8 @@ def _procedural_scope_models(result, corpus):
                 '独立相反或范围限定原件可供复核','模拟复核相反或限定材料','模拟复核具体管辖法律条件和继承范围'],[1,0,0,0,0])]
         output.append({'model_id':mid,'scope':{'case_id':a['case_id'],'action_id':aid,'source_root':a.get('source_root'),
               'source_action_date':str(a.get('occurred_at') or '')[:10],'review_kind':'DOCUMENTARY_PROCEDURAL_SCOPE',
-              'reported_procedure_relation_scope':list(key),'review_id':mid},'evidence_refs':refs,'source_roots':roots,
+              'reported_procedure_relation_scope':list(key[:3]),'review_id':mid,
+              **({'party_comparison_only':True,'reported_voice':key[4]} if len(key)>3 else {})},'evidence_refs':refs,'source_roots':roots,
             'original_action_ids':sorted(actions),'original_path_ids':sorted({p for v in scopes for p in v['original_path_ids']}),
             'comparison_action_scopes':scopes,'dimensions':dims,'providers':{SOURCE:{'reads':SOURCE_BITS[:],'depends_on':[]},PROCEDURE:{'reads':SOURCE_BITS+[GATE],'depends_on':[SOURCE]}},
             'actors':{SOURCE:None,PROCEDURE:None,'DECLARED_ACTION_ACTOR':actor},'declared_actor_ref':actor,
@@ -224,6 +261,72 @@ def _procedural_scope_models(result, corpus):
             'norm_route_ids':sorted({v for a in actions.values() for v in a.get('duty_legal_norm_binding_ids',[])}),
             'decision_owner':'USER','no_actual_legal_effect_established':True})
     return output
+
+
+def carrier_scope_matches(m, action, roots=None):
+    if not action:return False
+    s=m['scope'];actor=m['declared_actor_ref'];refs=m['evidence_refs'];obs=m['source_observations']
+    g=s.get('page_group')
+    if g:
+        if (len(refs)<2 or refs!=g.get('doc_ids') or len(set(refs))!=len(refs)
+                or g.get('group_id')!=action['source_root'] or g.get('case_id')!=action['case_id']
+                or g.get('reported_page_numbers')!=list(range(1,len(refs)+1))
+                or g.get('same_underlying_document_not_independent_acts') is not True):
+            return False
+    elif refs!=[s['doc_id']] or m['source_roots']!=[action['source_root']]:
+        return False
+    return (refs==action['evidence_refs'] and refs[0]==s['doc_id'] and len(obs)==len(refs)
+            and action['actor_ids']==([actor] if actor is not None else [])
+            and action['case_id']==s['case_id'] and action['source_root']==s['source_root']
+            and action['source_record_digest']==m['original_record_digest']
+            and str(action.get('occurred_at') or '')[:10]==s['source_action_date']
+            and m['original_action_ids']==[action['action_id']] and action['action_id']==s['action_id']
+            and m['source_roots']==list(dict.fromkeys(v['source_root'] for v in obs))
+            and all(v['kind']=='WRITTEN_CARRIER_TEXT_NOT_PROOF' and v['actor_id']==actor
+                    and (v['event_date'] or '')==s['source_action_date']
+                    and v['source_anchor']['doc_id']==doc and v['source_anchor']['source_root']==v['source_root']
+                    and (roots is None or roots.get(doc)==v['source_root']) for v,doc in zip(obs,refs)))
+
+
+def _carrier_models(result, docs, occupied):
+    """One independent review of a written source per original ledger record.
+
+    The recorded availability bit denotes text, never a valid order, an
+    authentic signature, a reliable date or an established fact. An undated,
+    unattributed page can still be checked without supplying a person.
+    """
+    from documentary_source_conduction import verified_carriers
+    for a,anchors,group,matches in verified_carriers(result,docs,occupied):
+        aid=a['action_id'];case=a['case_id'];root=a['source_root']
+        refs=a['evidence_refs'];did=refs[0];anchor=anchors[0]
+        actors=a['actor_ids'];actor=actors[0] if actors else None
+        day=str(a.get('occurred_at') or '')[:10]
+        mid='CARRIER-REVIEW-'+_digest([aid,a['source_record_digest'],root,did,anchor['sha256']])[:24]
+        if group:mid='CARRIER-REVIEW-'+_digest([aid,a['source_record_digest'],root,[(v['doc_id'],v['sha256']) for v in anchors]])[:24]
+        dims=[{'id':key,'label':label,'actor_ref':None,'initial':[int(key==SOURCE_BITS[0])],
+               'source_refs':refs,'epistemic_state':'DOCUMENT_TEXT_OR_REVIEW_TASK_ONLY'}
+              for key,label in zip(SOURCE_BITS+[GATE],('有文书文字可核查','模拟核对原始载体及署名',
+                  '模拟取得独立反向记录','模拟核对反向记录','模拟核对行为时程序条件'))]
+        yield {'model_id':mid,'scope':{'case_id':case,'action_id':aid,'source_root':root,
+               'source_action_date':day,'review_kind':'DOCUMENTARY_CARRIER','doc_id':did,
+               **({'page_group':group} if group else {}),
+               'written_role_record':matches[0].get('written_role_record') if matches else None},
+               'evidence_refs':refs,'source_roots':list(dict.fromkeys(v['source_root'] for v in anchors)),'original_action_ids':[aid],
+               'original_path_ids':sorted({p for group in a['responsibility_exact_path_ids_by_domain'].values() for p in group}),
+               'dimensions':dims,'providers':{SOURCE:{'reads':SOURCE_BITS[:],'depends_on':[]},
+               PROCEDURE:{'reads':SOURCE_BITS+[GATE],'depends_on':[SOURCE]}},
+               'actors':{SOURCE:None,PROCEDURE:None,'DECLARED_ACTION_ACTOR':actor},'declared_actor_ref':actor,
+               'original_record_digest':a['source_record_digest'],'original_declared_proposition':a['original_human_context'],
+               'source_field_audit':[{k:v for k,v in part.items() if k!='exact'} for part in anchors],
+               'original_recorded_content_status':{'document_text_available':True,'countercontent_recorded':False,
+                 'support_recorded':False,'conflicting_recorded_content':False,'actor_pending':not actors,
+                 'date_pending':not day,'actual_occurrence_or_actor_attribution_verified':False},
+               'source_observations':[{'observation_id':mid+':BODY'+(str(i) if group else ''),'source_anchor':part,'source_root':part['source_root'],
+                 'event_date':day or None,'actor_id':actor,'kind':'WRITTEN_CARRIER_TEXT_NOT_PROOF',
+                 'legal_effect_not_established':True} for i,part in enumerate(anchors,1)],
+               'behavior_time_authority_candidates':[],'behavior_time_authority_state':'BEHAVIOR_DATE_AND_APPLICABILITY_TO_VERIFY',
+               'history_sensitive_dimension_ids':[],'evidence_route_ids':a.get('evidence_proof_route_ids',[]),
+               'norm_route_ids':a.get('duty_legal_norm_binding_ids',[]),'decision_owner':'USER','no_actual_legal_effect_established':True}
 
 
 def dynamic_models(result):
@@ -248,15 +351,32 @@ def dynamic_models(result):
             r,f=_review_source(docs[did],a,local,others,kind);rows.extend(r);fields.extend(f)
         if not fields or not rows:continue
         evidence=sorted({f['doc_id'] for f in fields});roots=sorted({docs[d]['source_root'] for d in evidence})
-        primary=any(r['status']=='EXACT_CONTENT_SUPPORT_RECORDED_NOT_FACT' for r in rows)
-        counter=any(r['status']=='EXACT_COUNTERCONTENT_RECORDED_NOT_FACT' for r in rows)
+        def matched(status):
+            return sorted({r['source_anchor']['doc_id'] for r in rows if r['status']==status})
+        positive=matched('EXACT_CONTENT_SUPPORT_RECORDED_NOT_FACT')
+        negative=matched('EXACT_COUNTERCONTENT_RECORDED_NOT_FACT')
+        primary,counter=bool(positive),bool(negative)
+        matched_by_bit={SOURCE_BITS[0]:positive,SOURCE_BITS[1]:positive,
+                        SOURCE_BITS[2]:negative,SOURCE_BITS[3]:negative}
         mid='EVIDENCE-FEEDBACK-'+_digest([case,aid,a.get('source_root'),day,kind])[:24]
         dims=[]
         for id,label,initial in [(SOURCE_BITS[0],'同一原行为的原始申请或裁定记录可供核查',[int(primary)]),(SOURCE_BITS[1],'模拟完成原始材料核对',[0]),(SOURCE_BITS[2],'同一行为的相反材料可供核查',[int(counter)]),(SOURCE_BITS[3],'模拟完成反向材料核对',[0]),(GATE,'模拟完成程序、期限、权限及救济条件复核',[0])]:
-            dims.append({'id':id,'label':label,'actor_ref':actor if id==SOURCE_BITS[0] else None,'initial':initial,'source_refs':evidence,'epistemic_state':'RECORD_AVAILABILITY_ONLY_OR_HYPOTHETICAL_TASK_NOT_FACT_OR_LAW'})
+            dims.append({'id':id,'label':label,'actor_ref':actor if id==SOURCE_BITS[0] else None,'initial':initial,
+                         'source_refs':matched_by_bit.get(id) or evidence,
+                         'source_reference_kind':'EXACT_RECORDED_CONTENT' if matched_by_bit.get(id) else 'AUDIT_SCOPE_ONLY',
+                         'epistemic_state':'RECORD_AVAILABILITY_ONLY_OR_HYPOTHETICAL_TASK_NOT_FACT_OR_LAW'})
         paths=sorted({p for ids in (a.get('responsibility_exact_path_ids_by_domain') or {}).values() for p in ids})
-        out.append({'model_id':mid,'scope':{'case_id':case,'action_id':aid,'source_root':a.get('source_root'),'source_action_date':day,'review_kind':kind},'evidence_refs':evidence,'source_roots':roots,'original_action_ids':[aid],'original_path_ids':paths,'dimensions':dims,'providers':{SOURCE:{'reads':SOURCE_BITS[:],'depends_on':[]},PROCEDURE:{'reads':SOURCE_BITS+[GATE],'depends_on':[SOURCE]}},'actors':{SOURCE:None,PROCEDURE:None,'DECLARED_ACTION_ACTOR':actor},'declared_actor_ref':actor,'original_record_digest':a.get('source_record_digest'),'original_declared_proposition':a['original_human_context'],'source_field_audit':fields,'original_recorded_content_status':{'support_recorded':primary,'countercontent_recorded':counter,'conflicting_recorded_content':primary and counter,'actual_occurrence_or_actor_attribution_verified':False},'source_observations':[{'observation_id':mid+':'+_digest([r['status'],r['source_anchor']['context_sha256']])[:24],'event_date':day,'kind':r['status'],'actor_id':actor if r['same_action_scope_actor_date'] else None,'source_anchor':r['source_anchor'],'source_root':r['source_anchor']['source_root'],'legal_effect_not_established':True} for r in rows],'behavior_time_authority_candidates':[],'behavior_time_authority_state':'EXACT_DOWNSTREAM_BRANCH_NAMED_LAW_LOOKUP_AND_ACTUAL_APPLICABILITY_PENDING','history_sensitive_dimension_ids':[],'evidence_route_ids':a.get('evidence_proof_route_ids',[]),'norm_route_ids':a.get('duty_legal_norm_binding_ids',[]),'decision_owner':'USER','no_actual_legal_effect_established':True})
-    return out + _documentary_models(result,corpus) + _procedural_scope_models(result,corpus)
+        out.append({'model_id':mid,'scope':{'case_id':case,'action_id':aid,'source_root':a.get('source_root'),'source_action_date':day,'review_kind':kind},'evidence_refs':evidence,'source_roots':roots,'original_action_ids':[aid],'original_path_ids':paths,'dimensions':dims,'providers':{SOURCE:{'reads':SOURCE_BITS[:],'depends_on':[]},PROCEDURE:{'reads':SOURCE_BITS+[GATE],'depends_on':[SOURCE]}},'actors':{SOURCE:None,PROCEDURE:None,'DECLARED_ACTION_ACTOR':actor},'declared_actor_ref':actor,'original_record_digest':a.get('source_record_digest'),'original_declared_proposition':a['original_human_context'],'source_field_audit':fields,'original_recorded_content_status':{
+            'support_doc_ids':positive,'countercontent_doc_ids':negative,
+            'support_roots':sorted({docs[i]['source_root'] for i in positive}),
+            'countercontent_roots':sorted({docs[i]['source_root'] for i in negative}),
+            'shared_roots_not_independent':sorted({docs[i]['source_root'] for i in positive} & {docs[i]['source_root'] for i in negative}),
+            'support_recorded':primary,'countercontent_recorded':counter,'conflicting_recorded_content':primary and counter,'actual_occurrence_or_actor_attribution_verified':False},'source_observations':[{'observation_id':mid+':'+_digest([r['status'],r['source_anchor']['doc_id'],r['source_anchor']['start'],r['source_anchor']['context_sha256']])[:24],'event_date':day if r['same_action_scope_actor_date'] else None,
+            'date_mentions_not_attributed':sorted(set(re.findall(r'\d{4}-\d{2}-\d{2}',r['source_anchor']['exact']))) if not r['same_action_scope_actor_date'] else [],
+            'kind':r['status'],'actor_id':actor if r['same_action_scope_actor_date'] else None,'source_anchor':r['source_anchor'],'source_root':r['source_anchor']['source_root'],'legal_effect_not_established':True} for r in rows],'behavior_time_authority_candidates':[],'behavior_time_authority_state':'EXACT_DOWNSTREAM_BRANCH_NAMED_LAW_LOOKUP_AND_ACTUAL_APPLICABILITY_PENDING','history_sensitive_dimension_ids':[],'evidence_route_ids':a.get('evidence_proof_route_ids',[]),'norm_route_ids':a.get('duty_legal_norm_binding_ids',[]),'decision_owner':'USER','no_actual_legal_effect_established':True})
+    occupied={m['scope']['action_id'] for m in out}
+    return (out + _documentary_models(result,corpus) + _procedural_scope_models(result,corpus)
+            + list(_carrier_models(result,docs,occupied)))
 
 
 def dynamic_calculate(model,provider_name,values,dependency_outputs):
@@ -264,10 +384,21 @@ def dynamic_calculate(model,provider_name,values,dependency_outputs):
     if not spec or any(type(values.get(k)) is not int or values[k] not in (0,1) for k in spec['reads']):return {'options':[],'effects':[],'unsupported':['EVIDENCE_FEEDBACK_BITS_OR_PROVIDER_PENDING']}
     a,b,c,d=SOURCE_BITS;kind=model['scope']['review_kind'];options=[]
     def add(id,conditions,changes,description):
-        if all(values[k]==v for k,v in conditions.items()):options.append({'option_id':id,'actor_ref':None,'procedural_role':'EVIDENCE_OR_PROCEDURE_REVIEW_TASK_ACTOR_TO_VERIFY','conditions':conditions,'changes':changes,'description':description,'source_refs':model['evidence_refs'],'no_external_action':True,'decision_owner':'USER','not_legal_right_loss_or_factual_finding':True})
+        if not all(values[k]==v for k,v in conditions.items()):return
+        refs=model['evidence_refs']
+        status=model.get('original_recorded_content_status') or {}
+        if id=='COMPARE_PRIMARY_RECORD':refs=status.get('support_doc_ids') or refs
+        if id=='COMPARE_COUNTER_RECORD':refs=status.get('countercontent_doc_ids') or refs
+        options.append({'option_id':id,'actor_ref':None,'procedural_role':'EVIDENCE_OR_PROCEDURE_REVIEW_TASK_ACTOR_TO_VERIFY','conditions':conditions,'changes':changes,'description':description,'source_refs':refs,'no_external_action':True,'decision_owner':'USER','not_legal_right_loss_or_factual_finding':True})
     if provider_name==SOURCE:
         subject='具名原程序、审查范围、裁判主文和实际主管机构权限原件' if kind=='DOCUMENTARY_PROCEDURAL_SCOPE' else '独立原始日期材料及实际签收、签发、送达、执行或申请登记（依具体行为类型）' if kind=='DOCUMENTARY_DATE_VARIANTS' else '书面核对送达回执申请、提交凭证及收件记录' if kind=='SERVICE_RECEIPT_REQUEST' else '记载未到庭、按撤诉处理的裁定原件、庭审和送达记录'
         contrary='其他主管机构、事项权限、实际移送签收和相反裁判或限定范围材料' if kind=='DOCUMENTARY_PROCEDURAL_SCOPE' else '不同日期的原始记载、各陈述主体和独立形成过程' if kind=='DOCUMENTARY_DATE_VARIANTS' else '未收件或同日不一致的回执、原件形成及收件日志' if kind=='SERVICE_RECEIPT_REQUEST' else '到庭签到、庭审笔录、另行裁定或相反程序记录'
+        if model['scope'].get('party_comparison_only'):
+            subject='陈述载体、所引原文及其上下文和发言主体'
+            contrary='被引决定原件、独立收件记录和相反陈述'
+        elif kind=='DOCUMENTARY_CARRIER':
+            subject='文书原始载体、页段、形成日期与署名'
+            contrary='独立原件、送达登记、版本差异与反向陈述'
         add('REQUEST_PRIMARY_RECORD',{a:0},{a:1},'假设取得同案同人同日'+subject+'；不代表真实取得。')
         add('COMPARE_PRIMARY_RECORD',{a:1,b:0},{b:1},'模拟核对'+subject+'的制作人、位置、形成及原件真实性；不认定事实。')
         add('REQUEST_COUNTER_RECORD',{c:0},{c:1},'假设取得'+contrary+'，不代表相反事实已证。')
@@ -276,11 +407,11 @@ def dynamic_calculate(model,provider_name,values,dependency_outputs):
         upstream=dependency_outputs.get(SOURCE) or {}; pending={o['option_id'] for o in upstream.get('options',[])}
         # Upstream actual response options determine available downstream
         # procedural review windows; no unverified merits bit is set.
-        if 'REQUEST_PRIMARY_RECORD' in pending and kind not in ('DOCUMENTARY_DATE_VARIANTS','DOCUMENTARY_PROCEDURAL_SCOPE'):
+        if 'REQUEST_PRIMARY_RECORD' in pending and kind in ('SERVICE_RECEIPT_REQUEST','NONATTENDANCE_WITHDRAWAL_RECORD'):
             op='REQUEST_SERVICE_PROCEDURE_REVIEW' if kind=='SERVICE_RECEIPT_REQUEST' else 'REQUEST_ATTENDANCE_PROCEDURE_REVIEW'
             add(op,{a:0},{a:1},'假设依具体法定程序取得原申请、回执或裁定及到庭记录；受理主体、身份、送达期限另核。')
         if 'COMPARE_PRIMARY_RECORD' not in pending:
-            add('COMPARE_PROCEDURE_GATE',{a:1,b:1,GATE:0},{GATE:1},('以已模拟复核原件为前提，逐来源核查程序主管机构、事项和实际审查范围及行为时法律条件；不推定同一事实、期限或责任。' if kind in ('DOCUMENTARY_DATE_VARIANTS','DOCUMENTARY_PROCEDURAL_SCOPE') else '以已模拟复核原件为前提，分别核查行为时送达、到庭、裁定及相关救济条件；其效力仍未认定。'))
+            add('COMPARE_PROCEDURE_GATE',{a:1,b:1,GATE:0},{GATE:1},('以已模拟复核原件为前提，逐来源核查程序主管机构、事项和实际审查范围及行为时法律条件；不推定同一事实、期限或责任。' if kind in ('DOCUMENTARY_DATE_VARIANTS','DOCUMENTARY_PROCEDURAL_SCOPE','DOCUMENTARY_CARRIER') else '以已模拟复核原件为前提，分别核查行为时送达、到庭、裁定及相关救济条件；其效力仍未认定。'))
         if 'COMPARE_COUNTER_RECORD' not in pending:
             add('PRESERVE_UNRESOLVED_SOURCE_CONFLICT',{a:1,c:1,d:1,GATE:1},{GATE:0},'保留相反材料并重新打开本轮程序复核任务，不撤销已有效力、不作事实取舍。')
     return {'options':options,'effects':[{'actual_recorded_content_status':model['original_recorded_content_status'],'simulated_current_bits':dict(values),'actual_evidence_or_legal_effect_established':False,'original_action_id':model['scope']['action_id'],'review_kind':kind,'no_user_decision':True}], 'unsupported':[]}

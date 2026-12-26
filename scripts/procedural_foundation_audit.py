@@ -355,7 +355,7 @@ def normalize_case_family(case):
     # These are source-reported procedural relations, not a declaration
     # of common transaction or legal identity. Recheck exact source anchors
     # against the registered full text; unbound/forged metadata cannot link.
-    reported_links=[];pending_reported_links=[]
+    reported_links=[];pending_reported_links=[];other_pending_links=[]
     corpus=case.get('_machine_context_corpus') or {}
     if corpus.get('search_open') and family.get('source_reported_procedural_links'):
         import documentary_source_conduction as ds
@@ -367,8 +367,14 @@ def normalize_case_family(case):
             # caller-supplied label pointing to any valid in-corpus span.
             source=next((x for x in corpus['sources'] if x['doc_id']==rel['source_anchor']['doc_id']),None)
             if source is None or rel.get('to_case_id')!=source.get('case_id'):continue
-            if rel.get('source_status')=='PARTY_REPORTED_RELATION_PENDING_CORROBORATION':
-                pending_reported_links.append(deepcopy(rel));continue
+            if (rel.get('source_voice')!='COURT_DOCUMENT_REPORT_NOT_ADJUDICATED_FACT' or
+                rel.get('source_status') not in {
+                    'OPERATIVE_TEXT_REPORTED_NOT_EFFECT_OR_AUTHENTICITY',
+                    'SOURCE_REPORTED_PROCEDURAL_SUCCESSION',
+                    'SOURCE_REPORTED_SCOPE_LINK_NOT_PROOF_OF_IDENTICAL_TRANSACTION'}):
+                pending=(pending_reported_links if rel.get('source_status')=='PARTY_REPORTED_RELATION_PENDING_CORROBORATION'
+                         else other_pending_links)
+                pending.append(deepcopy(rel));continue
             reported_links.append(deepcopy(rel))
     basis.extend(reported_links)
     all_ids=list(case_ids)
@@ -388,7 +394,8 @@ def normalize_case_family(case):
                'USER_ASSERTED_OR_LINK_PENDING' if asserted else 'UNLINKED_REVIEW_PENDING',
           'origin_evidence_refs':link_sources,'auto_discovered_case_refs':auto_found,
           'shared_origin_is_not_judicial_finding':True,
-          'proceeding_links':basis,'source_reported_procedure_relation_count':len(reported_links),'party_reported_scope_relations_pending':pending_reported_links,'cross_case_identity_links':deepcopy(links),
+          'proceeding_links':basis,'source_reported_procedure_relation_count':len(reported_links),'party_reported_scope_relations_pending':pending_reported_links,
+          'nonoperative_scope_relations_pending':other_pending_links,'cross_case_identity_links':deepcopy(links),
           'unverified_person_similarity_candidates':candidate_person_links,
           'actor_role_transitions':actor_roles,'case_original_refs':refs_by_case,
           'user_goal_unmodified':case.get('claim') or case.get('protected_goal'),
@@ -416,7 +423,7 @@ def _system_foundation(case, data):
     base=data['procedure']+data['official']+data['choices']+data['case_events']
     for cid in case_ids:
         for category,subject,law in checklist:
-            found=[r for r in base if str(r.get('case_id') or cid)==cid and
+            found=[r for r in base if str(r.get('case_id') or (cid if len(case_ids)==1 else ''))==cid and
                     str(r.get('foundation_category') or '').upper()==category]
             rows.append({'case_id':cid,'category':category,'review_subject':subject,
                'applicable_law_to_verify':law,
