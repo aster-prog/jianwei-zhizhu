@@ -3,7 +3,7 @@ name: interregional-litigation
 description: Conditional Mainland/Hong Kong/Macao/Taiwan procedural rights adapter within the sole source-of-truth controller.
 ---
 # Internal conditional adapter
-**Only public entry:** `python scripts/choice_chain_core.py --input case.json --full`.
+**Only public entry:** `python scripts/live_engine.py --input case.json --full`.
 `scripts/foreign_litigation.py` is a provider called once via the internal litigation controller. Do not separately invoke it or `responsibility_contract.py` as an independent public route; do not recompute or discard the person's original act and right IDs.
 
 Activate an interregional route only on actual Mainland/HK/MO/TW forum, domicile, service address, resident/party identity or otherwise relevant transregional facts. Nationality alone neither proves nor excludes its applicability. Preserve claimant goal, actual litigation role, occurrence dates, service source and actual participation; distinguish mere regional identification from applicable procedural relief.
