@@ -2,7 +2,8 @@
 
 ## [Unreleased]
 
-- 后续规则勘误与回归测试持续记录于此。 / Future rule corrections and regression coverage will be recorded here.
+- 对具名文书的收件与提交逐条核对，追踪同源撤回影响，保留冲突与未知例外。 / Trace document-specific record matches, shared-origin withdrawals, conflicts and unknown exceptions.
+- 修正增补条号和三处旧入口，增加版本区间、引文指纹与只读 Word 修订视图。 / Correct amendment locators and three entry instructions. Add version windows, citation fingerprints and read-only Word revision views.
 
 ## [v1.15.1] - 2026-12-27
 

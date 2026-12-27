@@ -21,6 +21,8 @@ Jianwei Zhizhu is a Python engine and a collection of agent skills for litigatio
 
 If a summary omits a cost order, the engine can check the operative text of the linked decision. It keeps the order, payment records and conflicting accounts separate. See the [changelog](CHANGELOG.md).
 
+开发版可用[送达对照样例与计算说明](RECORD_REVIEW.md)复查原件、否定词、同源撤回和法条版本。 / The development build includes [reproducible receipt and source-dependency checks](RECORD_REVIEW.md).
+
 ## Python 引擎源码目录 / Python engine source tree
 
 v1.15.1 源码共 189 个文件、2,204 个 Python 函数，含 43 个 `scripts/*.py`、80 个 `tests/*.py` 和 12 个技能入口。 / The v1.15.1 source contains 189 files and 2,204 Python functions across 43 scripts, 80 test files and 12 skill entry points.
@@ -28,11 +30,11 @@ v1.15.1 源码共 189 个文件、2,204 个 Python 函数，含 43 个 `scripts/
 | 路径 / Path | 用途 / Purpose |
 | --- | --- |
 | `scripts/live_engine.py` | 读取 JSON 输入并运行分析的命令行入口 / JSON-input command-line entry point |
-| `scripts/` | 43 个 Python 文件，包括引擎入口及隐私自检 / 43 Python files, including the engine entry point and privacy check |
+| `scripts/` | 引擎、原件复查、权重计算及隐私自检 / Engine, source review, dependency measurements and privacy checks |
 | `skills/` | 12 个技能入口。主入口为 `skills/case-issue-engine/SKILL.md` / 12 skill entry points, including the main case-issue skill |
 | `rules/` | 规则、规范来源及二审反向复核说明 / Rules, authority references and appellate review instructions |
 | `schemas/`、`contracts/` | 8 份分析 JSON Schema 及 4 份交付结构定义 / 8 analysis schemas and 4 output contracts |
-| `examples/synthetic-case.json`、`tests/` | 合成输入与 80 个 Python 测试文件 / Synthetic input and 80 Python test files |
+| `examples/synthetic-case.json`、`tests/` | 合成输入与回归测试 / Synthetic inputs and regression tests |
 
 ## 快速开始 / 本地运行与测试
 

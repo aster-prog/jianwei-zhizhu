@@ -2,3 +2,7 @@ jsonschema>=4.18,<5
 # Native PDF and image adapters (third-party licenses apply).
 PyMuPDF>=1.26.6,<2
 Pillow>=10.1,<14
+# Local character-level edit scripts and half-open legal-version windows.
+RapidFuzz==4.0.1; python_version >= "3.11"
+RapidFuzz==3.14.3; python_version < "3.11"
+intervaltree==3.2.1
