@@ -2,9 +2,10 @@
  "$schema":"https://json-schema.org/draft/2020-12/schema",
  "$id":"urn:jwz:machine-context-blocked-v1",
  "type":"object",
- "required":["contract_version","machine_context_intake","source_registry_and_known_gaps","original_supplied_input_preserved","keyword_calculation_open","dossier_or_purpose_projection_performed","no_legal_fact_actor_or_responsibility_root_created","decision_owner","selected_branch_id","user_judgment","next_required_machine_inputs"],
+ "required":["contract_version","machine_context_intake","source_forensic_inventory","source_registry_and_known_gaps","original_supplied_input_preserved","keyword_calculation_open","dossier_or_purpose_projection_performed","no_legal_fact_actor_or_responsibility_root_created","decision_owner","selected_branch_id","user_judgment","next_required_machine_inputs"],
  "properties":{
   "contract_version":{"const":"JWZ_MACHINE_CONTEXT_BLOCKED_V1"},
+  "source_forensic_inventory":{"type":"object","required":["contract_id","source_epoch_sha256","source_gate_open","by_document","version_comparisons","coverage"],"properties":{"contract_id":{"const":"JWZ_SOURCE_FORENSIC_UNITS_V1"},"source_gate_open":{"const":false}},"not":{"required":["by_action"]}},
   "machine_context_intake":{"type":"object","required":["search_open","sources","source_occurrence_ids","blocked_source_details","corpus_sha256"],"properties":{"search_open":{"const":false}}},
   "source_registry_and_known_gaps":{"type":"object"},
   "original_supplied_input_preserved":{"type":"object"},
