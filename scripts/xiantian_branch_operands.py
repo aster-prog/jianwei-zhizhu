@@ -7,6 +7,7 @@ a right or substitute for an applicable version of an official instrument.
 from collections import Counter, defaultdict
 import json
 import re
+from xiantian_proposition_review import TYPED as TYPED_RECORD_KINDS
 from xiantian_evidence_feedback import carrier_scope_matches
 
 from xiantian_downstream_routes import digest, _actor_deltas, _dossier_components
@@ -452,7 +453,7 @@ def _anchors(models, master, lock):
                 if carrier_scope_matches(m, a, roots):
                     result[aid].append((mid, '', scope['review_kind'], {'carrier': list(m['evidence_refs'])}))
                 continue
-            if scope.get('review_kind') not in ('SERVICE_RECEIPT_REQUEST', 'NONATTENDANCE_WITHDRAWAL_RECORD'):
+            if scope.get('review_kind') not in TYPED_RECORD_KINDS:
                 continue
             aid = scope['action_id']
             a = master.get(aid)

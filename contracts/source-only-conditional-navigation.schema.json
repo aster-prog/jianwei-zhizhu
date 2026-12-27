@@ -5,6 +5,7 @@
   "required": [
     "contract_version",
     "machine_context_intake",
+    "source_forensic_inventory",
     "source_only_navigation",
     "docket_navigation",
     "dossier_archive_navigation",
@@ -30,6 +31,15 @@
           "const": true
         }
       }
+    },
+    "source_forensic_inventory": {
+      "type": "object",
+      "required": ["contract_id", "source_epoch_sha256", "source_gate_open", "by_document", "version_comparisons", "coverage"],
+      "properties": {
+        "contract_id": {"const": "JWZ_SOURCE_FORENSIC_UNITS_V1"},
+        "source_gate_open": {"const": true}
+      },
+      "not": {"required": ["by_action"]}
     },
     "source_only_navigation": {
       "type": "object",

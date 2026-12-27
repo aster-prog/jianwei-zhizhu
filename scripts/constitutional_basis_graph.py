@@ -34,41 +34,115 @@ def _date(v):
     try:return date.fromisoformat(str(v)[:10])
     except (ValueError,TypeError):return None
 
+def request_policy(case, used=0):
+    """Budget counts distinct logical lookups, including failed ones."""
+    import os
+    mode = str(case.get('official_law_fetch_mode') or os.environ.get('JWZ_OFFICIAL_FETCH_MODE')
+               or 'LIVE_LIMITED').upper()
+    if mode not in ('LIVE_LIMITED', 'OFFLINE_EXPLICIT'):
+        raise ValueError('invalid official law fetch mode')
+    if case.get('offline_statutory_review') is True:
+        mode = 'OFFLINE_EXPLICIT'
+    limits = [case[k] for k in ('max_official_law_fetches','official_article_fetch_limit')
+              if case.get(k) is not None]
+    if any(type(v) is not int and not (isinstance(v,str) and re.fullmatch('[0-9]{1,9}',v))
+           for v in limits) or any(int(v) < 0 for v in limits):
+        raise ValueError('invalid official lookup budget')
+    cap = min([12] + [int(v) for v in limits]) if limits else 4
+    return mode, max(0, cap - used)
+
+
 def _num(v):
-    if str(v).isdigit():return int(v)
-    ds={'零':0,'〇':0,'一':1,'二':2,'两':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9};units={'十':10,'百':100,'千':1000,'万':10000};n=0;t=0
-    if not v or any(x not in ds and x not in units for x in v):return None
-    if all(x in ds for x in v):return int(''.join(str(ds[x]) for x in v))
-    for x in v:
-        if x in ds:t=ds[x]
-        else:n+=(t or 1)*units[x];t=0
-    return n+t
+    if not v or len(v)>12:
+        return None
+    if v.isdecimal():
+        return int(v)
+    # Only allow a complete unit sequence. Malformed characters must not
+    # turn into a different, otherwise valid article or amendment.
+    v = v.replace('〇','零').replace('两','二')
+    digits = '零一二三四五六七八九'
+    if all(c in digits for c in v):
+        return int(''.join(str(digits.index(c)) for c in v))
+    def section(text):
+        if not text:
+            return None
+        number = 0
+        pending = 0
+        previous = 10000
+        zero = False
+        for i, c in enumerate(text):
+            if c == '零':
+                if not number or pending or zero:
+                    return None
+                zero = True
+            elif c in digits:
+                if pending:
+                    return None
+                pending = digits.index(c)
+            else:
+                unit = {'十':10,'百':100,'千':1000}.get(c)
+                if not unit or unit>=previous or (not pending and (i or unit!=10)):
+                    return None
+                if number and (unit*10 < previous) != zero:
+                    return None
+                number += (pending or 1)*unit
+                previous,pending,zero = unit,0,False
+        if zero and not pending or (number and pending and (previous>10) != zero):
+            return None
+        return number+pending
+    if '万' not in v:
+        return section(v)
+    high, _, low = v.partition('万')
+    left = section(high)
+    if not left or '万' in low:
+        return None
+    if not low:
+        return left*10000
+    right = section(low.removeprefix('零'))
+    if not right or (right<1000) != low.startswith('零'):
+        return None
+    return left*10000+right
 
 _CN='[零〇一二两三四五六七八九十百千万0-9]+'
 def article_key(v):
     if not isinstance(v,str):return None
-    s=v.strip();m=re.fullmatch(r'第('+_CN+r')条(?:之('+_CN+r'))?',s)
+    # Cache only short immutable locators. Never retain document passages.
+    return _article_key(v.strip()) if len(v) <= 64 else _article_key.__wrapped__(v.strip())
+
+
+@lru_cache(maxsize=4096)
+def _article_key(s):
+    m=re.fullmatch(r'第('+_CN+r')条(?:之('+_CN+r'))?',s)
     if m:
         a,b=_num(m[1]),_num(m[2]) if m[2] else None
-        if a is not None:return str(a)+('-'+str(b) if b is not None else '')
-    if re.fullmatch(r'\d+(?:-\d+)?',s):return s
-    if re.fullmatch(r'第'+_CN+r'项',s):return 'ITEM:'+str(_num(s[1:-1]))
+        if a and (not m[2] or b):return str(a)+('-'+str(b) if b is not None else '')
+        return None
+    if re.fullmatch(r'\d+(?:-\d+)?',s):
+        if any(len(n)>12 for n in s.split('-')):return None
+        return '-'.join(str(int(n)) for n in s.split('-')) if all(int(n)>0 for n in s.split('-')) else None
+    if re.fullmatch(r'第'+_CN+r'项',s):
+        number = _num(s[1:-1])
+        return 'ITEM:'+str(number) if number else None
     return 'LOCATOR:'+s if s else None
 
 def _article_mentions(s):
     # Only for a structured law locator, NEVER arbitrary user document text.
     if not isinstance(s,str):return []
     out=[]
-    for m in re.finditer(r'第('+_CN+r')条(?:之('+_CN+r'))?',s):
-        a,b=_num(m[1]),_num(m[2]) if m[2] else None
-        if a is not None:out.append(str(a)+('-'+str(b) if b is not None else ''))
-    # Exact multi-number statutory locators such as 第157、165、171–183条.
-    for m in re.finditer(r'第([0-9、,，—–\-至\s]+)条',s):
-        for p in re.split(r'[、,，\s]+',m[1]):
-            if p.isdigit():out.append(str(int(p)))
+    # Parse compound numbers before ranges. Never fall back to the parent
+    # article if an amendment suffix is present, including an incomplete one.
+    locator=r'第('+_CN+r')条(?:之('+_CN+r'))?(?!之)|第([0-9、,，—–\-至\s]+)条(?!之)'
+    for m in re.finditer(locator,s):
+        if m[1]:
+            key=article_key(m[0])
+            if key:out.append(key)
+            continue
+        for p in re.split(r'[、,，\s]+',m[3]):
+            if len(p)>25:continue
+            if p.isdigit() and len(p)<=12 and int(p)>0:out.append(str(int(p)))
             elif re.fullmatch(r'\d+[—–\-至]\d+',p):
-                x,y=map(int,re.split(r'[—–\-至]',p));
-                if 0<=y-x<=100:out.extend(str(n) for n in range(x,y+1))
+                x,y=map(int,re.split(r'[—–\-至]',p))
+                if x>0 and 0<=y-x<=100:out.extend(str(n) for n in range(x,y+1))
     return list(dict.fromkeys(out))
 
 @lru_cache(maxsize=3)
@@ -590,10 +664,10 @@ def resolve_registered_article(instrument_id,article_id,occurrence_date,version_
             attempts.append({'official_url':url,'error':type(err).__name__+': '+str(err)[:180]})
     return {**base,'retrieval_status':'OFFICIAL_ORIGINAL_RETRIEVAL_PENDING','fetch_error':primary_error,'retrieval_attempts':attempts}
 
-def _requested_receipts(case,L,perform_fetch,provided):
+def _requested_receipts(case,L,perform_fetch,provided,*,used=0):
     requests=case.get('constitutional_article_requests') or []
     if not isinstance(requests,list):raise ValueError('constitutional_article_requests must be list')
-    mode=str(case.get('official_law_fetch_mode') or __import__('os').environ.get('JWZ_OFFICIAL_FETCH_MODE') or 'LIVE_LIMITED').upper();limit=max(1,min(int(case.get('max_official_law_fetches') or 4),12))
+    mode,limit=request_policy(case,used)
     old=provided or [];result=[];cache={}
     for i,r in enumerate(requests):
         if not isinstance(r,dict):raise ValueError('constitutional article request must be object')
@@ -671,7 +745,10 @@ def build_terminal_reverse(case,result,terminal,*,perform_fetch=True,provided=No
     ingress0=result['law_source_tree_network']['operative_basis_ingress'];manifest=tree['operative_basis_catalog']
     if ingress0['catalog_sha256']!=manifest['sha256']:raise AssertionError('CONSTITUTIONAL_UPSTREAM_TREE_SOURCE_DRIFT')
     actions={a['action_id']:a for a in result['origin_master_action_ledger']['actions']};subject={aid:subject_reviews(case,result,terminal,a) for aid,a in actions.items()}
-    requests=_requested_receipts(case,L,perform_fetch,provided)
+    resolution=(result.get('legal_authority_universe') or {}).get('official_article_resolution') or {}
+    requests=_requested_receipts(case,L,perform_fetch,provided,used=resolution.get('distinct_attempt_count',0))
+    from source_citation_review import review_citations
+    citations=review_citations(L,terminal['machine_context_intake'],actions,requests)
     import documentary_source_conduction as ds
     scope_by_action=defaultdict(list)
     for stage in (result.get('case_continuity_conduction') or {}).get('stage_inheritance',[]):
@@ -742,7 +819,7 @@ def build_terminal_reverse(case,result,terminal,*,perform_fetch=True,provided=No
         rows.append(r)
     return {'contract_id':CONTRACT_ID,'policy':POLICY,'same_existing_constitution_tree_id':tree['tree_id'],'catalog_manifest':manifest,'source_epoch_sha256':terminal['machine_context_intake']['corpus_sha256'],
        'upstream_tree_ingress_sha256':digest(ingress0),'per_action_subject_scenarios':subject,'branch_reverse_rows':rows,'named_version_article_lookup_registry':lookup_registry,
-       'on_demand_retrievals':requests,'jurisdiction_official_entries':_jurisdiction_entries(case,c),
+       'source_citation_reviews':citations,'on_demand_retrievals':requests,'jurisdiction_official_entries':_jurisdiction_entries(case,c),
        'coverage':{**dict(counts),'original_branch_count':len(rows),'all_branch_names_or_named_pending_entries_preserved':True,'lookup_count':len(lookup_registry),'original_action_count':len(actions),'no_global_law_exhaustiveness_claim':True}}
 
 def validate_terminal_reverse(case,result,terminal):

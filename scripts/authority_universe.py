@@ -4,6 +4,7 @@ A substantive offense must never depend on a separate offense's success/failure.
 No new human identities, source roots, liability paths or legal findings are created.
 """
 from __future__ import annotations
+from functools import lru_cache
 from collections import defaultdict
 import fact_temporal_context as _fact_context
 import machine_context_corpus as _machine
@@ -102,16 +103,25 @@ FACET_TERMS={
  'PROPERTY_CONCEALMENT':('隐匿财产逃避执行','转移财产逃避执行','隐瞒可供执行财产')}
 
 
+@lru_cache(maxsize=9)
+def _authority_validator(raw, name):
+    from jsonschema import Draft202012Validator
+    spec=json.loads(raw)['$defs'][name]
+    Draft202012Validator.check_schema(spec)
+    return Draft202012Validator(spec)
+
+
+def _validator_for(name):
+    return _authority_validator((ROOT/'schemas'/'continuity_conduction.schema.json').read_bytes(), name)
+
+
 def load_registry():
     o=json.loads(REGISTRY.read_text(encoding='utf-8'))
     routes=o['routes']; ids=[r['route_id'] for r in routes]
     if not ids or len(ids)!=len(set(ids)):raise AssertionError('central legal authority keys duplicate/missing')
     if not o.get('no_offense_monopoly'):raise AssertionError('single offense monopoly forbidden')
     try:
-        from jsonschema import Draft202012Validator
-        schema=json.loads((ROOT/'schemas'/'continuity_conduction.schema.json').read_text(encoding='utf-8'))['$defs']['authority_universe_registry']
-        Draft202012Validator.check_schema(schema)
-        Draft202012Validator(schema).validate(o)
+        _validator_for('authority_universe_registry').validate(o)
     except ImportError:
         # Python structural checks below remain mandatory; absence of the optional
         # dependency is transparent, never a claim of schema validation success.
@@ -1401,17 +1411,17 @@ def _official_http(url, *, method='GET', body=None, transport=None, allow_oss=Fa
 
 def _json_response(data):
     out=json.loads(data.decode('utf-8-sig'))
-    if not isinstance(out,dict) or out.get('code') not in (200,'200',None):
+    if (not isinstance(out,dict) or out.get('code') not in (200,'200',None)
+            or out.get('success') is False or out.get('error') or out.get('errors')):
         raise ValueError('official legal database status not successful')
     return out
 
 def _docx_article(raw:bytes, number:str):
-    with _zipfile.ZipFile(_io.BytesIO(raw)) as z:
-        if 'word/document.xml' not in z.namelist():raise ValueError('not an official Word text')
-        root=_ET.fromstring(z.read('word/document.xml'))
-    ns='{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
-    paragraphs=[''.join((node.text or '') for node in el.iter(ns+'t')).strip()
-                for el in root.iter(ns+'p')]
+    from docx_views import read_views
+    views=read_views(raw)
+    if views['content_flags'] or views['reject_view']!=views['accept_view']:
+        raise ValueError('official Word amendment or visibility requires independent review')
+    paragraphs=[line.strip() for line in views['accept_view']]
     begin=None;parts=[]
     for paragraph in paragraphs:
         if not paragraph:continue
@@ -1431,10 +1441,12 @@ def _flk_article(title:str,number:str,event_date:str,*,transport=None):
     j=_json_response(_official_http(search,method='POST',body=json.dumps(payload,ensure_ascii=False).encode(),transport=transport,timeout=15))
     rows=[r for r in j.get('rows',[]) if _re.sub(r'<[^>]+>','',str(r.get('title') or '')).strip()==title]
     if not rows:raise ValueError('official title not found in FLK; never substitute approximate law')
-    if not event_date or not _re.fullmatch(r'\d{4}-\d{2}-\d{2}',event_date):
+    if not _CONSTITUTION._date(event_date) or len(str(event_date))!=10:
         return {'status':'MISSING_VALID_EVENT_DATE','query_url':'https://flk.npc.gov.cn/search',
                 'candidate_version_ids':[str(r.get('bbbs')) for r in rows]}
-    eligible=[r for r in rows if str(r.get('sxrq') or '')[:10] and str(r['sxrq'])[:10]<=event_date]
+    if any(r.get('sxrq') and not _CONSTITUTION._date(r['sxrq']) for r in rows):
+        raise ValueError('official effective date malformed')
+    eligible=[r for r in rows if r.get('sxrq') and str(r['sxrq'])[:10]<=event_date]
     if not eligible:return {'status':'NO_SOURCE_EFFECTIVE_BY_EVENT_DATE','candidate_version_ids':[str(r.get('bbbs')) for r in rows]}
     # Distinguish verified original WORD from verified *historical applicability*.
     # A list of current/latest versions cannot prove absence of earlier changes.
@@ -1445,7 +1457,7 @@ def _flk_article(title:str,number:str,event_date:str,*,transport=None):
     if not _re.fullmatch(r'[0-9a-fA-F]{32}',bbbs):raise ValueError('official version identifier malformed')
     detail_url='https://flk.npc.gov.cn/law-search/search/flfgDetails?'+_urlparse.urlencode({'bbbs':bbbs})
     detail=_json_response(_official_http(detail_url,transport=transport,timeout=15)).get('data') or {}
-    if detail.get('bbbs') not in (None,bbbs):raise ValueError('official detail identity mismatch')
+    if not isinstance(detail,dict) or not detail or detail.get('bbbs') not in (None,bbbs):raise ValueError('official detail identity mismatch')
     download='https://flk.npc.gov.cn/law-search/download/pc?'+_urlparse.urlencode({'format':'docx','bbbs':bbbs,'fileId':''})
     j=_json_response(_official_http(download,transport=transport,timeout=15))
     original_url=(j.get('data') or {}).get('url')
@@ -1563,12 +1575,9 @@ def _official_article_conduction(case,result,registry,actions,paths):
     procedural rights. One network outage circuit-breaks; remaining requests stay
     OPEN with precise query/title/article/date and target evidence links.
     """
-    mode=str(case.get('official_law_fetch_mode') or _os.environ.get('JWZ_OFFICIAL_FETCH_MODE') or 'LIVE_LIMITED').upper()
-    if mode not in ('LIVE_LIMITED','OFFLINE_EXPLICIT'):
-        raise ValueError('invalid official law fetch mode')
+    mode,max_fetch=_CONSTITUTION.request_policy(case)
     candidates=result['legal_authority_universe']['per_event_candidates']
     reqs=[];fetched={};network_failure=None
-    max_fetch=max(1,min(int(case.get('max_official_law_fetches') or 4),12))
     for review in candidates:
         code=review['candidate_route'];aid=review['action_id']
         spec=_ARTICLE_MAP.get(code)
@@ -1623,6 +1632,7 @@ def _official_article_conduction(case,result,registry,actions,paths):
     strategy['legal_authority_actionable_programs']=deepcopy(candidates)
     result['legal_authority_universe']['official_article_resolution']={'status':'MIXED_VERIFIED_AND_PENDING' if any(x.get('article_text') for x in reqs) else 'OFFICIAL_TEXT_UNVERIFIED_PENDING',
         'requests':reqs,'live_network_failed':network_failure is not None,
+        'distinct_attempt_count':len(fetched),'distinct_attempt_limit':max_fetch,
         'official_text_fetched_count':sum(bool(x.get('article_text')) for x in reqs),
         'candidate_count':len(reqs),'only_verifiable_articles_can_be_cited':True}
     strategy['official_article_resolution']=deepcopy(result['legal_authority_universe']['official_article_resolution'])
@@ -1647,13 +1657,16 @@ def _verify_official_article_conduction(result):
     requests=resolved['requests'];reviews=net['per_event_candidates'];acts={x['action_id']:x for x in result['origin_master_action_ledger']['actions']};routes={x['path_id']:x for x in result['responsibility_ledger']}
     if len(requests)!=len(reviews) or len({r['source_request_id'] for r in requests})!=len(reviews):
         raise AssertionError('concrete source request lost or repeated')
+    attempts={(q['instrument_title'],q['article_id'],q['occurrence_date']) for q in requests
+              if q['retrieval_status'] not in ('OFFLINE_MODE_NO_EXTERNAL_REQUEST',
+                  'NETWORK_UNAVAILABLE_PRIOR_REQUEST','RATE_LIMIT_PENDING_RETRIEVAL')}
+    if (type(resolved.get('distinct_attempt_count')) is not int or len(attempts)!=resolved['distinct_attempt_count']
+            or not len(attempts)<=resolved['distinct_attempt_limit']<=12):
+        raise AssertionError('OFFICIAL_ATTEMPT_BUDGET_DRIFT')
     byreview={x['review_id']:x for x in reviews}
     byact=defaultdict(set);byduty=defaultdict(set)
     try:
-        from jsonschema import Draft202012Validator
-        spec=json.loads((ROOT/'schemas'/'continuity_conduction.schema.json').read_text(encoding='utf-8'))['$defs']['official_article_request']
-        Draft202012Validator.check_schema(spec)
-        validator=Draft202012Validator(spec)
+        validator=_validator_for('official_article_request')
     except ImportError:
         validator=None  # Python structural and SHA reverse gates still mandatory.
     for request in requests:
@@ -1731,8 +1744,18 @@ def _official_html_content(raw):
             with gzip.GzipFile(fileobj=io.BytesIO(raw)) as z:decoded=z.read(18_000_001)
         except (OSError,EOFError) as err:raise ValueError('invalid official gzip response') from err
         if len(decoded)>18_000_000:raise ValueError('official decoded content exceeds bounded size')
-        return decoded.decode('utf-8-sig',errors='replace')
-    return raw.decode('utf-8-sig',errors='replace')
+        raw=decoded
+    content=raw.decode('utf-8-sig',errors='replace')
+    # A transport success, mirrored menu or cached article heading on an
+    # error page is not a usable original. Inspect control headings only.
+    for heading in _re.findall(r'<(?:title|h1)\b[^>]*>(.*?)</(?:title|h1)\s*>',content,_re.I|_re.S):
+        label=_re.sub(r'<[^>]*>','',heading).strip()
+        if _re.search(r'^(?:(?:HTTP\s*)?(?:40[13489]|429|50[0-4])\b|service unavailable|bad gateway|access denied|too many requests|系统维护中|服务暂不可用|访问受限|安全验证|页面不存在)',label,_re.I):
+            raise ValueError('official page reports an error or verification challenge')
+    visible=_re.sub(r'<[^>]+>',' ',content[:5000]).strip()
+    if _re.match(r'^(?:service unavailable|bad gateway|access denied|too many requests|系统维护中|服务暂不可用|访问受限|安全验证|页面不存在)',visible,_re.I):
+        raise ValueError('official content is a failure notice')
+    return content
 
 
 def _official_html_article(url:str,article:str,occurrence_date:str,*,transport=None):
@@ -1950,9 +1973,7 @@ def _verify_official_provider_case_conduction(result):
     actions={x['action_id']:x for x in result['origin_master_action_ledger']['actions']}
     route_map={x['path_id']:x for x in result['responsibility_ledger']}
     try:
-        from jsonschema import Draft202012Validator
-        spec=json.loads((ROOT/'schemas'/'continuity_conduction.schema.json').read_text(encoding='utf-8'))['$defs']['official_provider_research']
-        Draft202012Validator.check_schema(spec);checker=Draft202012Validator(spec)
+        checker=_validator_for('official_provider_research')
     except ImportError:checker=None
     byact=defaultdict(set);requests=report['per_event_provider_research']
     if len({p['provider_review_id'] for p in requests})!=len(requests):
@@ -2001,7 +2022,7 @@ def fetch_official_provider_page(provider_id,*,document_url=None,transport=None)
     if parsed.hostname!=registered.hostname:
         raise ValueError('specific official issuer does not match registered source host')
     raw=_official_http(url,transport=transport)
-    decoded=raw.decode('utf-8-sig',errors='replace')
+    decoded=_official_html_content(raw)
     if '<html' not in decoded.lower() and '<body' not in decoded.lower():
         raise ValueError('official source was not directly readable HTML; PDF/XML requires its specific adapter')
     parser=_OfficialHTMLText();parser.feed(decoded)

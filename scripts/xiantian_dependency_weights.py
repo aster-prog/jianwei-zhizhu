@@ -41,6 +41,7 @@ RULES = {
     "cycle": "endpoint potential difference; any closed walk has zero net change for a known same-unit same-scope metric; no iterative accumulation",
     "recompute": "compare exact declared operands and source/rule fingerprint; zero-change edges remain; changed dependency inputs recompute or exact-cache reuse",
     "causality": "one hypothetical option may affect several declared inputs; no splitting or multiplying the observed option difference across converging edges",
+    "origin_removal": "delete one linked origin in all its dependent recorded propositions; task delta is scope-local, never summed or assigned to a party",
     "user_rules": "no supplied measured empirical coefficient or user allocation convention; no arbitrary coefficients; unknown real magnitude stays null",
 }
 LEGACY_WEIGHT_COMPARTMENTS = [
@@ -410,7 +411,7 @@ def cycle_checks(model):
             "no_repeat_accumulation":True,"only_equal_endpoint_same_metric_compared":True}
 
 
-def contract(inventory, explored, all_models, model_frontier, user_branches=None, *, route_index=None):
+def contract(inventory, explored, all_models, model_frontier, user_branches=None, *, route_index=None, proposition_review=None):
     """Global unique contract. Explicitly keep untyped and budget-limited rows."""
     expanded={m["model_id"] for m in explored}
     originals={b["branch_id"]:b for b in (user_branches or [])}
@@ -481,6 +482,7 @@ def contract(inventory, explored, all_models, model_frontier, user_branches=None
             "signed_conditional_allocations":sum(len(e["subject_relation_allocations"]) for e in edges),
             "cycle_conservation":cycle_checks(m)})
     return {"contract_id":CONTRACT_ID,"policy":deepcopy(POLICY),"rule_sha256":RULE_SHA256,
+            "proposition_review":proposition_review or {"by_action":{}, "actions_by_document":{}, "rules":{}},
             "units":deepcopy(UNITS),"allocation_and_dependency_rules":deepcopy(RULES),
             "legacy_weight_compartments":deepcopy(LEGACY_WEIGHT_COMPARTMENTS),
             "unweighted_branch_inventory":unweighted,"model_summaries":summaries,

@@ -391,6 +391,9 @@ def _make_pdf(raw):
 def _extract(raw,kind,runtime_signature):
     if raw.startswith(b'%PDF-'):
         data,embedded=_make_pdf(raw)
+    elif kind=='DOCX':
+        from docx_views import inspect_original
+        data,embedded=inspect_original(raw),[]
     elif kind=='TEXT':
         try:
             s=raw.decode('utf-8','strict')
@@ -424,6 +427,8 @@ def _extract(raw,kind,runtime_signature):
                 full_document_machine_gate_pass=not data['issues'],
                 embedded_inventory=[{'name':x['name'],'locator':x['locator'],'raw_sha256':digest(x['raw']),'raw_byte_count':len(x['raw'])}
                                    for x in embedded if isinstance(x['raw'],bytes)])
+    if data['format']=='DOCX':
+        data['physical_visual_coverage_scope']='MAIN_PART_REVISION_VIEWS_ONLY'
     return data,embedded
 
 # OCR availability and wall-time are observations, not a pure function. Scope
@@ -449,6 +454,8 @@ def extraction(item):
     mime=str(item.get('mime_type') or item.get('media_type') or '').lower()
     name=str(item.get('file_name') or '')
     kind='TEXT' if mime.startswith('text/plain') or name.lower().endswith('.txt') else 'AUTO'
+    if name.lower().endswith('.docx') or mime=='application/vnd.openxmlformats-officedocument.wordprocessingml.document':
+        kind='DOCX'
     signature=os.environ.get("TESSDATA_PREFIX","")
     epoch=_EXTRACTION_EPOCH.get()
     if epoch is None:
@@ -467,6 +474,7 @@ def extraction(item):
     return deepcopy(d),deepcopy(children),[]
 
 def projection(rec):
+    if rec['format']=='DOCX':return '',None
     if rec['format']=='UTF8_TEXT':return rec.get('native_text',''),None
     pages=[];cursor=0
     for p in rec.get('pages',[]):

@@ -74,7 +74,7 @@ def _paths_for(branch,action):
     return (branch.get("original_paths_by_exact_action") or {}).get(action,{}) or {}
 
 
-def _trace_index(trace,result,terminal):
+def _trace_index(trace,result,terminal,verified=None):
     """Match returned exact output prefixes to final immutable source record.
 
     Runtime call receipts may point to a projection that was later enriched;
@@ -82,7 +82,7 @@ def _trace_index(trace,result,terminal):
     """
     lookup=defaultdict(list)
     calls=trace.get("calls",[]) if isinstance(trace,dict) else _list(trace)
-    prior={}
+    prior={} if verified is None else dict(verified)
     for c in calls:
         if not isinstance(c,dict):continue
         for o in _list(c.get("outputs")):
@@ -90,8 +90,9 @@ def _trace_index(trace,result,terminal):
             if origin not in ("result","terminal") or not isinstance(path,list):continue
             key=(origin,tuple(path))
             if key not in prior:
-                raw=_get(result if origin=="result" else terminal,path)
-                prior[key]=_digest(raw) if raw is not None else None
+                import downstream_provider_trace as provider
+                raw=provider._get(result if origin=="result" else terminal,path)
+                prior[key]=provider._digest(raw) if raw is not provider._MISSING else None
             claimed=o.get("sha256")
             same=bool(claimed and claimed==prior[key])
             lookup[key].append({"call_id":c.get("call_id"),"provider_id":c.get("provider_id"),
@@ -479,6 +480,10 @@ def _governance_dimensions(aids,action_records,observations,raw_dict,origin,sour
 
 
 def build(result,terminal,provider_trace):
+    return _build(result, terminal, provider_trace, None)
+
+
+def _build(result,terminal,provider_trace,verified):
     """Reconstruct every original branch basis, conserving exact source IDs."""
     branches=terminal["user_decision_delivery"]["branches"]
     ids=[b["branch_id"] for b in branches]
@@ -499,9 +504,11 @@ def build(result,terminal,provider_trace):
     powers=defaultdict(list)
     for i,p in enumerate(_list((result.get("public_power_authority_audit") or {}).get("records"))):
         for aid in p.get("event_ids") or []:powers[aid].append((i,p))
-    trace_index=_trace_index(provider_trace,result,terminal)
+    trace_index=_trace_index(provider_trace,result,terminal,verified)
     law_index=_law_request_index(result); law_records={}; action_records={}
     dynamic=terminal.get("xiantian_dynamic_conduction") or {}
+    reviews=(dynamic.get("dependency_weight_contract") or {}).get("proposition_review") or {}
+    reviewed=reviews.get("by_action",{})
     dynamic_index=dynamic.get("downstream_route_delivery_index") or {}
     dynamic_rows={x["branch_id"]:(i,x) for i,x in enumerate(_list(dynamic_index.get("rows")))}
     if dynamic_index and (set(dynamic_rows)!=set(ids) or len(dynamic_rows)!=len(dynamic_index["rows"])):
@@ -591,7 +598,11 @@ def build(result,terminal,provider_trace):
              "source_context_is_not_new_actor_assignment":True,
              "original_action_basis_ids":aids,
              "actual_runtime_provider_linkage":trace,"dynamic_route_linkage":dyn,
-             "evidence_basis":{"original_action_basis_ids":aids,"branch_related_document_ids":sorted(set(docs)),
+             "evidence_basis":{"original_action_basis_ids":aids,
+                "record_reviews":[{"action_id":aid,"state":reviewed[aid]["state"],
+                    "task_ids":reviewed[aid]["review_windows"]["option_ids"],
+                    "rule_ids":[rid for rid,r in reviews["rules"].items() if any(v["action_id"]==aid for v in r["inputs"])]}
+                    for aid in aids if aid in reviewed],"branch_related_document_ids":sorted(set(docs)),
                 "branch_related_document_is_not_necessarily_action_or_actor_proof":True,
                 "branch_exact_context_refs":hits,"unresolved_source_refs":deepcopy(mr.get("unresolved_source_refs") or []),
                 "support_and_source_leads_ref":_pointer(bpath+["recorded_support_or_source_leads"],b.get("recorded_support_or_source_leads") or {}),
@@ -622,7 +633,7 @@ def build(result,terminal,provider_trace):
         counts["with_actual_typed_dynamic_calculation"]+=bool(dyn["actual_state_calculation_refs"])
         counts["with_scope_observation"]+=bool(observations)
     if [r["branch_id"] for r in out]!=ids:raise AssertionError("DOWNSTREAM_BRANCH_BASIS_NOT_CONSERVED")
-    return {"contract_id":CONTRACT_ID,"policy":deepcopy(POLICY),"source_epoch_sha256":corpus["corpus_sha256"],
+    basis={"contract_id":CONTRACT_ID,"policy":deepcopy(POLICY),"source_epoch_sha256":corpus["corpus_sha256"],
             "original_action_sha256":_digest(result["origin_master_action_ledger"]["actions"]),
             "original_responsibility_sha256":_digest(result["responsibility_ledger"]),
             "provider_trace_receipt_sha256":provider_trace.get("receipt_sha256") if isinstance(provider_trace,dict) else None,
@@ -640,9 +651,30 @@ def build(result,terminal,provider_trace):
                         "no_full_national_law_coverage_no_real_world_strength_claim":True,
                         "unverified_branch_or_dynamic_dependency_not_removed":True}}
 
+    import source_forensic_units, professional_skill_graph, skill_conduction
+    forensic = basis["source_forensic_units"] = source_forensic_units.build(result, terminal)
+    graph = basis["professional_skill_graph"] = professional_skill_graph.build(result, terminal, forensic)
+    for branch in out:
+        # Direct action bindings only. A material-only projection keeps its own
+        # provenance and cannot silently borrow a nearby action or its tasks.
+        branch["professional_dependency_refs"] = [
+            aid for aid in branch["original_action_basis_ids"] if aid in graph["by_action"]]
+        if branch["professional_dependency_refs"] != branch["original_action_basis_ids"]:
+            raise AssertionError("PROFESSIONAL_BRANCH_ACTION_MISSING")
+    basis["skill_conduction"] = skill_conduction.build(
+        result, terminal, provider_trace, basis, trace_index=trace_index)
+    return basis
+
 
 def validate(result,terminal,provider_trace,actual=None):
     if actual is None:actual=terminal.get("downstream_branch_basis")
-    if actual!=build(result,terminal,provider_trace):
+    from xiantian_conductor import _exact_replay
+    import downstream_provider_trace as trace
+    verified = {}
+    trace.validate_receipt(provider_trace, terminal["machine_context_intake"]["corpus_sha256"],
+                           result, terminal, final_output_hashes=verified)
+    expected = _build(result, terminal, provider_trace, verified)
+    if actual!=expected or any(not _exact_replay(actual[k],expected[k]) for k in
+            ("skill_conduction", "professional_skill_graph", "source_forensic_units")):
         raise AssertionError("DOWNSTREAM_BRANCH_BASIS_CHANGED_MISSING_OR_USER_CHOICE_OVERRIDDEN")
     return True

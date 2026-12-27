@@ -71,6 +71,7 @@ def _evidence_feedback_binding(branch,raw,model,link):
     Raw producer action/actor/source or precise existing proof-path linkage is
     mandatory. An original-action link by itself is insufficient.
     """
+    from xiantian_proposition_review import TYPED as TYPED_RECORD_KINDS
     from xiantian_evidence_feedback import SOURCE,PROCEDURE,SOURCE_OPTIONS,PROCEDURE_OPTIONS
     scope=model['scope'];aid=scope['action_id'];actor=model['declared_actor_ref'];root=scope['source_root']
     if scope.get('review_kind') in ('DOCUMENTARY_DATE_VARIANTS','DOCUMENTARY_PROCEDURAL_SCOPE'):
@@ -138,7 +139,7 @@ def _evidence_feedback_binding(branch,raw,model,link):
         # Association alone, a sibling action or an unverified actor cannot do so.
         pid=raw.get('path_id');domain=raw.get('domain')
         original=link.get('exact_original_action_source_scope') or {}
-        if (scope.get('review_kind') not in ('SERVICE_RECEIPT_REQUEST','NONATTENDANCE_WITHDRAWAL_RECORD') or
+        if (scope.get('review_kind') not in TYPED_RECORD_KINDS or
             raw.get('event_id')!=aid or original.get('action_id')!=aid or original.get('actor_ids')!=[actor] or
             original.get('case_id')!=scope['case_id'] or original.get('source_root')!=root or
             str(original.get('occurred_at') or '')[:10]!=scope['source_action_date'] or

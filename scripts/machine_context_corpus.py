@@ -263,7 +263,7 @@ def _doc_projection(d,intake,batches,children):
     if raw_receipt is not None:
         row['original_file_machine_receipt']=raw_receipt
         row['original_file_machine_receipt_sha256']=sha_value(raw_receipt)
-        row['binary_decoder_not_performed']=not (raw_receipt['format']=='UTF8_TEXT' or raw_receipt.get('pages'))
+        row['binary_decoder_not_performed']=not (raw_receipt['format']=='UTF8_TEXT' or raw_receipt.get('docx_views') or raw_receipt.get('pages'))
         row['completeness_scope']='ACTUAL_ORIGINAL_BYTES_LOCAL_MACHINE_COVERAGE_REPLAYED' if not issues else 'ACTUAL_ORIGINAL_BYTES_REGISTERED_WITH_EXPLICIT_MACHINE_COVERAGE_GAPS'
     return row
 
