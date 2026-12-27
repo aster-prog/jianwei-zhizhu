@@ -44,3 +44,15 @@
 先查原有逐状态计算。其余分支按原记录取精确行为、当时主体、时间、原始来源和具体路径。连续行为须核对两端。人员资料仅使用原有主案号和本地人员编号的明确对应，保留角色待核。卷宗职责、知悉、可选行动和实际选择各查各的记录。原事件明确提供的程序类别随行为传递，不依关键词补填。
 
 `downstream_route_delivery_index.rows[].projected_condition` 按原行为顺序列出核对任务及独立待核条件。用 `action_id` 查 `material_review.source_operands`，用 `trace_id` 查 `material_review.traces`。对照原模型的状态编号、转换编号和角色，读取材料核对选项及增减。多个分支共用一次计算时禁止累加。补件、撤件或更换主体须从原输入重算。未能精确联动的分支保留原因及下一步，权重保持未知。材料复核不证明具体身份、权限、构成要件、法律适用或现实结果。
+
+## 原始记载、例外和来源撤回
+
+用同一主入口运行[送达样例](../../examples/synthetic-receipt.json)。只在事件本身明确声明收件、签收、提交或递交时计算该命题。核对申请和未到庭裁定各算自己的命题。不能从这两项补出“已送达”，也不能从未见回证补出“未送达”。
+
+1. 查 claimant_terminal_delivery.xiantian_dynamic_conduction.dependency_weight_contract.proposition_review.by_action。将 action_id、record_id 与原始总账对齐。按 anchors 的文书、字段、字符范围和摘要回到全文。说话人、原文变化和未接通的条件分别见 speaker_role、difference_ranges、pending。资料不齐时，按 review_checks.decisive_material 说明需要哪一件材料。
+2. SUPPORT_ONLY、COUNTER_ONLY、CONFLICT、UNKNOWN 只对应文书怎样记载。支持和反对都相对于原事件的完整命题。若事件本身是否定句，原样的否定记载支持该命题。体例、归属或语义无法确定时保留线索。模型不能据此裁决、排名或赋予证据可信度。
+3. group_members 只合并同案可追溯的同源关系。不同组的独立性仍待核。先查 hypothetical_removals 所列核查任务增减，再查 origin_removal_effects 里共同依赖该源的行为与规则。总数持平也须逐项报告替换。撤回仅作模拟，无权修改原件。真实增删材料仍从正式入口重读。
+4. 用户可用 record_review_rules 逐案指定记录层条件。每条有唯一 id、case_id 和非空 premises，用同案事件 id 指定全部前提。exceptions 任一得到支持就阻断，未列该字段保留未知，显式空数组只表示本次记录比较没有列出例外。主体不明、事件同号或缺件均不补值。即使输出 RECORD_CONDITIONS_MET，也只说明声明的记载条件相符。
+5. constitutional_authority_reverse.source_citation_reviews 中 mentions 留存原位置、条款项、候选规范与按行为日期计算的版本窗口。receipt_audits 分开校验原文指纹。法域、过渡、例外、款项效力和对命题的支持须另核。文内引用不会自行发起网络调用。
+
+本轮实装范围、第三方来源和反例见[计算说明](../../RECORD_REVIEW.md)。
