@@ -17,19 +17,18 @@
 
 Jianwei Zhizhu is a Python engine and a collection of agent skills for litigation analysis in China. It connects dated events with evidence, authority and responsibility so that a reader can trace a procedural argument back to its source.
 
-**v1.15.1** · 文书摘要漏掉费用负担时，可从有明确出处的裁判主文继续核对。系统分别列出费用负担与实际付款记录，并保留相反陈述。详见[更新记录](CHANGELOG.md)。
+**v1.16.0** · 现在能逐项查看 12 个入口实际读到的结果。撤去同一来源的多份副本后，可追查哪些核对任务增加、取消或被替换。详见[技能与复核路径](SKILL_PATHS.md)、[送达样例](RECORD_REVIEW.md)和[更新记录](CHANGELOG.md)。
 
-If a summary omits a cost order, the engine can check the operative text of the linked decision. It keeps the order, payment records and conflicting accounts separate. See the [changelog](CHANGELOG.md).
-
-开发版可用[送达对照样例与计算说明](RECORD_REVIEW.md)复查原件、否定词、同源撤回和法条版本。 / The development build includes [reproducible receipt and source-dependency checks](RECORD_REVIEW.md).
+Trace the records consumed by each specialist and see which checks change when an entire source group is withdrawn. See the [review paths and local export](SKILL_PATHS.md) and the [service record example](RECORD_REVIEW.md).
 
 ## Python 引擎源码目录 / Python engine source tree
 
-v1.15.1 源码共 189 个文件、2,204 个 Python 函数，含 43 个 `scripts/*.py`、80 个 `tests/*.py` 和 12 个技能入口。 / The v1.15.1 source contains 189 files and 2,204 Python functions across 43 scripts, 80 test files and 12 skill entry points.
+v1.16.0 含 12 个技能入口，所有入口共用同一份原始行为账。 / All 12 skill entries share the original action ledger in v1.16.0.
 
 | 路径 / Path | 用途 / Purpose |
 | --- | --- |
 | `scripts/live_engine.py` | 读取 JSON 输入并运行分析的命令行入口 / JSON-input command-line entry point |
+| `scripts/review_packet.py` | 离线导出审阅时间线和可选的 Word 正文修订副本 / Local review timeline and optional detached Word text comparison |
 | `scripts/` | 引擎、原件复查、权重计算及隐私自检 / Engine, source review, dependency measurements and privacy checks |
 | `skills/` | 12 个技能入口。主入口为 `skills/case-issue-engine/SKILL.md` / 12 skill entry points, including the main case-issue skill |
 | `rules/` | 规则、规范来源及二审反向复核说明 / Rules, authority references and appellate review instructions |

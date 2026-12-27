@@ -1,6 +1,11 @@
 # 更新记录 / Changelog
 
-## [Unreleased]
+## [v1.16.0] - 2026-12-27
+
+- 接通主控和 11 个专科入口，核对实际调用、返回列、原件位置和角色任务。 / Trace all 12 entries to their actual return values, source locations and scoped checks.
+- 接入 23 项按行为计算的复核结果。按原件组撤回时核对任务替换和联合规则变化。 / Compute 23 action-level review outputs and trace changed rule and task sets under source withdrawal.
+- 修复文书定位字段丢失、错误条号和零预算仍查询的问题。 / Restore documentary locators, reject malformed article numbers and respect zero lookup budgets.
+- 可按需导出离线人审时间线、页签核对和独立 Word 正文修订副本。 / Export an optional offline timeline, pinpoint checks and separate Word text revisions.
 
 - 对具名文书的收件与提交逐条核对，追踪同源撤回影响，保留冲突与未知例外。 / Trace document-specific record matches, shared-origin withdrawals, conflicts and unknown exceptions.
 - 修正增补条号和三处旧入口，增加版本区间、引文指纹与只读 Word 修订视图。 / Correct amendment locators and three entry instructions. Add version windows, citation fingerprints and read-only Word revision views.
