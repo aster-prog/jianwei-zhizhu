@@ -1,15 +1,16 @@
 """Original-action evidence/procedure review windows under the existing source lock.
 
-This narrow adapter recognizes two explicit submitted propositions. It never
+This narrow adapter recognizes narrowly scoped submitted propositions. It never
 establishes their truth, authorizes a procedure, or changes original liability.
 Only full ingested source fields explicitly referenced by that action are read.
 A complete paragraph in an appropriate source role, bearing exact local actor
 and date, may record support/countercontent; all other content stays a lead.
 """
+import xiantian_proposition_review as review
 from datetime import date
 from hashlib import sha256
 import json,re
-from machine_context_corpus import capsule,sha_text
+from machine_context_corpus import capsule,sha_text,_byte_map
 
 SOURCE='EVIDENCE_SOURCE_REVIEW'
 PROCEDURE='PROCEDURE_RIGHT_REVIEW'
@@ -47,8 +48,8 @@ def _local_token(text,local):
     return bool(local and re.search(r'(?<![A-Za-z0-9_-])'+re.escape(local)+r'(?![A-Za-z0-9_-])',text))
 
 
-def _anchor(source,field,start,end):
-    x=capsule(source,field,start,end)
+def _anchor(source,field,start,end,offsets=None):
+    x=capsule(source,field,start,end,offsets)
     return {**x,'exact':x['exact_hit'],'text_sha256':x['sha256']}
 
 
@@ -60,7 +61,7 @@ def _service_response(phrase,description):
     subject=re.escape(subject.group())
     for m in re.finditer(subject+r'(?:并未|没有|未)(?:递交|提交)(?:过)?书面[^，,。；！？\n]*',phrase):
         equivalent=re.sub(r'(?:并未|没有|未)(?:递交|提交)(?:过)?书面','提交书面',m.group(),count=1)
-        if _SERVICE_DECLARATION.fullmatch(equivalent) and ('传票' in equivalent)==('传票' in description):
+        if m.span()==(0,len(phrase)) and _SERVICE_DECLARATION.fullmatch(equivalent) and ('传票' in equivalent)==('传票' in description):
             return 'DENIED_SUBMISSION'
     if re.search(r'(?:未收到|未收取)(?:书面)?(?:核对|核验|核实|查验)'+_SERVICE_MATERIAL+r'的?(?:申请|请求)',phrase):
         return 'RECEIPT_ONLY'
@@ -79,15 +80,16 @@ def _review_source(source, action, actor_local, other_actor_locals, kind):
         body=f.get('exact_supplied_text',''); struct=f.get('structure',{})
         if not struct.get('full_text_covered') or sha_text(body)!=f.get('content_sha256'):continue
         fields.append({'doc_id':source['doc_id'],'source_root':source['source_root'],'field_id':f['field_id'],'field_sha256':f['content_sha256'],'full_field_read':True})
+        offsets=_byte_map(body)
         for p in struct.get('paragraphs',[]):
             at,end=p['start'],p['end'];text=body[at:end];
             if not text.strip():continue
             # Date, actor identifier and entire proposition are required in
             # the SAME complete sentence, not merely adjacent paragraphs or
             # another actor's sentence. Keep the enclosing machine context.
-            anchor=_anchor(source,f,at,end); matched=False
+            matched=False
             for sentence in re.finditer(r'[^。；！？\n]+[。；！？]?',text):
-                phrase=sentence.group(); span=_anchor(source,f,at+sentence.start(),at+sentence.end())
+                phrase=sentence.group(); span=_anchor(source,f,at+sentence.start(),at+sentence.end(),offsets)
                 # One local date, one actor, and an unqualified statement.
                 # A quotation can start in an earlier sentence or paragraph.
                 dates=set(re.findall(r'\d{4}-\d{2}-\d{2}',phrase))
@@ -96,22 +98,27 @@ def _review_source(source, action, actor_local, other_actor_locals, kind):
                           _local_token(phrase,actor_local) and not any(_local_token(phrase,other) for other in other_actor_locals))
                 unqualified=(eligible and not _inside_quote(body,at+sentence.start()) and
                              not re.search(_REPORT_QUALIFIERS+r'|不实|不属实|是否|若|拟|待核|存疑|未核实|属实与否|未获证实|无法|不能|未能|不足以|无证据|未予确认|不予采信|尚无|未经证实|[“”「」『』‘’"？?]',phrase))
-                support=bool(unqualified and description in phrase and
-                             not re.search(r'(?:未|不|没有|不存在|无证据证明|未证实|不能证明|否定|质疑)[：:，, ]*$',phrase.split(description,1)[0]))
+                # The act must be attributed to this ID, never a suffix of
+                # someone else's unquoted hearsay or a proposition in a question.
+                parsed=review.record_sentence(phrase.strip())
+                unqualified=bool(unqualified and parsed and parsed['actor']==actor_local)
+                content=parsed['content'].rstrip('。；') if unqualified else ''
+                support=bool(unqualified and description==content)
                 if kind=='SERVICE_RECEIPT_REQUEST':
-                    response=_service_response(phrase,description) if unqualified else None
+                    response=_service_response(content,description) if unqualified else None
                     contrary=response=='DENIED_SUBMISSION'
                     if response=='RECEIPT_ONLY':
                         matched=True
                         rows.append({'status':'RECEIPT_REPORT_NOT_REFUTATION_OF_SUBMISSION',
                                      'source_anchor':span,'same_action_scope_actor_date':False})
                 else:
-                    contrary=bool(unqualified and re.search(r'原告(?:已经|已|实际)到庭|未按撤诉处理|未作出(?:按)?撤诉处理',phrase)
+                    contrary=bool(unqualified and re.fullmatch(r'原告(?:已经|已|实际)到庭|(?:法院|本院)?(?:未按撤诉处理|未作出(?:按)?撤诉处理)',content)
                                   and not re.search('并未|不曾|并无|不认可|没有证据',phrase))
                 for status,yes in [('EXACT_CONTENT_SUPPORT_RECORDED_NOT_FACT',support),('EXACT_COUNTERCONTENT_RECORDED_NOT_FACT',contrary)]:
                     if yes:
                         matched=True;rows.append({'status':status,'source_anchor':span,'same_action_scope_actor_date':True})
             if not matched:
+                anchor=_anchor(source,f,at,end,offsets)
                 other_dates=re.findall(r'\d{4}-\d{2}-\d{2}',text)
                 status=('OTHER_RECORDED_DATE_NOT_REFUTATION' if other_dates and day not in other_dates else 'REFERENCED_SOURCE_CONTENT_NOT_EXACT_PROPOSITION_SUPPORT')
                 rows.append({'status':status,'source_anchor':anchor,'same_action_scope_actor_date':False})
@@ -329,27 +336,57 @@ def _carrier_models(result, docs, occupied):
                'norm_route_ids':a.get('duty_legal_norm_binding_ids',[]),'decision_owner':'USER','no_actual_legal_effect_established':True}
 
 
-def dynamic_models(result):
+def dynamic_models(result, *, reviews=None):
     corpus=result.get('machine_context_intake') or {}
     if not corpus.get('search_open'):return []
     docs={d['doc_id']:d for d in corpus.get('sources',[])}
     people={p['actor_id']:p for p in (result.get('all_participant_actor_root') or {}).get('participants',[])}
     out=[]
+    scenarios=(result.get('constitutional_authority_reverse') or {}).get('per_action_subject_scenarios',{})
+    clusters=review.groups(corpus.get('sources',[]))
     for a in (result.get('origin_master_action_ledger') or {}).get('actions',[]):
-        kind=_kind(a.get('original_human_context'));case=a.get('case_id');aid=a['action_id']
-        if not kind or not case:continue
+        description=a.get('original_human_context')
+        target=review.parse(description)
+        kind=target['kind'] if target else _kind(description)
+        case=a.get('case_id');aid=a['action_id']
+        if not kind:continue
+        issues=[]
+        if not case or case=='UNKNOWN_CASE':issues.append('CASE_ID')
         try:day=date.fromisoformat(str(a.get('occurred_at'))[:10]).isoformat()
-        except (ValueError,TypeError):continue
+        except (ValueError,TypeError):day=None;issues.append('EVENT_DATE')
         actors=a.get('actor_ids') or []; actor=actors[0] if len(actors)==1 and actors[0] in people else None
-        local_ids={str(r['local_actor_id']) for r in people.get(actor,{}).get('case_roles',[]) if r.get('case_id')==case and r.get('local_actor_id')}
+        roles=[r for r in people.get(actor,{}).get('case_roles',[]) if r.get('case_id')==case and r.get('local_actor_id')]
+        local_ids={str(r['local_actor_id']) for r in roles}
         local=next(iter(local_ids)) if len(local_ids)==1 else None
-        if not actor or not local:continue
         others={str(r['local_actor_id']) for p in people.values() if p['actor_id']!=actor for r in p.get('case_roles',[]) if r.get('case_id')==case and r.get('local_actor_id')}
+        if not actor or not local or local in others:issues.append('UNIQUE_LOCAL_ACTOR')
+        if target:
+            # The public actors dictionary and scoped event participants are
+            # separate records. Reuse the verified case/local-ID bridge only.
+            declared={r.get('role') for r in roles if r.get('source_field')=='actors'}
+            for scenario in scenarios.get(aid, []):
+                bridge=scenario.get('exact_root_case_profile_binding') or {}
+                if (bridge.get('canonical_action_actor_id')==actor and bridge.get('explicit_root_case_id')==case
+                    and bridge.get('root_profile_actor_id')==local==bridge.get('canonical_case_role_local_actor_id')):
+                    declared.update(r.get('role') for r in people.get(local,{}).get('case_roles',[])
+                        if r.get('source_field')=='actors' and not r.get('case_id') and r.get('local_actor_id')==local)
+            if declared!={target['role']}:issues.append('CASE_ROLE')
+            issues.extend(review.missing_keys(target))
+        eligible=not any(k in issues for k in ('CASE_ID','EVENT_DATE','UNIQUE_LOCAL_ACTOR','CASE_ROLE'))
         rows=[];fields=[]
         for did in dict.fromkeys(a.get('evidence_refs') or []):
-            if did not in docs:continue
-            r,f=_review_source(docs[did],a,local,others,kind);rows.extend(r);fields.extend(f)
-        if not fields or not rows:continue
+            src=docs.get(did)
+            if not src or src.get('blocking_issues'):
+                issues.append('UNAVAILABLE_SOURCE:'+did);continue
+            if src.get('case_id')!=case:
+                issues.append('SOURCE_CASE_MISMATCH:'+did);continue
+            if not eligible:continue
+            r,f=(review.compare_source(src,a,local,target,day) if target else _review_source(src,a,local,others,kind))
+            rows.extend(r);fields.extend(f)
+        if not fields:issues.append('NO_BOUND_FULL_BODY')
+        if reviews is not None:
+            reviews[aid]=review.register(a,actor,kind,target,issues,rows,fields,clusters,corpus['corpus_sha256'])
+        if not fields or not rows or not eligible or (target and review.missing_keys(target)):continue
         evidence=sorted({f['doc_id'] for f in fields});roots=sorted({docs[d]['source_root'] for d in evidence})
         def matched(status):
             return sorted({r['source_anchor']['doc_id'] for r in rows if r['status']==status})
@@ -393,6 +430,9 @@ def dynamic_calculate(model,provider_name,values,dependency_outputs):
     if provider_name==SOURCE:
         subject='具名原程序、审查范围、裁判主文和实际主管机构权限原件' if kind=='DOCUMENTARY_PROCEDURAL_SCOPE' else '独立原始日期材料及实际签收、签发、送达、执行或申请登记（依具体行为类型）' if kind=='DOCUMENTARY_DATE_VARIANTS' else '书面核对送达回执申请、提交凭证及收件记录' if kind=='SERVICE_RECEIPT_REQUEST' else '记载未到庭、按撤诉处理的裁定原件、庭审和送达记录'
         contrary='其他主管机构、事项权限、实际移送签收和相反裁判或限定范围材料' if kind=='DOCUMENTARY_PROCEDURAL_SCOPE' else '不同日期的原始记载、各陈述主体和独立形成过程' if kind=='DOCUMENTARY_DATE_VARIANTS' else '未收件或同日不一致的回执、原件形成及收件日志' if kind=='SERVICE_RECEIPT_REQUEST' else '到庭签到、庭审笔录、另行裁定或相反程序记录'
+        if kind in ('DOCUMENT_RECEIPT','DOCUMENT_SUBMISSION'):
+            subject='同一份具名文书的收件或递交原始记录、对应庭次与身份凭证'
+            contrary='相反记载、原始签收或提交日志、制作来源及不同版本'
         if model['scope'].get('party_comparison_only'):
             subject='陈述载体、所引原文及其上下文和发言主体'
             contrary='被引决定原件、独立收件记录和相反陈述'
@@ -411,7 +451,7 @@ def dynamic_calculate(model,provider_name,values,dependency_outputs):
             op='REQUEST_SERVICE_PROCEDURE_REVIEW' if kind=='SERVICE_RECEIPT_REQUEST' else 'REQUEST_ATTENDANCE_PROCEDURE_REVIEW'
             add(op,{a:0},{a:1},'假设依具体法定程序取得原申请、回执或裁定及到庭记录；受理主体、身份、送达期限另核。')
         if 'COMPARE_PRIMARY_RECORD' not in pending:
-            add('COMPARE_PROCEDURE_GATE',{a:1,b:1,GATE:0},{GATE:1},('以已模拟复核原件为前提，逐来源核查程序主管机构、事项和实际审查范围及行为时法律条件；不推定同一事实、期限或责任。' if kind in ('DOCUMENTARY_DATE_VARIANTS','DOCUMENTARY_PROCEDURAL_SCOPE','DOCUMENTARY_CARRIER') else '以已模拟复核原件为前提，分别核查行为时送达、到庭、裁定及相关救济条件；其效力仍未认定。'))
+            add('COMPARE_PROCEDURE_GATE',{a:1,b:1,GATE:0},{GATE:1},('以已模拟复核原件为前提，逐来源核查程序主管机构、事项和实际审查范围及行为时法律条件；不推定同一事实、期限或责任。' if kind in ('DOCUMENTARY_DATE_VARIANTS','DOCUMENTARY_PROCEDURAL_SCOPE','DOCUMENTARY_CARRIER','DOCUMENT_RECEIPT','DOCUMENT_SUBMISSION') else '以已模拟复核原件为前提，分别核查行为时送达、到庭、裁定及相关救济条件；其效力仍未认定。'))
         if 'COMPARE_COUNTER_RECORD' not in pending:
             add('PRESERVE_UNRESOLVED_SOURCE_CONFLICT',{a:1,c:1,d:1,GATE:1},{GATE:0},'保留相反材料并重新打开本轮程序复核任务，不撤销已有效力、不作事实取舍。')
     return {'options':options,'effects':[{'actual_recorded_content_status':model['original_recorded_content_status'],'simulated_current_bits':dict(values),'actual_evidence_or_legal_effect_established':False,'original_action_id':model['scope']['action_id'],'review_kind':kind,'no_user_decision':True}], 'unsupported':[]}

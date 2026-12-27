@@ -35,6 +35,7 @@ def _date(v):
     except (ValueError,TypeError):return None
 
 def _num(v):
+    if len(str(v))>12:return None
     if str(v).isdigit():return int(v)
     ds={'零':0,'〇':0,'一':1,'二':2,'两':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9};units={'十':10,'百':100,'千':1000,'万':10000};n=0;t=0
     if not v or any(x not in ds and x not in units for x in v):return None
@@ -50,8 +51,11 @@ def article_key(v):
     s=v.strip();m=re.fullmatch(r'第('+_CN+r')条(?:之('+_CN+r'))?',s)
     if m:
         a,b=_num(m[1]),_num(m[2]) if m[2] else None
-        if a is not None:return str(a)+('-'+str(b) if b is not None else '')
-    if re.fullmatch(r'\d+(?:-\d+)?',s):return s
+        if a and (not m[2] or b):return str(a)+('-'+str(b) if b is not None else '')
+        return None
+    if re.fullmatch(r'\d+(?:-\d+)?',s):
+        if any(len(n)>12 for n in s.split('-')):return None
+        return '-'.join(str(int(n)) for n in s.split('-')) if all(int(n)>0 for n in s.split('-')) else None
     if re.fullmatch(r'第'+_CN+r'项',s):return 'ITEM:'+str(_num(s[1:-1]))
     return 'LOCATOR:'+s if s else None
 
@@ -59,16 +63,20 @@ def _article_mentions(s):
     # Only for a structured law locator, NEVER arbitrary user document text.
     if not isinstance(s,str):return []
     out=[]
-    for m in re.finditer(r'第('+_CN+r')条(?:之('+_CN+r'))?',s):
-        a,b=_num(m[1]),_num(m[2]) if m[2] else None
-        if a is not None:out.append(str(a)+('-'+str(b) if b is not None else ''))
-    # Exact multi-number statutory locators such as 第157、165、171–183条.
-    for m in re.finditer(r'第([0-9、,，—–\-至\s]+)条',s):
-        for p in re.split(r'[、,，\s]+',m[1]):
-            if p.isdigit():out.append(str(int(p)))
+    # Parse compound numbers before ranges. Never fall back to the parent
+    # article if an amendment suffix is present, including an incomplete one.
+    locator=r'第('+_CN+r')条(?:之('+_CN+r'))?(?!之)|第([0-9、,，—–\-至\s]+)条(?!之)'
+    for m in re.finditer(locator,s):
+        if m[1]:
+            key=article_key(m[0])
+            if key:out.append(key)
+            continue
+        for p in re.split(r'[、,，\s]+',m[3]):
+            if len(p)>25:continue
+            if p.isdigit() and len(p)<=12 and int(p)>0:out.append(str(int(p)))
             elif re.fullmatch(r'\d+[—–\-至]\d+',p):
-                x,y=map(int,re.split(r'[—–\-至]',p));
-                if 0<=y-x<=100:out.extend(str(n) for n in range(x,y+1))
+                x,y=map(int,re.split(r'[—–\-至]',p))
+                if x>0 and 0<=y-x<=100:out.extend(str(n) for n in range(x,y+1))
     return list(dict.fromkeys(out))
 
 @lru_cache(maxsize=3)
@@ -672,6 +680,8 @@ def build_terminal_reverse(case,result,terminal,*,perform_fetch=True,provided=No
     if ingress0['catalog_sha256']!=manifest['sha256']:raise AssertionError('CONSTITUTIONAL_UPSTREAM_TREE_SOURCE_DRIFT')
     actions={a['action_id']:a for a in result['origin_master_action_ledger']['actions']};subject={aid:subject_reviews(case,result,terminal,a) for aid,a in actions.items()}
     requests=_requested_receipts(case,L,perform_fetch,provided)
+    from source_citation_review import review_citations
+    citations=review_citations(L,terminal['machine_context_intake'],actions,requests)
     import documentary_source_conduction as ds
     scope_by_action=defaultdict(list)
     for stage in (result.get('case_continuity_conduction') or {}).get('stage_inheritance',[]):
@@ -742,7 +752,7 @@ def build_terminal_reverse(case,result,terminal,*,perform_fetch=True,provided=No
         rows.append(r)
     return {'contract_id':CONTRACT_ID,'policy':POLICY,'same_existing_constitution_tree_id':tree['tree_id'],'catalog_manifest':manifest,'source_epoch_sha256':terminal['machine_context_intake']['corpus_sha256'],
        'upstream_tree_ingress_sha256':digest(ingress0),'per_action_subject_scenarios':subject,'branch_reverse_rows':rows,'named_version_article_lookup_registry':lookup_registry,
-       'on_demand_retrievals':requests,'jurisdiction_official_entries':_jurisdiction_entries(case,c),
+       'source_citation_reviews':citations,'on_demand_retrievals':requests,'jurisdiction_official_entries':_jurisdiction_entries(case,c),
        'coverage':{**dict(counts),'original_branch_count':len(rows),'all_branch_names_or_named_pending_entries_preserved':True,'lookup_count':len(lookup_registry),'original_action_count':len(actions),'no_global_law_exhaustiveness_claim':True}}
 
 def validate_terminal_reverse(case,result,terminal):

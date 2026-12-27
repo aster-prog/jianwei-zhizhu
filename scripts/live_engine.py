@@ -2621,7 +2621,7 @@ def _validate_claimant_terminal_delivery(case:dict, result:dict, terminal:dict, 
         verify_anchors((result.get('pdf_structural_derivation') or {}).get('context_original_spans'))
         _USER_DECISION.validate(case,result,terminal)
         _CONSTITUTIONAL.validate_terminal_reverse(case,result,terminal)
-        _XIANTIAN.validate(result,terminal,(('DOSSIER',_ARCHIVE_RESPONSIBILITY),('DOCKET',_DOCKET_INTAKE)))
+        _XIANTIAN.validate(result,terminal,(('DOSSIER',_ARCHIVE_RESPONSIBILITY),('DOCKET',_DOCKET_INTAKE)),review_rules=case.get('record_review_rules'))
         receipt=terminal.get('downstream_provider_trace')
         if not isinstance(receipt,dict) or receipt!=result.get('downstream_provider_trace'):
             raise AssertionError('DOWNSTREAM_RUNTIME_RECEIPT_MISSING_OR_CHANGED')
@@ -2861,7 +2861,7 @@ def _run_unified_case(case: dict) -> dict:
         claimant_delivery['constitutional_authority_reverse']=_CONSTITUTIONAL.build_terminal_reverse(case,result,claimant_delivery)
         result['constitutional_authority_reverse']=claimant_delivery['constitutional_authority_reverse']
         claimant_delivery['xiantian_dynamic_conduction']=downstream_trace.call_unprofiled(_XIANTIAN.build,
-            result,claimant_delivery,(('DOSSIER',_ARCHIVE_RESPONSIBILITY),('DOCKET',_DOCKET_INTAKE)),controller.records)
+            result,claimant_delivery,(('DOSSIER',_ARCHIVE_RESPONSIBILITY),('DOCKET',_DOCKET_INTAKE)),controller.records,review_rules=case.get('record_review_rules'))
     receipt=downstream_trace.receipt()
     result['downstream_provider_trace']=receipt
     claimant_delivery['downstream_provider_trace']=receipt

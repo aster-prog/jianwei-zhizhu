@@ -21,6 +21,7 @@ import xiantian_route_balance as _ROUTE_BALANCE
 import xiantian_downstream_routes as _DOWNSTREAM_ROUTES
 import xiantian_branch_operands as _OPERANDS
 import xiantian_evidence_feedback as _EVIDENCE_FEEDBACK
+import xiantian_proposition_review as _REVIEW
 
 CONTRACT_ID = "JWZ_XIANTIAN_DYNAMIC_V1"
 POLICY = {
@@ -776,7 +777,7 @@ def _can_expand_evidence(model,remaining,limits):
             all(limits[unit]>0 and remaining[k]>=limits[unit] for k,unit in _MODEL_LIMITS.items()))
 
 
-def build(result, terminal, adapters, schedule, *, _verify_models=None):
+def build(result, terminal, adapters, schedule, *, _verify_models=None, review_rules=None):
     corpus = terminal["machine_context_intake"]
     if not corpus.get("search_open"):
         raise AssertionError("XIANTIAN_MACHINE_CONTEXT_MUST_OPEN_FIRST")
@@ -807,7 +808,8 @@ def build(result, terminal, adapters, schedule, *, _verify_models=None):
     # their expansion budget before existing adapters.
     calculators["EVIDENCE_FEEDBACK"]=_EVIDENCE_FEEDBACK.dynamic_calculate
     action_root={a["action_id"]:a for a in result["origin_master_action_ledger"]["actions"]}
-    for model in _EVIDENCE_FEEDBACK.dynamic_models(result):
+    reviews={}
+    for model in _EVIDENCE_FEEDBACK.dynamic_models(result, reviews=reviews):
         model={**model,"adapter":"EVIDENCE_FEEDBACK"}
         _check_model(model,lock,actor_ids)
         _check_evidence_feedback_scope(model,action_root)
@@ -894,6 +896,8 @@ def build(result, terminal, adapters, schedule, *, _verify_models=None):
                     "required_source_condition":condition,"actor_ref":None,
                     "status":"UNEXPANDED_NO_TYPED_SOURCE_CONDITION_NOT_ZERO_NOT_FINDING",
                     "numeric_weight":None,"no_action_or_legal_effect_inferred":True})
+    review_contract=_REVIEW.contract(reviews, [] if review_rules is None else review_rules,
+        (terminal.get("constitutional_authority_reverse") or {}).get("source_citation_reviews") or {})
     result0 = {"contract_id": CONTRACT_ID, "policy": deepcopy(POLICY), "generation": generation(),
         "source_lock": lock, "provider_schedule": deepcopy(schedule), "branch_inventory": inventory,
         "models": explored,
@@ -913,7 +917,7 @@ def build(result, terminal, adapters, schedule, *, _verify_models=None):
         "route_system_detection": _route_system_detection(inventory,explored,model_frontier,unresolved,connection_audit),
         "downstream_route_delivery_index": route_index,
         "dependency_weight_contract":_WEIGHTS.contract(inventory,explored,models,model_frontier,
-            terminal["user_decision_delivery"]["branches"],route_index=route_index),
+            terminal["user_decision_delivery"]["branches"],route_index=route_index, proposition_review=review_contract),
         "coverage": {"registered_conditional_branches": len(inventory),
             "branches_with_calculated_condition":route_index["status_counts"].get("EXACT_TYPED_CONDITIONAL_REVIEW_CALCULATED",0),
             "scope_association_includes_source_review_only":True,
@@ -963,13 +967,13 @@ def _exact_replay(left,right):
     return left==right
 
 
-def validate(result, terminal, adapters):
+def validate(result, terminal, adapters, *, review_rules=None):
     data = terminal.get("xiantian_dynamic_conduction")
     if not isinstance(data, dict):
         raise AssertionError("XIANTIAN_TERMINAL_CONDUCTION_MISSING")
     schedule = data.get("provider_schedule")
     _verify_schedule(terminal["machine_context_intake"], schedule, result, terminal)
     expected_models = data.get("models")
-    if not isinstance(expected_models, list) or not _exact_replay(data,build(result, terminal, adapters, schedule, _verify_models=expected_models)):
+    if not isinstance(expected_models, list) or not _exact_replay(data,build(result, terminal, adapters, schedule, _verify_models=expected_models, review_rules=review_rules)):
         raise AssertionError("XIANTIAN_TERMINAL_CONDUCTION_TAMPERED_OR_BRANCH_LOST")
     return True

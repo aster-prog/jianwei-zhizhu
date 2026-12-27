@@ -502,6 +502,8 @@ def build(result,terminal,provider_trace):
     trace_index=_trace_index(provider_trace,result,terminal)
     law_index=_law_request_index(result); law_records={}; action_records={}
     dynamic=terminal.get("xiantian_dynamic_conduction") or {}
+    reviews=(dynamic.get("dependency_weight_contract") or {}).get("proposition_review") or {}
+    reviewed=reviews.get("by_action",{})
     dynamic_index=dynamic.get("downstream_route_delivery_index") or {}
     dynamic_rows={x["branch_id"]:(i,x) for i,x in enumerate(_list(dynamic_index.get("rows")))}
     if dynamic_index and (set(dynamic_rows)!=set(ids) or len(dynamic_rows)!=len(dynamic_index["rows"])):
@@ -591,7 +593,11 @@ def build(result,terminal,provider_trace):
              "source_context_is_not_new_actor_assignment":True,
              "original_action_basis_ids":aids,
              "actual_runtime_provider_linkage":trace,"dynamic_route_linkage":dyn,
-             "evidence_basis":{"original_action_basis_ids":aids,"branch_related_document_ids":sorted(set(docs)),
+             "evidence_basis":{"original_action_basis_ids":aids,
+                "record_reviews":[{"action_id":aid,"state":reviewed[aid]["state"],
+                    "task_ids":reviewed[aid]["review_windows"]["option_ids"],
+                    "rule_ids":[rid for rid,r in reviews["rules"].items() if any(v["action_id"]==aid for v in r["inputs"])]}
+                    for aid in aids if aid in reviewed],"branch_related_document_ids":sorted(set(docs)),
                 "branch_related_document_is_not_necessarily_action_or_actor_proof":True,
                 "branch_exact_context_refs":hits,"unresolved_source_refs":deepcopy(mr.get("unresolved_source_refs") or []),
                 "support_and_source_leads_ref":_pointer(bpath+["recorded_support_or_source_leads"],b.get("recorded_support_or_source_leads") or {}),

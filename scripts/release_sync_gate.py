@@ -9,6 +9,7 @@ import argparse
 import ast
 import hashlib
 import json
+import re
 from pathlib import Path
 import tarfile
 import zipfile
@@ -22,6 +23,9 @@ REQUIRED = (
     'scripts/xiantian_conductor.py', 'scripts/dossier_responsibility_review.py', 'scripts/docket_intake.py',
     'skills/case-issue-engine/xiantian.md',
     'scripts/xiantian_dependency_weights.py', 'scripts/xiantian_branch_operands.py',
+    'scripts/docx_views.py', 'third_party/docx-trackdiff-LICENSE.txt',
+    'scripts/clause_index_audit.py', 'third_party/Elysia4-LICENSE.txt',
+    'scripts/xiantian_proposition_review.py', 'scripts/source_citation_review.py',
     'scripts/xiantian_lifecycle.py', 'scripts/xiantian_composition.py',
 )
 EXCLUDES = {'.DS_Store'}
@@ -147,6 +151,12 @@ def assert_entry_wiring(root: Path) -> dict:
     skill = (root / 'skills/case-issue-engine/SKILL.md').read_text(encoding='utf-8')
     if 'python scripts/live_engine.py --input' not in skill:
         raise AssertionError('public skill still points at outdated entry')
+    for entry in (root / 'skills').rglob('SKILL.md'):
+        body = entry.read_text(encoding='utf-8')
+        declared = re.search(r'唯一(?:公开)?入口|(?:only|sole) (?:public |global )?entry', body, re.I)
+        commands = re.findall(r'python(?:3)?\s+scripts/(\S+?\.py)\s+--input', body)
+        if (declared and not commands) or any(c != 'live_engine.py' for c in commands):
+            raise AssertionError(f'outdated public entry in {entry.relative_to(root)}')
     if '[先天硬门](xiantian.md)' not in skill:
         raise AssertionError('Xiantian primary skill mandatory reference absent')
     live = ast.parse((root / 'scripts/live_engine.py').read_text(encoding='utf-8'))
@@ -218,7 +228,7 @@ def assert_entry_wiring(root: Path) -> dict:
     model_schema=dynamic_schema.get('properties',{}).get('models',{}).get('items',{})
     transition_schema=model_schema.get('properties',{}).get('transitions',{}).get('items',{})
     weight_required={'contract_id','policy','units','legacy_weight_compartments',
-                     'unweighted_branch_inventory','model_summaries','rule_sha256'}
+                     'unweighted_branch_inventory','model_summaries','rule_sha256','proposition_review'}
     weight_policy=weight_schema.get('properties',{}).get('policy',{})
     policy_required={'decision_owner','selected_branch_id','no_strength_guilt_or_win_probability',
                      'no_cross_unit_aggregation','unknown_is_not_zero','not_zero_sum'}
@@ -411,7 +421,6 @@ def assert_entry_wiring(root: Path) -> dict:
         raise AssertionError('unfinished user case test entry remains')
     if not (root/'tests/test_guiding_complex_cross_liability.py').is_file():
         raise AssertionError('finalized guiding-case regression suite missing')
-    import re
     forbidden=re.compile(r'jwz_case_validation|case_input_v121|pending_private_case_fixture')
     for case_test in (root/'tests').glob('test_*.py'):
         if forbidden.search(case_test.read_text(encoding='utf-8')):

@@ -1406,12 +1406,11 @@ def _json_response(data):
     return out
 
 def _docx_article(raw:bytes, number:str):
-    with _zipfile.ZipFile(_io.BytesIO(raw)) as z:
-        if 'word/document.xml' not in z.namelist():raise ValueError('not an official Word text')
-        root=_ET.fromstring(z.read('word/document.xml'))
-    ns='{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
-    paragraphs=[''.join((node.text or '') for node in el.iter(ns+'t')).strip()
-                for el in root.iter(ns+'p')]
+    from docx_views import read_views
+    views=read_views(raw)
+    if views['content_flags'] or views['reject_view']!=views['accept_view']:
+        raise ValueError('official Word amendment or visibility requires independent review')
+    paragraphs=[line.strip() for line in views['accept_view']]
     begin=None;parts=[]
     for paragraph in paragraphs:
         if not paragraph:continue
@@ -1731,8 +1730,15 @@ def _official_html_content(raw):
             with gzip.GzipFile(fileobj=io.BytesIO(raw)) as z:decoded=z.read(18_000_001)
         except (OSError,EOFError) as err:raise ValueError('invalid official gzip response') from err
         if len(decoded)>18_000_000:raise ValueError('official decoded content exceeds bounded size')
-        return decoded.decode('utf-8-sig',errors='replace')
-    return raw.decode('utf-8-sig',errors='replace')
+        raw=decoded
+    content=raw.decode('utf-8-sig',errors='replace')
+    # A transport success, mirrored menu or cached article heading on an
+    # error page is not a usable original. Inspect control headings only.
+    for heading in _re.findall(r'<(?:title|h1)\b[^>]*>(.*?)</(?:title|h1)\s*>',content,_re.I|_re.S):
+        label=_re.sub(r'<[^>]*>','',heading).strip()
+        if _re.search(r'^(?:(?:HTTP\s*)?(?:40[13489]|429|50[0-4])\b|service unavailable|bad gateway|access denied|too many requests|系统维护中|服务暂不可用|访问受限|安全验证|页面不存在)',label,_re.I):
+            raise ValueError('official page reports an error or verification challenge')
+    return content
 
 
 def _official_html_article(url:str,article:str,occurrence_date:str,*,transport=None):
