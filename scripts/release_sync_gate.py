@@ -25,6 +25,20 @@ REQUIRED = (
     'scripts/xiantian_dependency_weights.py', 'scripts/xiantian_branch_operands.py',
     'scripts/docx_views.py', 'third_party/docx-trackdiff-LICENSE.txt',
     'scripts/clause_index_audit.py', 'third_party/Elysia4-LICENSE.txt',
+    'scripts/source_forensic_units.py', 'scripts/professional_skill_graph.py',
+    'scripts/skill_conduction.py', 'scripts/downstream_branch_basis.py', 'scripts/downstream_provider_trace.py',
+    'skills/case-evidence-model/SKILL.md',
+    'skills/context-fidelity-engine/SKILL.md',
+    'skills/court-foundation-audit/SKILL.md',
+    'skills/criminal-evidence-inference/SKILL.md',
+    'skills/criminal-issue-engine/SKILL.md',
+    'skills/criminal-judgment-audit/SKILL.md',
+    'skills/criminal-multiagent-arbiter/SKILL.md',
+    'skills/interregional-litigation/SKILL.md',
+    'skills/legal-knowledge-evidence/SKILL.md',
+    'skills/parallel-governance-linker/SKILL.md',
+    'skills/precision-case-elements/SKILL.md',
+
     'scripts/xiantian_proposition_review.py', 'scripts/source_citation_review.py',
     'scripts/xiantian_lifecycle.py', 'scripts/xiantian_composition.py',
 )
@@ -348,14 +362,23 @@ def assert_entry_wiring(root: Path) -> dict:
         raise AssertionError('Xiantian mother structure is not driving the same provider graph and balance detection')
     # Real downstream review, actual backend call receipt, and source-bound
     # per-branch delivery are mandatory; not assessment scores or verdicts.
+    branch_functions={n.name:list(ast.walk(n)) for n in ast.parse(
+        (root/'scripts'/'downstream_branch_basis.py').read_text(encoding='utf-8')).body
+        if isinstance(n,ast.FunctionDef)}
+    branch_build=branch_functions.get('_build',[])
     if not ({'downstream_provider_trace','downstream_branch_basis'} <= set(schema.get('required',[])) and
+            {'source_forensic_units','professional_skill_graph','skill_conduction'} <=
+                set(schema['properties']['downstream_branch_basis']['required']) and
+            all(calls(branch_build,owner,'build') for owner in
+                ('source_forensic_units','professional_skill_graph','skill_conduction')) and
+            all(named_call(branch_functions.get(fn,[]),'_build') for fn in ('build','validate')) and
             'downstream_route_delivery_index' in dynamic_schema.get('required',[]) and
             {'downstream_condition_reviews','downstream_review_receipt'} <= set(state_schema.get('required',[])) and
             'downstream_review_changes' in transition_schema.get('required',[]) and
             calls(run_nodes,'_DOWNSTREAM_TRACE','ProviderTrace') and
             calls(list(ast.walk(methods['_dossier_prepare'])),'downstream_trace','activate') and
             calls(run_nodes,'downstream_trace','receipt') and calls(run_nodes,'_DOWNSTREAM_BASIS','build') and
-            calls(validator_nodes,'_DOWNSTREAM_TRACE','validate_receipt') and calls(validator_nodes,'_DOWNSTREAM_BASIS','validate') and
+            calls(branch_functions.get('validate',[]),'trace','validate_receipt') and calls(validator_nodes,'_DOWNSTREAM_BASIS','validate') and
             calls(build_nodes,'_DOWNSTREAM_ROUTES','bind') and calls(build_nodes,'_DOWNSTREAM_ROUTES','index') and
             calls(explore_nodes,'_DOWNSTREAM_ROUTES','calculate') and calls(explore_nodes,'_DOWNSTREAM_ROUTES','changes') and
             literal_fields(explore_nodes,{'downstream_condition_reviews','downstream_review_receipt','downstream_review_changes'})):

@@ -222,10 +222,35 @@ def _offense_elements(r):
           'unmapped_original_behavior_leads':e.get('unmapped_original_behavior_leads')})
     return out
 
+def _documentary_capsule(sources, value):
+    """Recover a documentary span only by replaying its original field."""
+    from machine_context_corpus import capsule
+    source = sources.get(value.get('doc_id'))
+    if not source or source.get('blocking_issues'):
+        return None
+    field = next((f for f in source['machine_fields'] if f['field_id'] == value.get('field_id')), None)
+    if not field:
+        return None
+    try:
+        current = capsule(source, field, value.get('start'), value.get('end'))
+    except ValueError:
+        return None
+    aliases = {'exact': 'exact_hit', 'section_role': 'section', 'page_numbers': 'original_page_numbers'}
+    required = ('doc_id','source_root','field_id','field_sha256','start','end','sha256','context_sha256',*aliases)
+    if any(k not in value for k in required):
+        return None
+    if any(_digest(v) != _digest(current[aliases.get(k,k)]) for k,v in value.items()
+           if k in aliases or k in current):
+        return None
+    if 'source_context' in value and _digest(value['source_context']) != _digest(current):
+        return None
+    return current
+
+
 def _machine_refs(corpus,origin_acts,row,conditions,support,counter):
     """Reference exact located spans, or disclose document-only references without invented coordinates."""
     sources={d['doc_id']:d for d in corpus.get('sources',[])}
-    refs=set();out={};visited=set()
+    refs=set();out={};visited=set();unresolved=[]
     def walk(value):
         if isinstance(value,(dict,list)):
             ident=id(value)
@@ -234,6 +259,16 @@ def _machine_refs(corpus,origin_acts,row,conditions,support,counter):
         if isinstance(value,list):
             for x in value:walk(x)
         elif isinstance(value,dict):
+            if ('source_context' in value and value.get('record_not_fact') is True
+                    or 'section_role' in value and 'field_id' in value and 'exact' in value):
+                # Do not descend into a rejected wrapper and accidentally
+                # register a valid nested hit under a stale outer reference.
+                if isinstance(value.get('doc_id'),str):refs.add(value['doc_id'])
+                verified = _documentary_capsule(sources, value)
+                if verified is None:
+                    unresolved.append(_digest(value))
+                    return
+                value = verified
             if value.get('context_sha256') and value.get('field_id') and value.get('doc_id') in sources:
                 key=value['context_sha256'];out[key]={k:value.get(k) for k in ('context_sha256','doc_id','source_root','source_field','field_id',
                    'start','end','utf8_byte_start','utf8_byte_end','exact_hit','original_page_numbers','section','speaker_role','evidence_function','full_context_ref')}
@@ -251,6 +286,7 @@ def _machine_refs(corpus,origin_acts,row,conditions,support,counter):
           'field_ids':[f['field_id'] for f in d['machine_fields']],
           'exact_locator_state':'EXACT_HIT_LOCATORS_AVAILABLE' if any(x['doc_id']==d['doc_id'] for x in out.values()) else 'DOCUMENT_LEVEL_ONLY_NO_EXACT_POSITION_ASSERTED'})
     return {'corpus_sha256':corpus.get('corpus_sha256'),'exact_context_hits':[out[k] for k in sorted(out)],
+      **({'unresolved_documentary_span_sha256':sorted(set(unresolved))} if unresolved else {}),
       'whole_source_refs':source_rows,'unresolved_source_refs':sorted(refs-{s['doc_id'] for s in sources.values()}-{s['source_root'] for s in sources.values()}),
       'source_position_state':'SOURCE_REFERENCES_ONLY_NOT_FACT_OR_ACTOR_PROOF' if source_rows else 'NO_LINKED_ORIGINAL_LOCATION_YET',
       'full_context_lookup':'claimant_terminal_delivery.machine_context_intake.sources[].machine_fields[].structure',

@@ -679,6 +679,7 @@ _ARCHIVE_INTAKE = _load('dossier_archive_review')
 _ARCHIVE_RESPONSIBILITY = _load('dossier_responsibility_review')
 _USER_DECISION = _load('user_decision_delivery')
 _MACHINE_CONTEXT = _load('machine_context_corpus')
+_SOURCE_FORENSICS = _load('source_forensic_units')
 _XIANTIAN = _load('xiantian_conductor')
 _DOWNSTREAM_TRACE = _load('downstream_provider_trace')
 _DOWNSTREAM_BASIS = _load('downstream_branch_basis')
@@ -1444,6 +1445,7 @@ def _scoped_input_without_unverified_carriers(original,documents,registry,full,p
     # registry, not as unverified claim/word occurrences inside the case.
     scope={'contract_id':'JWZ_MACHINE_VERIFIED_CALCULATION_SCOPE_V1','full_source_search_open':False,'whole_source_cover_verified':False,
         'calculation_scope_search_open':True,'full_machine_context_intake':full,'full_original_material_intake':registry,
+        'full_source_forensic_inventory':_SOURCE_FORENSICS.inventory(full),
         'original_supplied_input_preserved':deepcopy(original),'calculation_source_occurrences':mappings,
         'calculation_corpus_sha256':corpus['corpus_sha256'],'full_corpus_sha256':full['corpus_sha256'],
         'unavailable_or_unverified_sources':deepcopy(full['blocked_source_details']),
@@ -2459,13 +2461,16 @@ def validate_claimant_terminal_delivery(case:dict, result:dict, terminal:dict, *
     scope=result.get('machine_calculation_scope')
     if not _provisional and result.get('source_only_navigation'):
         expected=run_unified_case(case)
-        if expected!=result or terminal!=result.get('claimant_terminal_delivery') or result['origin_master_action_ledger']['actions'] or result['responsibility_ledger']:
+        if (not _XIANTIAN._exact_replay(expected,result)
+                or not _XIANTIAN._exact_replay(terminal,result.get('claimant_terminal_delivery'))
+                or result['origin_master_action_ledger']['actions'] or result['responsibility_ledger']):
             raise AssertionError('MACHINE_SCOPE_SOURCE_ONLY_NAVIGATION_CHANGED')
         return
     if not _provisional and (scope is not None or terminal.get('machine_calculation_scope') is not None):
         with _MACHINE_CONTEXT._RAW.extraction_epoch():
             registered=_candidate_machine_scope(case)
-            if registered[3] is None or registered[3]!=scope or terminal.get('machine_calculation_scope')!=scope:
+            if (registered[3] is None or not _XIANTIAN._exact_replay(registered[3],scope)
+                    or not _XIANTIAN._exact_replay(terminal.get('machine_calculation_scope'),scope)):
                 raise AssertionError('MACHINE_SCOPE_FULL_OR_CALCULATION_LOCK_CHANGED')
             scoped,_=_dossier_prepare(case,allow_blocked_delivery=True,_registered=registered)
             return _validate_claimant_terminal_delivery(scoped,result,terminal,_provisional=False)
@@ -2625,7 +2630,7 @@ def _validate_claimant_terminal_delivery(case:dict, result:dict, terminal:dict, 
         receipt=terminal.get('downstream_provider_trace')
         if not isinstance(receipt,dict) or receipt!=result.get('downstream_provider_trace'):
             raise AssertionError('DOWNSTREAM_RUNTIME_RECEIPT_MISSING_OR_CHANGED')
-        _DOWNSTREAM_TRACE.validate_receipt(receipt,m['corpus_sha256'],result=result,terminal=terminal)
+        # Basis validation replays provider receipts once and reuses only that pass.
         _DOWNSTREAM_BASIS.validate(result,terminal,receipt)
 
 
@@ -2686,6 +2691,7 @@ def validate_machine_context_blocked(original_case,result):
        or result.get('machine_context_intake')!=manifest or terminal.get('original_supplied_input_preserved')!=original_case
        or terminal.get('source_registry_and_known_gaps')!=registry
        or terminal.get('next_required_machine_inputs')!=manifest['blocked_source_details']
+       or not _XIANTIAN._exact_replay(terminal.get('source_forensic_inventory'),_SOURCE_FORENSICS.inventory(manifest))
        or terminal.get('keyword_calculation_open') is not False or terminal.get('dossier_or_purpose_projection_performed') is not False
        or terminal.get('decision_owner')!='USER' or terminal.get('selected_branch_id') is not None or terminal.get('user_judgment') is not None
        or set(result)!={'claimant_terminal_delivery','machine_context_intake','full_dossier_origin_coverage','keyword_calculation_blocked_due_to_source_coverage'}):
@@ -2728,6 +2734,7 @@ def _run_unified_case(case: dict) -> dict:
         corpus=dossier_manifest['machine_context_intake']
         if not corpus['search_open']:
             blocked={'contract_version':'JWZ_MACHINE_CONTEXT_BLOCKED_V1',
+               'source_forensic_inventory':_SOURCE_FORENSICS.inventory(corpus),
                'machine_context_intake':corpus,'source_registry_and_known_gaps':dossier_manifest['original_material_intake'],
                'original_supplied_input_preserved':original_supplied_case,
                'keyword_calculation_open':False,'dossier_or_purpose_projection_performed':False,
@@ -2755,6 +2762,7 @@ def _run_unified_case(case: dict) -> dict:
             result['machine_context_intake']=corpus
             result['full_dossier_origin_coverage']=dossier_manifest
             terminal={'contract_version':'JWZ_SOURCE_ONLY_CONDITIONAL_NAVIGATION_V1','machine_context_intake':corpus,
+               'source_forensic_inventory':_SOURCE_FORENSICS.inventory(corpus),
                'source_only_navigation':result['source_only_navigation'],'docket_navigation':_DOCKET_INTAKE.terminal_navigation(result['docket_procedure_intake'],result['docket_subject_review']),
                'dossier_archive_navigation':_ARCHIVE_INTAKE.terminal(result['dossier_archive_review']),
                'decision_owner':'USER','selected_branch_id':None,'user_judgment':None,

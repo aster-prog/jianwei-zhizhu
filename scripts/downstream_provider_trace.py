@@ -33,7 +33,7 @@ FUNCTIONS={
  "procedural_foundation_audit.py":("normalize_case_family","audit","_system_foundation","_actor_behavior_network","_remedies"),
  "court_foundation_engine.py":("run_unified_case","audit_court_foundation","audit_substantive_procedural_rights"),
  "foreign_litigation.py":("run_unified_case","analyze","normalize_interregional_input"),
- "responsibility_contract.py":("run_unified_case","build_contract"),
+ "responsibility_contract.py":("run_unified_case","build_contract","_foreign"),
  "procedure_rules.py":("run_case","compile_procedural_fits"),
  "context_engine.py":("run_unified_case","analyze_research_packet","build_fact_time_graph","build_event_evidence_index","_retrieval_evidence_ledger",
    "rank_comparable_cases","rank_causal_consistent_cases","mine_case_associations"),
@@ -118,19 +118,61 @@ MUTATIONS={
  ("role_sanction_feedback.py","attach"):{"result":[("role_sanction_feedback",),("strategy_six_questions","role_sanction_feedback")]},
 }
 WRAPPERS={(m,"run_unified_case") for m in FUNCTIONS if "run_unified_case" in FUNCTIONS[m]}|{("continuity_conductor.py","conduct"),("responsibility_contract.py","build_contract")}
+CONTROLLER="case-issue-engine"
 SKILLS={
+ CONTROLLER:["user_decision_delivery.py:build","xiantian_conductor.py:build"],
  "case-evidence-model":["choice_chain_core.py:_participant_root","choice_chain_core.py:_master_origin_ledger","fact_temporal_context.py:build"],
  "context-fidelity-engine":["context_engine.py:analyze_research_packet","context_engine.py:_retrieval_evidence_ledger"],
  "court-foundation-audit":["procedural_foundation_audit.py:audit","court_foundation_engine.py:audit_court_foundation"],
  "criminal-evidence-inference":["choice_chain_core.py:_objective_knowledge_conduction","authority_universe.py:_signed_norm_derivation"],
  "criminal-issue-engine":["authority_universe.py:attach","choice_chain_core.py:_criminal_charge_sentence_calibration"],
- "criminal-judgment-audit":["procedural_foundation_audit.py:audit","choice_chain_core.py:_pdf_ordered_derivation"],
- "criminal-multiagent-arbiter":["choice_chain_core.py:run_unified_case","continuity_conductor.py:conduct"],
- "interregional-litigation":["foreign_litigation.py:run_unified_case","foreign_litigation.py:analyze"],
+ "criminal-judgment-audit":["procedural_foundation_audit.py:audit","choice_chain_core.py:_pdf_ordered_derivation","context_engine.py:analyze_research_packet"],
+ "criminal-multiagent-arbiter":["choice_chain_core.py:_strategy","choice_chain_core.py:_responsibility_traction_network"],
+ "interregional-litigation":["responsibility_contract.py:_foreign","foreign_litigation.py:analyze"],
  "legal-knowledge-evidence":["authority_universe.py:attach","context_engine.py:_retrieval_evidence_ledger","authority_universe.py:_official_article_conduction"],
  "parallel-governance-linker":["governance_linker.py:build_parallel_review","role_duty_engine.py:audit","role_sanction_feedback.py:attach"],
  "precision-case-elements":["governance_linker.py:extract_precise_elements","governance_linker.py:_case_with_extracted_elements","choice_chain_core.py:_sequence","procedure_evidence_engine.py:audit"],
 }
+# The court layer contains the original research and governance controller.
+# Local aliases intentionally stay out of _PUBLIC_ROOTS: a wrapper around the
+# entire nested graph is not an extra specialist receipt.
+_ORIGINAL=("original_case_engine","original_case_engine")
+NESTED_RETURNS={
+ ("context_engine.py","_retrieval_evidence_ledger"):_ORIGINAL+("research","research_audit_adjudication"),
+ ("court_foundation_engine.py","audit_court_foundation"):("original_case_engine","independent_court_foundation_audit"),
+ ("governance_linker.py","build_parallel_review"):_ORIGINAL+("core",),
+ ("governance_linker.py","extract_precise_elements"):_ORIGINAL+("core","precision_elements"),
+ ("authority_universe.py","_signed_norm_derivation"):("legal_authority_universe","signed_origin_derivation"),
+ ("responsibility_contract.py","_foreign"):("foreign_litigation",),
+ ("foreign_litigation.py","analyze"):("foreign_litigation",),
+}
+# Capture the actual columns *at return*, before later providers enrich rows.
+# Partial projections may never stand in for a full branch output prefix.
+SKILL_COLUMNS={
+ ("choice_chain_core.py","_master_origin_ledger"):(("origin_master_action_ledger","actions"),
+   ("action_id","actor_ids","case_id","occurred_at","source_root","source_record_digest","evidence_refs","responsibility_exact_path_ids_by_domain")),
+ ("choice_chain_core.py","_sequence"):(("preissue_choice_conduction","nodes"),
+   ("source_human_action_id","source_record_digest","canonical_actor_id","occurred_at","case_id","source_root")),
+ ("procedure_evidence_engine.py","audit"):(("procedure_evidence_conduction","routes"),
+   ("action_id","actor_id","case_id","source_root","evidence_route_id","procedure","case_specific_burden_subject_pending")),
+ ("role_duty_engine.py","audit"):(("role_duty_obligation_audit","duty_ledger"),
+   ("operator_id","actor_id","actual_event_ids","duty_legal_status","duty_is_established")),
+ ("role_sanction_feedback.py","attach"):(("role_sanction_feedback","actions"),
+   ("action_id","case_id","source_root","occurred_at","exact_liability_paths_by_domain","sanction_review_ids","actual_operator_unknown_and_sanctions_not_attributed")),
+}
+def column_projection(key,rows):
+    path,fields=SKILL_COLUMNS[key]
+    selected=[{f:r[f] for f in fields if f in r} for r in rows]
+    return {"origin":"result","path":list(path),"columns":list(fields),**_summary(selected)}
+
+def _capabilities(calls):
+    mapped={}
+    for name,ids in SKILLS.items():
+        pids=[_identity(*x.split(":")) for x in ids]
+        mapped[name]={"registered_function_ids":pids,
+                      "actual_function_call_ids":[c["call_id"] for c in calls if c["provider_id"] in pids],
+                      "not_an_independent_ai_execution":True}
+    return mapped
 from canonical_json_stream import fingerprint as _canonical_fingerprint
 
 def _sha(b):return hashlib.sha256(b).hexdigest()
@@ -364,9 +406,23 @@ class ProviderTrace:
                         if k=="tier3_claimant_relief_and_structural_procedure" and isinstance(v,dict):
                             row["outputs"].extend(_row("terminal",(k,f),x,"RETURNED_FIELD") for f,x in sorted(v.items()))
                         else:row["outputs"].append(_row("terminal",(k,),v,"RETURNED_FIELD"))
+            elif key in NESTED_RETURNS and arg is not None:
+                row["outputs"].append(_row("result",NESTED_RETURNS[key],arg,"RETURNED_OBJECT"))
+            elif key==("governance_linker.py","_case_with_extracted_elements") and isinstance(arg,tuple) and arg[1] is not None:
+                row["outputs"].append(_row("result",_ORIGINAL+("core","precision_elements"),arg[1],"RETURNED_TUPLE_ITEM_1"))
+            elif key==("context_engine.py","analyze_research_packet") and isinstance(arg,dict):
+                # query_plan is an internal dataclass. Its representation is
+                # not a portable identity for the returned research packet.
+                for field in ("locked_goal","event_evidence_index","case_original_documents","reverse_decision_traces"):
+                    if field in arg:
+                        row["outputs"].append(_row("result",_ORIGINAL+("research",field),arg[field],"RETURNED_FIELD"))
             elif key in ALIASES and arg is not None:
                 origin,path=ALIASES[key];row["outputs"].append(_row(origin,path,arg,"RETURNED_OBJECT"))
             elif arg is not None:row["outputs"].append(_row("return_local",(),arg,"RETURNED_OBJECT_NO_FINAL_PATH_ASSERTED"))
+            if key in SKILL_COLUMNS and isinstance(arg,dict):
+                records=arg.get(SKILL_COLUMNS[key][0][-1])
+                if isinstance(records,list):
+                    row["skill_return_columns"]=column_projection(key,records)
             for (origin,path),before in mutation_before.items():
                 v=_get(frame.f_locals.get(origin),path)
                 if v is not _MISSING:
@@ -406,21 +462,25 @@ class ProviderTrace:
         if self.active:raise AssertionError("TRACE_UNBALANCED_PROVIDER_CALLS")
         called={x["provider_id"] for x in self.calls}
         not_invoked=sorted({_identity(*k) for k in self.fingerprints}-called)
-        skills={k:{"registered_function_ids":[_identity(*x.split(":")) for x in ids],
-                   "actual_function_call_ids":[r["call_id"] for r in self.calls if r["provider_id"] in {_identity(*x.split(":")) for x in ids}],
-                   "not_an_independent_ai_execution":True} for k,ids in SKILLS.items()}
+        skills=_capabilities(self.calls)
+        controller=skills.pop(CONTROLLER)
         ret={"contract_id":CONTRACT_ID,"corpus_sha256":self.corpus_sha256,"calls":self.calls,"not_invoked":not_invoked,
+             "controller_capability_mapping":{CONTROLLER:controller},
              "validation_recomputation_counts":dict(sorted(self.rechecks.items())),"expert_capability_mapping":skills,
              "machine_gate_opened_before_trace_activation":True,"dynamic_internal_calls_excluded_from_duplicate_capture":True,"no_raw_source_text_or_inferred_legal_fact_collected":True,
              "provider_receipt_does_not_prove_legal_conclusion":True,"decision_owner":"USER"}
         ret["receipt_sha256"]=_digest(ret);return ret
 
-def validate_receipt(receipt,corpus_sha256,result=None,terminal=None):
+def validate_receipt(receipt,corpus_sha256,result=None,terminal=None,*,final_output_hashes=None):
     if isinstance(corpus_sha256,dict):corpus_sha256=corpus_sha256["corpus_sha256"]
     if receipt["contract_id"]!=CONTRACT_ID or receipt["corpus_sha256"]!=corpus_sha256 or receipt["receipt_sha256"]!=_digest({k:v for k,v in receipt.items() if k!="receipt_sha256"}):
         raise AssertionError("DOWNSTREAM_TRACE_RECEIPT_OR_CORPUS_DRIFT")
     fingerprints={_identity(*k):v for k,v in _fingerprints().items()}
     calls=receipt["calls"];seen={};orders=set()
+    expected=_capabilities(calls)
+    controller=expected.pop(CONTROLLER)
+    if receipt.get("expert_capability_mapping")!=expected or receipt.get("controller_capability_mapping")!={CONTROLLER:controller}:
+        raise AssertionError("DOWNSTREAM_SKILL_MAPPING_DRIFT")
     for i,r in enumerate(calls,1):
         pid=r["provider_id"];cid=r["call_id"];ent=r["entry_order"];ext=r["exit_order"];parent=r["parent_call_id"]
         if pid not in fingerprints or any(r[k]!=v for k,v in fingerprints[pid].items()) or cid!="CALL-"+str(i) or ent>=ext or ent in orders or ext in orders:
@@ -471,4 +531,10 @@ def validate_receipt(receipt,corpus_sha256,result=None,terminal=None):
                           ("xiantian_conductor.py","build","terminal",("xiantian_dynamic_conduction",))]
         if not {(_identity(m,n),origin,path) for m,n,origin,path in required_outputs}<=exact:
             raise AssertionError("DOWNSTREAM_TRACE_MANDATORY_EXACT_OUTPUT_MISSING")
+        # Output only. Never trust cached hashes from a caller, even for the
+        # same object identity. Share this pass with the immediately following
+        # branch reconstruction, after all mandatory call checks succeeded.
+        if final_output_hashes is not None:
+            final_output_hashes.clear()
+            final_output_hashes.update(final_hashes)
     return out
