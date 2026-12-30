@@ -17,13 +17,33 @@
 
 Jianwei Zhizhu is a Python engine and a collection of agent skills for litigation analysis in China. It connects dated events with evidence, authority and responsibility so that a reader can trace a procedural argument back to its source.
 
-**v1.16.0** · 现在能逐项查看 12 个入口实际读到的结果。撤去同一来源的多份副本后，可追查哪些核对任务增加、取消或被替换。详见[技能与复核路径](SKILL_PATHS.md)、[送达样例](RECORD_REVIEW.md)和[更新记录](CHANGELOG.md)。
+**v1.19.0** 一份申请有三项请求，只收到一项答复，另外两项怎么办？现在可以逐项核对什么已经回应、什么还要追问，保留被拒绝和相互矛盾的答复。用[合成样例复算分支并演练部分答复](BRANCH_REVIEW.md)。
 
-Trace the records consumed by each specialist and see which checks change when an entire source group is withdrawn. See the [review paths and local export](SKILL_PATHS.md) and the [service record example](RECORD_REVIEW.md).
+```sh
+python scripts/live_engine.py --input examples/synthetic-receipt.json --full --review-branches --output review.json
+```
+
+Replay the branches behind each check. The [offline walkthrough](BRANCH_REVIEW.md) shows how a partial reply changes one item while the other requests stay open. No model weights or cloud account are required.
+
+主入口按需返回公开法名检索与匿名行为顺序图。三个服务默认关闭，可单独或组合调用。原有阅卷及收件记录回查原句。授权被否定、撤销或来源标识不符时，相关记录保留待核。其他有独立依据的批次继续核对。
+
+[当时处境与竞争解释](PERSPECTIVES.md)按人核查事前记录和相反证据。程序复核重新开启、任务等量替换及其影响分支可回查。逐项查看 12 个入口实际读到的结果。撤去同一来源的多份副本后，可追查哪些核对任务增加、取消或被替换。详见[技能与复核路径](SKILL_PATHS.md)、[送达样例](RECORD_REVIEW.md)和[更新记录](CHANGELOG.md)。
+
+[Check the information available to each actor](PERSPECTIVES.md). Trace the records consumed by each specialist and see which checks change when an entire source group is withdrawn. See the [review paths and local export](SKILL_PATHS.md) and the [service record example](RECORD_REVIEW.md).
+
+## 按需调用外部服务 / Optional services
+
+```sh
+python3 scripts/live_engine.py --input examples/synthetic-case.json --full --service lawbotter --service wjorg-legal --public-law 中华人民共和国民法典 --service vgraph --output result.json
+```
+
+服务参数独立于官方法源抓取开关。法律服务只接收内置公开法名及检索参数。VGraph 仅接收前 20 个行为的顺序编号，按 `full_zero_root_action_ids` 在本地对应，省略数量为 `ledger_count - shown`。仅在用户明确要求时选用，离线时省略全部服务参数。材料受阻或仅有条件导航时不发出请求。
+
+Inspect `claimant_terminal_delivery.external_service_results.services` for independent call status, trace, untrusted search text or PNG, and SHA-256. A failed call leaves local analysis intact. An effective date conflict requires official verification. A null conflict flag means fewer than two reported dates. External results never determine facts, legal status or responsibility.
 
 ## Python 引擎源码目录 / Python engine source tree
 
-v1.16.0 含 12 个技能入口，所有入口共用同一份原始行为账。 / All 12 skill entries share the original action ledger in v1.16.0.
+v1.19.0 含 12 个技能入口，所有入口共用同一份原始行为账。 / All 12 skill entries share the original action ledger in v1.19.0.
 
 | 路径 / Path | 用途 / Purpose |
 | --- | --- |

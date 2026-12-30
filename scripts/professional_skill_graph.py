@@ -157,23 +157,26 @@ def window(a, epoch, tasks, docs, indicator='professional_review_tasks'):
                        len(tasks), status='EXACT_CONDITIONAL', option_ids=tasks, sources=docs)
 
 
-def impact(a, epoch, state, rules, effects, docs, origins):
+def impact(a, epoch, state, rules, effects, docs, origins, perspective=None):
     """Hold non-proposition work fixed and withdraw the origin from every rule."""
     indicator = 'proposition_dependent_review_tasks'
-    before = window(a, epoch, dependent_tasks(state, rules), docs, indicator)
+    context = set((perspective or {}).get('task_ids', []))
+    before = window(a, epoch, dependent_tasks(state, rules) | context, docs, indicator)
     out = {}
     for group, effect in effects:
         after_state = effect['changed_action_states'].get(a['action_id'], state)
         after_rules = {k: effect['changed_rule_states'].get(k, {}).get('after', s)
                        for k, s in rules.items()}
-        after = window(a, epoch, dependent_tasks(after_state, after_rules),
+        revision = effect.get('changed_perspectives', {}).get(a['action_id'])
+        after_context = set(revision['task_ids']) if revision else context
+        after = window(a, epoch, dependent_tasks(after_state, after_rules) | after_context,
                        [d for d in docs if origins[d] != group], indicator)
         out[group] = compare_measurements(before, after, state, after_state)
     return out
 
 
 def action_review(a, raw, stage, epoch, docs, origins, micro, r, rules, effects, checks, requests,
-                  foreign, relation, previous):
+                  foreign, relation, previous, perspective=None):
     tasks = set()
     unknown_docs = sorted(set(a.get('evidence_refs') or []) - set(docs))
     conflicts = len(micro.get('conflict_paths') or [])
@@ -181,6 +184,7 @@ def action_review(a, raw, stage, epoch, docs, origins, micro, r, rules, effects,
     clocks = time_checks(a, raw, r)
     state = r.get('state', 'UNKNOWN')
     tasks.update(dependent_tasks(state, rules))
+    tasks.update((perspective or {}).get('task_ids', []))
     tasks.update('INTAKE.' + task for task in micro.get('review_tasks', []))
     if unknown_docs or not docs:
         tasks.add('INTAKE.CHECK_UNBOUND_SOURCES')
@@ -251,7 +255,7 @@ def action_review(a, raw, stage, epoch, docs, origins, micro, r, rules, effects,
         'answer_audit': qa, 'evidence_chronology': clocks,
         'inconsistencies': {'internal_origin': r.get('same_origin_conflicts', []),
                             'view_conflicts': conflicts, 'opposite_content': state == 'CONFLICT'},
-        'red_team': impact(a, epoch, state, rules, effects, docs, origins),
+        'red_team': impact(a, epoch, state, rules, effects, docs, origins, perspective),
         'deadline_basis': missing_clock,
         'foreign_law': {'case_review_triggered': foreign, 'applicable_law': None},
         'file_analysis': {'same_scope_docs': docs, 'views': len(micro.get('anchor_ids', []))},
@@ -286,7 +290,7 @@ def build(result, terminal, forensic):
                 rule_members[rid].add(x['action_id'])
                 rules[x['action_id']][rid] = rule['state']
     for group, event in review.get('origin_removal_effects', {}).items():
-        affected = set(event['changed_action_states'])
+        affected = set(event['changed_action_states']) | set(event.get('changed_perspectives', {}))
         for rid in event['changed_rule_states']:
             affected.update(rule_members[rid])
         for aid in sorted(affected):
@@ -322,11 +326,14 @@ def build(result, terminal, forensic):
             raise AssertionError('PROFESSIONAL_ACTION_SCOPE_DRIFT')
         docs = same_case_documents(a, sources)
         stage = STAGE.get(str(root.get('behavior_type', '')).strip().upper())
+        perspective = review.get('actor_perspectives', {}).get('by_action', {}).get(aid)
         row = action_review(a, root, stage, epoch, docs, origins, forensic['by_action'][aid],
                             review.get('by_action', {}).get(aid, {}), rules[aid], effects[aid],
                             law_checks(law[aid], cites.get('receipt_audits', [])), requests[aid],
                             (result.get('foreign_litigation') or {}).get('activated') is True,
-                            related.get(a['case_id'], {}), prev.get(aid))
+                            related.get(a['case_id'], {}), prev.get(aid), perspective)
+        if perspective:
+            row['actor_perspective'] = perspective
         row['checkpoint'] = source_checkpoint(a, epoch, docs, fields)
         out[aid] = row
     # Separate denominators. A missing source, an untyped action and a

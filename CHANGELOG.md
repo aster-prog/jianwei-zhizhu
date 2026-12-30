@@ -1,5 +1,33 @@
 # 更新记录 / Changelog
 
+## [v1.19.0] - 2026-12-30
+
+- 从主入口复算先天分支，核对原行为、来源、状态转移和逐项任务。分别列出条件变化、仅材料变化、已绑定未变化及未知分支。
+- 支持本地演练部分答复、拒绝与冲突，保留未回应事项。拒绝摘要不符、重复编号、同源自证、跨任务和时间倒置的回执。
+- 新增只读适配器检查，逐段复扫并回查父项。发现隔离标记、缺失或不一致的回执立即停止。无训练入口及权重。
+- Replay each branch and track partial, declined or conflicting synthetic replies outside the evidence ledger. Verify adapter receipts and their ancestors offline. See the [walkthrough](BRANCH_REVIEW.md).
+
+## [v1.18.0] - 2026-12-29
+
+- 接通法老在线、WJOrg 法规检索和 VGraph 匿名顺序图。逐项保留调用过程、返回内容、摘要与失败原因。断线限次重试，单项失败保留其余结果。
+- 法名带版本年份时列为待核候选，排除仅列修正案的相近标题。两个来源报告的施行日不一致时标明冲突。法源、案件事实及责任判断继续独立核验。
+- Add explicit public-title lookup and ordinal timeline calls to the main entry. Keep remote results separate from the original ledger and all legal findings.
+
+## [v1.17.1] - 2026-12-29
+
+- 阅卷、收件及授权范围回查引文前后的否定、待核、转述和撤销表述。单批引文存在冲突时，保留其他批次的独立依据。
+- 核对卷号、批次及材料编号边界。随引文提交的来源、摘要和字节位置须与原文对应。位置和摘要一致仍不证明来源真实或授权有效。
+- Check the source clause and supplied reference metadata before counting a record. Keep unrelated batches separate and leave disputed permissions unresolved.
+
+## [v1.17.0] - 2026-12-29
+
+保留原有按需调用、专题核查、维护规则和服务配置。修复事后收件误入事前记录、时间精度交叠和无效时区偏移。
+
+- 接通程序复核重开、角色窗口和分支响应。等量换项仍回传，未展开部分单列。 / Track reopened checks, actual task roles and branch changes even when counts match.
+- 语境、主观行为、反方复核和主控同步收到同源撤回后的任务变化，新增材料专属回查。 / Trace shared-source withdrawal to individual specialists while preserving action attribution.
+- 接入 Concordia 与 ACHIX，区分本人事前可见记录、其他人的记录与事后结果。详见[来源及使用](PERSPECTIVES.md)。 / Compare explanations against scoped pre-action records using vendored Concordia and ACHIX components.
+- 修复中文日期识别、同号歧义、引述、来源成文时间和全案信息误归个人。 / Guard civil dates, duplicate references, quotations and source time.
+
 ## [v1.16.0] - 2026-12-27
 
 - 接通主控和 11 个专科入口，核对实际调用、返回列、原件位置和角色任务。 / Trace all 12 entries to their actual return values, source locations and scoped checks.

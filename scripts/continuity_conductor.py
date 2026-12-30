@@ -108,6 +108,9 @@ def _project_case_links(family, actions, events, bodies=None):
     for member in matrix:
         current=str(member['case_id'])
         prior=str(member.get('parent_case_id') or '')
+        if any(r.get('link_kind')=='CIVIL_APPEAL_TARGET_REPORTED' and r.get('from_case_id')==prior
+               and r.get('to_case_id')==current and r.get('source_anchor') for r in family.get('proceeding_links',[])):
+            continue
         add(prior,current,'PARENT_OR_ORIGIN_LINK')
     for member in matrix:
         current=str(member['case_id'])
@@ -145,6 +148,16 @@ def _project_case_links(family, actions, events, bodies=None):
             if key in ('REVIEW_SET_ASIDE_PRIOR_COMPENSATION_DECISION','REQUEST_NONACCEPTANCE_REVIEW'):
                 if '不予受理' in anchor and '不予受理' in c and '决定书' in c:candidates.append(a)
                 elif '不予受理' not in anchor and '赔偿决定书' in c:candidates.append(a)
+            elif key in ('COMMITTEE_SUPERVISION_TARGET_REPORTED','CIVIL_APPEAL_TARGET_REPORTED'):
+                if not field and not (a.get('source_field')=='original_procedure_records' and str(a.get('record_id')).startswith('DOCUMENTARY-SOURCE:')):continue
+                body=''.join((field['exact_supplied_text'] if field else str(a.get('original_human_context') or '')).split())
+                normalized=body.replace('（','(').replace('）',')')
+                own=left.replace('（','(').replace('）',')')
+                doc_type='决定' if key=='COMMITTEE_SUPERVISION_TARGET_REPORTED' else ('判决' if '号民事判决' in anchor else '裁定')
+                heading='赔偿委员会(?:国家赔偿|赔偿)?' if doc_type=='决定' else '民事'
+                if (re.match(r'^(?:[0-9-]+)?[㐀-鿿]{2,45}人民法院'+heading+doc_type+'书'+re.escape(own)+r'(?!之[一二三四五六七八九十百千0-9])',normalized)
+                        and len(re.findall(doc_type+'如下[：:]',normalized))==1):
+                    candidates.append(a)
             elif key=='REMADE_DECISION_REPORTS_PRIOR_COMMITTEE_INSTRUCTION':
                 if '决定书' in c and '指令' in c and '撤销' in c:candidates.append(a)
             elif key=='PRESERVATION_PROCEEDING_EXPLICITLY_REFERENCED':

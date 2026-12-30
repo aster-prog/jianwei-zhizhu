@@ -58,6 +58,10 @@ def _restart_switches(model):
                 switches.append({prefix+d:(0,1)})
         if {"ROUND_CLOSED","REQUEST_OPEN"} <= ids:
             switches.append({prefix+"ROUND_CLOSED":(1,0),prefix+"REQUEST_OPEN":(0,1)})
+        if tag == "EVIDENCE_FEEDBACK" and "PROCEDURE_GATE_REVIEWED" in ids:
+            # A checked counter-record can re-open procedural review. This is
+            # the task bit only, never a change to an actual court decision.
+            switches.append({prefix+"PROCEDURE_GATE_REVIEWED":(1,0)})
     return switches
 
 
@@ -161,6 +165,58 @@ def _closed_walk_measurements(trail):
             raise AssertionError("XIANTIAN_BALANCE_CLOSED_METRIC_NOT_TELESCOPING")
         known.append({**_metric_ref(key), "closed_walk_net_delta": net})
     return known, unknown
+
+
+def branch_responses(explored, route_index):
+    """Join conditional changes back to the exact model and transition.
+
+    Material projections are shared by many branches. Keep their inverse
+    index once, and never sum role deltas over projections or branches.
+    """
+    traces = route_index["material_review"]["traces"]
+    by_model = defaultdict(lambda: defaultdict(set))
+    for row in route_index["rows"]:
+        for link in row.get("projected_condition", {}).get("links", []):
+            tid = link["trace_id"]
+            by_model[traces[tid]["model_id"]][tid].add(row["branch_id"])
+    results = {}
+    for m in explored:
+        mid = m["model_id"]
+        links = by_model[mid]
+        changed = defaultdict(list)
+        for tid in sorted(links):
+            trace = traces[tid]
+            for eid, delta_id in trace["transition_delta_ids"].items():
+                if trace["role_deltas"][delta_id]:
+                    changed[eid].append(tid)
+        classes = {r["transition_id"]: r for r in m["dynamic_balance_detection"]["transition_classifications"]}
+        response = {}
+        for edge in m["transitions"]:
+            eid = edge["transition_id"]
+            local = classes[eid]
+            direct = sorted(d["branch_id"] for d in edge["downstream_review_changes"]
+                            if d["conditional_effect_changed"])
+            projected = changed.get(eid, [])
+            if not direct and not projected:
+                continue
+            affected = set(direct)
+            for tid in projected:
+                affected.update(links[tid])
+            response[eid] = {
+                "direct_branch_ids": direct,
+                "projected_trace_ids": projected,
+                "distinct_affected_branch_count": len(affected),
+                "reopens_conditional_review": local["conditional_restart_or_reopen_transition"],
+                "all_role_counts_unchanged": (
+                    None if local["local_metric_classification"] == "UNKNOWN_OR_PARTIAL_LOCAL_METRIC_CHANGE"
+                    else not (local["positive_metric_keys"] or local["negative_metric_keys"])),
+            }
+        results[mid] = {
+            "projected_branches_by_trace": {tid: sorted(bids) for tid, bids in sorted(links.items())},
+            "branch_response_by_transition": response,
+            "observed_conditional_changes_only_not_independent_weights": True,
+        }
+    return results
 
 
 def analyze(model, states, edges, frontier, cycles):
@@ -341,6 +397,10 @@ def analyze(model, states, edges, frontier, cycles):
     expected_ids={c["transition_id"] for c in cycles}
     if cyclic_ids!=expected_ids:
         raise AssertionError("XIANTIAN_BALANCE_SCC_AND_RECORDED_CYCLE_INVENTORY_DRIFT")
+    pending_restarts = [
+        i for i, f in enumerate(frontier)
+        if "from_state_id" in f and f.get("option_id") in
+        state_class_map[f["from_state_id"]]["conditional_restart_or_reopen_option_ids"]]
     # Initial prefixes not generated yet do not block a *local* closure
     # supported by actual complete outgoing edges, but do block scope coverage.
     pending=bool(frontier or any(r["unaccounted_option_ids"] or r["unsupported_provider_names"] for r in state_classes))
@@ -379,6 +439,7 @@ def analyze(model, states, edges, frontier, cycles):
                 "conditional_restart_or_reopen_state_ids":[r["state_id"] for r in state_classes if r["conditional_restart_or_reopen_option_ids"]],
                 "conditional_restart_or_reopen_transition_ids":[r["transition_id"] for r in transition_classes if r["conditional_restart_or_reopen_transition"]],
                 "conditional_restart_or_reopen_transition_count":sum(r["conditional_restart_or_reopen_transition"] for r in transition_classes),
+                "conditional_restart_or_reopen_frontier_refs":pending_restarts,
                 "active_state_count":sum(bool(r["option_ids"]) for r in state_classes),
                 "no_computed_option_state_count":sum(not r["option_ids"] and
                     not r["unsupported_provider_names"] and not r["outgoing_frontier_refs"] and

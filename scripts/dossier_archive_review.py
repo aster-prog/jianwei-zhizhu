@@ -1,4 +1,3 @@
-import hashlib
 import json
 import re
 from collections import defaultdict
@@ -16,7 +15,15 @@ METHODS={'PARTY_SERVICE_RECEIPT':('送达','签收'),'PARTY_SUBMISSION':('提交
 VIEW_METHODS=set(METHODS)-{'PARTY_SERVICE_RECEIPT','PARTY_SUBMISSION'}
 VOLUME={'MAIN':('正卷','诉讼卷正本'),'SUPPLEMENT':('副卷',),'OTHER':('其他卷','另卷'),'UNKNOWN':()}
 AFFIRM=('授权','同意','准许','允许','许可','批准')
-NEGATIVE=('未授权','不授权','未同意','不同意','未准许','不准许','不允许','未许可','不许可','未批准','不批准','拒绝阅卷')
+PENDING=re.compile(
+    r'否认|转述|据称|假设|如果|是否|能否|尚待|待核|待审|待批|不明|不详|不确定|未明确|存疑|'
+    r'未获|未经|尚未|未能|未予|不予|拒绝|并非|没有|不属于|不在授权范围|无证据|'
+    r'(?:未|无|不|未曾|不曾|未取得|未得到|未实际|未被|申请|拟)(?:依法|正式|明确|书面|有效|实际|获得|予以|已)?'
+    r'(?:授权|同意|准许|允许|许可|批准|阅卷|查阅|复制|复印|送达|签收|提交|递交|收到|全部|全卷)|'
+    r'撤销|撤回|作废|失效|过期|待确认|未确认|无法确认|不能确认|未生效|未核实')
+REVOCATION=re.compile(r'[,，]\s*(?:但|而)?(?:随后|之后|现已|后|现)?(?:该|本次|上述|此|原)?(?:授权|许可|批准|决定)?(?:后来|已经|依法|予以|到期|已|被|现|后|\s){0,8}(?:撤销|撤回|失效|作废|过期|尚待核实|待核实)')
+CLAUSE_BREAK='，,。！？；;?!\n\r'
+CLAUSE_END=re.compile('['+CLAUSE_BREAK+']')
 COMPLETE=('全部正卷','全部授权范围','全部授权卷宗','全部正卷材料','全正卷','授权范围内全部','全卷查阅')
 TRIGGERS={
  'CASE_ACCEPTED':('已立案','受理案件','已受理'),'SERVICE':('已送达','签收','送达记录'),
@@ -68,7 +75,10 @@ def anchor(docs,cid,a,cues=(),token=()):
     did=str(a.get('doc_id') or '');d=docs.get(did); p=a.get('start');q=a.get('end');t=a.get('exact')
     if not d or owned(d)!=cid or not thick(d) or type(p)!=int or type(q)!=int or not isinstance(t,str) or not t.strip() or not(0<=p<q<=len(d['body'])) or d['body'][p:q]!=t:return None
     if (cues and not contains(t,cues)) or any(not x or str(x) not in t for x in token):return None
-    return {'doc_id':did,'start':p,'end':q,'exact':t,'source_root':str(d.get('source_root') or did),'text_sha256':hashlib.sha256(d['body'].encode()).hexdigest(),'source_span_matched':True,'source_authenticity_independently_verified':False,'context_source':document_context(d,p,q)}
+    ctx=document_context(d,p,q)
+    if not ctx or a.get('text_sha256',ctx['field_sha256'])!=ctx['field_sha256'] or a.get('quote',t)!=t:return None
+    if any(k in a and a[k]!=ctx[k] for k in ('source_root','field_id','field_sha256','sha256','context_sha256','exact_hit','utf8_byte_start','utf8_byte_end','original_page_numbers')):return None
+    return {'doc_id':did,'start':p,'end':q,'exact':t,'source_root':ctx['source_root'],'text_sha256':ctx['field_sha256'],'source_span_matched':True,'source_authenticity_independently_verified':False,'context_source':ctx}
 def iso(v):
     try:return date.fromisoformat(v).isoformat()
     except (TypeError,ValueError):return None
@@ -77,8 +87,17 @@ def anchored_date(docs,cid,r,key):
     return (v,a) if a else (None,None)
 def direct_source_role(a):
     return bool(a and (a.get('context_source') or {}).get('section') not in ('quoted','mixed','claims','defense','attachment','transcript','table_cell'))
-def positive_authorization(a):
-    return direct_source_role(a) and not contains(a['exact'],NEGATIVE)
+def affirmative_record(docs,a,identifiers=()):
+    if not a:return False
+    body=docs[a['doc_id']]['body'];p,q=a['start'],a['end']
+    for value in identifiers:
+        if value.isascii() and not any(m.end()<=q for m in re.compile(r'(?<![A-Za-z0-9_-])'+re.escape(value)+r'(?![A-Za-z0-9_-])').finditer(body,p,q+1)):
+            return False
+    left=max(body.rfind(ch,0,p) for ch in CLAUSE_BREAK)+1
+    end=CLAUSE_END.search(body,q)
+    right=end.start() if end else len(body)
+    clause=re.sub(r'\s+','',body[left:right])
+    return not PENDING.search(clause) and not REVOCATION.match(body,right) and body[right:right+1] not in ('？','?') and not clause.endswith(('？','?'))
 def document_complete(d,n):
     return d and thick(d) and d.get('body_complete') is True and type(d.get('page_count'))==int and d['page_count']==n and d.get('read_page_count')==n
 def rangespan(r):
@@ -109,7 +128,9 @@ def review(case,documents,docket):
         tokens=tuple(map(str,ids))+(vol,bat) if m in VIEW_METHODS else tuple(map(str,ids))
         a=anchor(docs,c,r.get('source_anchor'),METHODS[m],tokens)
         auth=anchor(docs,c,r.get('authorization_anchor'),AFFIRM,(vol,)) if m in VIEW_METHODS and vol else None
-        if not a or (m in VIEW_METHODS and not direct_source_role(a)) or contains(a['exact'],('未送达','未签收','未提交','未阅卷','未查阅','未复制','拒绝签收')) or (m in VIEW_METHODS and (not positive_authorization(auth) or kind not in VOLUME or not VOLUME[kind] or not contains(auth['exact'],VOLUME[kind]) or not contains(a['exact'],VOLUME[kind]))):
+        if not affirmative_record(docs,a,tokens) or (m in VIEW_METHODS and (
+                not direct_source_role(a) or not direct_source_role(auth) or not affirmative_record(docs,auth,(vol,))
+                or not VOLUME.get(kind) or not contains(auth['exact'],VOLUME[kind]) or not contains(a['exact'],VOLUME[kind]))):
             rejected.append({'record_id':rid,'reason':'SOURCE_ACQUISITION_OR_AUTHORIZATION_PENDING','reported_source_anchor':a,'reported_authorization_anchor':auth});continue
         item={'record_id':rid,'method':m,'case_id':c,'document_ids':sorted(set(map(str,ids))),'source_anchor':a,'authorization_anchor':auth,'volume_id':vol,'volume_kind':kind,'batch_id':bat,'inventory_id':r.get('inventory_id'),'scope_kind':r.get('scope_kind'),'status':'SOURCE_ANCHORED_REPORTED_ACQUISITION_NOT_AUTHENTICATED'}
         claims[c].append(item)
@@ -211,7 +232,7 @@ def volume_review(c,v,k,batches,inv,docs):
     s=anchor(docs,c,r.get('scope_anchor'),COMPLETE,(v,))
     out['source_anchors'].extend(a for a in (d,s) if a)
     if not direct_source_role(d):d=None
-    if not direct_source_role(s):s=None
+    if not direct_source_role(s) or not affirmative_record(docs,s,(v,)):s=None
     if s and (contains(s['exact'],('未','不完整','部分','不予')) or not contains(s['exact'],VOLUME[k])):s=None
     if not d:out['issues'].append('DIRECTORY_SOURCE_ANCHOR_PENDING')
     if not s:out['issues'].append('COMPLETE_AUTHORIZED_SCOPE_SOURCE_PENDING')

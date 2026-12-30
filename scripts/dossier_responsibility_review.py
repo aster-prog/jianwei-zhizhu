@@ -4,7 +4,7 @@ from copy import deepcopy
 from datetime import date
 import re
 
-from dossier_archive_review import anchor, contains, norm, owned, rows, RULES, REGISTRY
+from dossier_archive_review import anchor, affirmative_record, direct_source_role, contains, norm, owned, rows, RULES, REGISTRY
 
 DOMAINS=('PERSONAL_CRIMINAL','UNIT_CIVIL','ORGANIZATIONAL')
 GAPS={'LISTED_NOT_PROVIDED_IN_AUTHORIZED_SCOPE','NOT_SEEN_IN_SUPPLIED_AUTHORIZED_SCOPE',
@@ -50,6 +50,8 @@ def _complete_body(d):
 def _review_source(docs,c,r,k,tokens):
     a=anchor(docs,c,r.get('source_anchor'),CUES[k])
     if not a or contains(a['exact'],UNCERTAIN) or not all(_token(a['exact'],t) for t in tokens):
+        return None
+    if k=='AUTH_SCOPE' and (not direct_source_role(a) or not affirmative_record(docs,a)):
         return None
     # Reject negation of the particular asserted observation, not a lawful alternative's proper negative phrase.
     if k in {'DUTY','PRIOR_KNOWLEDGE','AVAILABLE_CHOICE','ACTUAL_SELECTION','DIRECTIONAL_EFFECT','AUTH_SCOPE'}:

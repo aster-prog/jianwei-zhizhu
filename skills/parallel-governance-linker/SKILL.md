@@ -4,7 +4,7 @@ description: Link official positions, unit conduct, civil agency, criminal parti
 ---
 # Internal institutional-attribution provider
 
-**唯一公开入口**：`python scripts/live_engine.py --input case.json --full`。
+**全案唯一公开入口**：`python scripts/live_engine.py --input case.json --full`。仅在实际行为涉及组织职责、治理责任或监督权限时启用本提供者。
 `scripts/governance_linker.py` 是内部提供者；`scripts/responsibility_contract.py` 只负责同一事实总账派生的责任合同，不是独立总控制器，不得绕过权利、人、实际选择与原始行为总账自行启动分析。
 
 Use the ONE canonical rights-person-choice-action network shared with civil, criminal and organizational analysis. Trace each person's role, statutory duty, tenure, agency authorization, actual conduct, institution, instructions, prior knowledge, performance, payment and ratification by original action IDs. Do not derive the human action from a court's procedural label. Multiple persons in the same act retain distinct responsibilities; shared identity, source or case number alone does not prove coordination or guilt.

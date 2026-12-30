@@ -1,0 +1,84 @@
+{
+  "sources": {
+    "achix": {
+      "repository": "vasquezbrandon205/achix",
+      "commit": "f64d4d4a3081237fb8d5fe816554da68c6a12217",
+      "license": "Apache-2.0",
+      "copyright": "Copyright 2026 Brandon Manuel Vasquez",
+      "files": {
+        "scripts/achix/evidence.py": {
+          "path": "achix/evidence.py",
+          "url": "https://github.com/vasquezbrandon205/achix/blob/f64d4d4a3081237fb8d5fe816554da68c6a12217/achix/evidence.py",
+          "git_blob": "e6e380c1cf54fc4f4d7d2c25aa9ef481e3b834c5",
+          "sha256": "73b51512452f51294dc68dcb199e3f8e1e388f9c2fb3fbf1b437c1cbe0fd9dc5",
+          "mode": "verbatim"
+        },
+        "scripts/achix/hypotheses.py": {
+          "path": "achix/hypotheses.py",
+          "url": "https://github.com/vasquezbrandon205/achix/blob/f64d4d4a3081237fb8d5fe816554da68c6a12217/achix/hypotheses.py",
+          "git_blob": "3afa83cf93fcf898c149a1a95efd9f7b5812ac0a",
+          "sha256": "bfc1f627172739809b3070f6672fe5ed8adf95ed2021f2575e0d90e655f37aab",
+          "mode": "verbatim"
+        },
+        "scripts/achix/matrix.py": {
+          "path": "achix/matrix.py",
+          "url": "https://github.com/vasquezbrandon205/achix/blob/f64d4d4a3081237fb8d5fe816554da68c6a12217/achix/matrix.py",
+          "git_blob": "f270c3d2683bd62a3fdbd3203d97bcc8a1cfe252",
+          "sha256": "a24109abd54acc26ce6ddaa411c051897737ebdb0591e35ac93f8319a8ee11a4",
+          "mode": "verbatim"
+        },
+        "scripts/achix/diagnosticity.py": {
+          "path": "achix/diagnosticity.py",
+          "url": "https://github.com/vasquezbrandon205/achix/blob/f64d4d4a3081237fb8d5fe816554da68c6a12217/achix/diagnosticity.py",
+          "git_blob": "51b6a65fd102bac0f9691997b306b34b508748a4",
+          "sha256": "80755660b807facbce2b085f2fe31967de841d2b3df051c0ca6782195f6a0c3f",
+          "mode": "verbatim"
+        },
+        "third_party/achix-LICENSE.txt": {
+          "path": "LICENSE",
+          "url": "https://github.com/vasquezbrandon205/achix/blob/f64d4d4a3081237fb8d5fe816554da68c6a12217/LICENSE",
+          "git_blob": "a7595c95064bbb1626ed7aaf00a0eb09642e084f",
+          "sha256": "4d272afe4ddfa5f6374e782c566b89b6b3528c1cead35ee13adb84378dac6dbc",
+          "mode": "verbatim"
+        }
+      }
+    },
+    "concordia": {
+      "repository": "google-deepmind/concordia",
+      "commit": "82d836e172374eaefbfc5d0e52baae0bd2134dca",
+      "license": "Apache-2.0",
+      "copyright": "Copyright 2023 DeepMind Technologies Limited.",
+      "files": {
+        "scripts/concordia_document.py": {
+          "path": "concordia/document/document.py",
+          "url": "https://github.com/google-deepmind/concordia/blob/82d836e172374eaefbfc5d0e52baae0bd2134dca/concordia/document/document.py",
+          "git_blob": "0666e5d15a4b2d1b7f27a083d3dd0eb7330e7af7",
+          "sha256": "d646871b4129dec63ab6839fc6a304d1bd00b021e4e44c892b95231be00544a8",
+          "mode": "verbatim"
+        },
+        "scripts/concordia_questions.py": {
+          "path": "concordia/components/agent/question_of_recent_memories.py",
+          "url": "https://github.com/google-deepmind/concordia/blob/82d836e172374eaefbfc5d0e52baae0bd2134dca/concordia/components/agent/question_of_recent_memories.py",
+          "git_blob": "1b1b6217c69816b80c3ea80b5d1ad223982fdf55",
+          "sha256": "749d44baa9accf6d74d7a394a2c3c08c35885c1270d97abecb5c86947ea628d2",
+          "mode": "excerpt",
+          "change": "Kept lines 1-14 and 32-49 verbatim. Added modification notice. All other code, imports and model calls omitted.",
+          "excerpt_sha256": "296cdc4a80ad206d15b4ba4f239baf0391c93ce78fa24685651d24cb3251b143"
+        },
+        "third_party/concordia-LICENSE.txt": {
+          "path": "LICENSE",
+          "url": "https://github.com/google-deepmind/concordia/blob/82d836e172374eaefbfc5d0e52baae0bd2134dca/LICENSE",
+          "git_blob": "6b0b1270ff0ca8f03867efcd09ba6ddb6392b1e1",
+          "sha256": "8c6db340475136df3c1201d458fa5755698eace76e510471ecc9d857d6083dac",
+          "mode": "verbatim"
+        }
+      }
+    }
+  },
+  "local_only": {
+    "scripts/achix/__init__.py": {
+      "sha256": "ae5a95624f1d4f64f97038272a806c704ac733e444da76a7f21667ae50f6d004",
+      "purpose": "Local package marker. Upstream ACHIX initializer imports optional, unused modules and is omitted."
+    }
+  }
+}

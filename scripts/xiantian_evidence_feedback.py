@@ -37,6 +37,10 @@ _WITHDRAWAL_DECLARATION=re.compile(r'(?:人民法院|法院|本院|审判机关)
 _REPORT_QUALIFIERS=r'涉嫌|疑似|据称|据悉|他人称|转述|引述|传闻|听说|声称|假设|如果|可能|否认|未曾|并非'
 
 
+def _qualified_statement(text):
+    return bool(re.search(_REPORT_QUALIFIERS+r'|不实|不属实|是否|若|拟|待核|存疑|未核实|属实与否|未获证实|无法|不能|未能|不足以|无证据|没有证据|未有证据|缺乏证据|无从证实|未能证实|未见证据|没有依据|并无依据|没有材料证明|未予确认|不予采信|尚无|未经证实|[“”「」『』‘’"？?]', text))
+
+
 def _kind(text):
     if not isinstance(text,str) or re.search(_REPORT_QUALIFIERS,text):return None
     if _SERVICE_DECLARATION.fullmatch(text):return 'SERVICE_RECEIPT_REQUEST'
@@ -92,18 +96,26 @@ def _review_source(source, action, actor_local, other_actor_locals, kind):
                 phrase=sentence.group(); span=_anchor(source,f,at+sentence.start(),at+sentence.end(),offsets)
                 # One local date, one actor, and an unqualified statement.
                 # A quotation can start in an earlier sentence or paragraph.
-                dates=set(re.findall(r'\d{4}-\d{2}-\d{2}',phrase))
+                # The original date token can be either ISO or Chinese, as
+                # for a receipt. Only normalize the parsed header, never the
+                # original sentence, byte offsets or the event being tested.
+                parsed=review.record_sentence(phrase.strip())
                 eligible=(span['section'] in {'procedure','evidence','facts','result'} and
-                          dates=={day} and re.search(r'(?<!\d)'+re.escape(day)+r'(?!\d)',phrase) and
+                          parsed and review._day(parsed['day'])==day and parsed['actor']==actor_local and
+                          not re.search(r'\d{4}(?:-\d{2}-\d{2}|年\d{1,2}月\d{1,2}日)',parsed['content']) and
                           _local_token(phrase,actor_local) and not any(_local_token(phrase,other) for other in other_actor_locals))
                 unqualified=(eligible and not _inside_quote(body,at+sentence.start()) and
-                             not re.search(_REPORT_QUALIFIERS+r'|不实|不属实|是否|若|拟|待核|存疑|未核实|属实与否|未获证实|无法|不能|未能|不足以|无证据|未予确认|不予采信|尚无|未经证实|[“”「」『』‘’"？?]',phrase))
+                             not _qualified_statement(phrase))
                 # The act must be attributed to this ID, never a suffix of
                 # someone else's unquoted hearsay or a proposition in a question.
-                parsed=review.record_sentence(phrase.strip())
-                unqualified=bool(unqualified and parsed and parsed['actor']==actor_local)
                 content=parsed['content'].rstrip('。；') if unqualified else ''
                 support=bool(unqualified and description==content)
+                if kind=='CONTEXT_RECORD' and eligible and not support and not _inside_quote(body,at+sentence.start()):
+                    # Different same-speaker material is a question for a human,
+                    # never a machine-assigned denial of an untyped proposition.
+                    matched=True
+                    rows.append({'status':'REVIEW_OTHER_STATEMENT','source_anchor':span,
+                                 'same_action_scope_actor_date':False})
                 if kind=='SERVICE_RECEIPT_REQUEST':
                     response=_service_response(content,description) if unqualified else None
                     contrary=response=='DENIED_SUBMISSION'
@@ -111,9 +123,11 @@ def _review_source(source, action, actor_local, other_actor_locals, kind):
                         matched=True
                         rows.append({'status':'RECEIPT_REPORT_NOT_REFUTATION_OF_SUBMISSION',
                                      'source_anchor':span,'same_action_scope_actor_date':False})
-                else:
+                elif kind=='NONATTENDANCE_WITHDRAWAL_RECORD':
                     contrary=bool(unqualified and re.fullmatch(r'原告(?:已经|已|实际)到庭|(?:法院|本院)?(?:未按撤诉处理|未作出(?:按)?撤诉处理)',content)
                                   and not re.search('并未|不曾|并无|不认可|没有证据',phrase))
+                else:
+                    contrary=False
                 for status,yes in [('EXACT_CONTENT_SUPPORT_RECORDED_NOT_FACT',support),('EXACT_COUNTERCONTENT_RECORDED_NOT_FACT',contrary)]:
                     if yes:
                         matched=True;rows.append({'status':status,'source_anchor':span,'same_action_scope_actor_date':True})

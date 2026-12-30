@@ -37,6 +37,9 @@ def timeline(result, terminal, basis):
                      'evidence_handles': forensic['anchor_ids'], 'missing': ops['evidence_plan']['missing_ids'],
                      'authority': ops['china_law'], 'role_bindings': a.get('capacity_relations', {}),
                      'review_tasks': item['task_window']['option_ids'],
+                     'actor_perspective': item.get('actor_perspective'),
+                     'withdrawal_review': {key: change['perspective_after'] for key, change
+                          in observed.get('origin_removal_feedback', {}).items() if 'perspective_after' in change},
                      'unassigned': observed['unbound_professional_options'],
                      'next_stage_inferred': False})
     return sorted(rows, key=lambda r: (str(r['case']),graph.day(r['event']) or datetime.max.date(),r['action']))
@@ -63,6 +66,63 @@ def identity_review(rows, participants):
             'identity_inferred': False}
 
 
+def _render_perspective(row, text):
+    view = row.get('actor_perspective')
+    if not view:
+        return ''
+    labels = {'DIFFERENTIATING_RECORDS':'有记录可区分所列解释',
+              'NO_ADMISSIBLE_PRIOR_CONTEXT':'缺少可用的事前记录',
+              'AWAITING_ALTERNATIVES':'尚需提出可检验的不同解释',
+              'NOT_DISTINGUISHED':'现有记录不足以区分解释',
+              'TARGET_UNRESOLVED':'目标行为的原始记载仍待核对'}
+    def status(v):
+        return labels.get(v['status'], '需复核原始记录')
+    reasons = {'DIFFERENT_OR_UNBOUND_ACTOR':'他人记录或行动人不明',
+               'NOT_STRICTLY_PRIOR':'日期顺序不足以认定在先',
+               'INCOMPLETE_CLOCKS':'行为或成文时间不全',
+               'NO_DECLARED_KNOWLEDGE_LINK':'没有该人接触材料的记录指向',
+               'NO_UNIQUE_SAME_CASE_RECORD':'本案记录未唯一匹配',
+               'SOURCE_DATE_UNRESOLVED_OR_LATE':'来源形成时间待核或过晚',
+               'DUPLICATE_SOURCE_PASSAGE':'同一原文被多个记录编号重复使用',
+               'FORMATION_TIME_OUTSIDE_PRIOR_WINDOW':'原件成文时间与事前范围不符',
+               'CONFLICT':'原件记载冲突', 'COUNTER_ONLY':'只见相反记录',
+               'REVIEW_OTHER_STATEMENT':'同人同日存在不同表述'}
+    parts = ['<section><h3>当时处境与可能解释</h3><p>'+status(view)+'。'
+             '以下仅比较记录与假设，实际知情、受益及动机均待核。</p>']
+    if view.get('benefit_flow_lead'):
+        parts.append('<p>利益流向待查　'+text(view['benefit_flow_lead'])+'</p>')
+    if view.get('signature_inquiry_indices'):
+        parts.append('<p>回查本人签署、授权范围及通知原件。</p>')
+    if view.get('formation_pending_record_ids'):
+        parts.append('<p>仅按报告的行为日列入条件分析，形成日期待核　'+
+                     text(view['formation_pending_record_ids'])+'</p>')
+    for rid, statement in view['visible_statements'].items():
+        record = view['prior_records'][rid]
+        sources = ['{}　页码 {}　字符范围 [{}, {})'.format(x['doc_id'],
+                  x.get('original_page_numbers') or '待核', x['start'], x['end']) for x in record['anchors']]
+        parts.append('<p><b>'+text(record['occurred_at'])+'　'+text(rid)+'</b>　'+text(statement)+
+                     '<br><small>'+text(sources)+'</small></p>')
+    if view['excluded_records']:
+        parts.append('<details><summary>未纳入当时视角的记录</summary><ul>')
+        for rid, issues in view['excluded_records'].items():
+            parts.append('<li>'+text(rid)+'　'+text([reasons[i] for i in issues if i in reasons] or
+                                                ['缺少同范围原始记载'])+'</li>')
+        parts.append('</ul></details>')
+    signs = {'+':'与解释相容', '-':'与解释冲突', '?':'无法区分或仅相关'}
+    explanations = {'RELATED_ONLY_NOT_SUPPORT':'原审查分支只标记为相关材料',
+                    'BOTH_LISTS_REVIEW_REQUIRED':'记录同时出现在两侧，需要核对',
+                    'COUNTEREVIDENCE_OR_CONFLICT_TO_CHECK':'核对原分支所列的反向材料或矛盾'}
+    for h in view['proposed_hypotheses']:
+        parts.append('<p><b>待检验</b>　'+text(h['statement'])+'</p><ul>')
+        for rid, cell in h['predictions'].items():
+            if rid in view['visible_record_ids'] and view['target_record'] == 'SUPPORT_ONLY':
+                parts.append('<li>'+text(rid)+' · '+signs[cell['relation']]+'　'+text(explanations.get(cell['reason'], cell['reason']))+'</li>')
+        parts.append('</ul>')
+    for group, change in row.get('withdrawal_review', {}).items():
+        parts.append('<p>假设撤回同源组 '+text(group)+'，'+status(change)+'。</p>')
+    return ''.join(parts)+'</section>'
+
+
 def report_html(packet):
     def text(x):
         if x is None or x == '' or x == []:
@@ -74,6 +134,7 @@ def report_html(packet):
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <title>案卷复核</title><style>
 body{font:16px/1.65 system-ui;color:#192f34;max-width:72rem;margin:3rem auto;padding:0 3%}
+section{background:#f3f6fa;border-radius:.4rem;padding:1px 1rem;margin:1rem 0}section p{margin:.6rem 0}h3{color:#23455c}
 article{border-left:3px solid #14786a;margin-left:1rem;padding:0 1.5rem 1rem;overflow-wrap:anywhere}
 h1,h2{letter-spacing:.035em}small{color:#475c61}summary{cursor:pointer;color:#11645a}
 li{overflow-wrap:anywhere}blockquote{white-space:pre-wrap;margin:0;padding:1rem;background:#f1f5f5}
@@ -91,6 +152,7 @@ li{overflow-wrap:anywhere}blockquote{white-space:pre-wrap;margin:0;padding:1rem;
                      text(names.get(row['record']))+'<br><small>材料形成日期　'+
                      text(row['created'])+'　来源　'+text(row['original_source_ids'])+'</small>'+
                      '<blockquote>'+text(row['statement'])+'</blockquote>')
+        parts.append(_render_perspective(row, text))
         if row['missing']:
             parts.append('<p>待核来源　'+text(row['missing'])+'</p>')
         parts.append('<details><summary>复核任务与原文定位</summary><ul>')

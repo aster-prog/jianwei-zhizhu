@@ -231,7 +231,7 @@
         "coverage": {"type":"object","required":["registered_conditional_branches","branches_with_calculated_condition","scope_association_includes_source_review_only"],
           "properties":{"branches_with_calculated_condition":{"type":"integer","minimum":0},"scope_association_includes_source_review_only":{"const":true}}},
         "downstream_route_delivery_index":{"type":"object","required":["contract_id","rows","status_counts","source_association_not_misrepresented_as_typed_calculation","no_new_ledger_or_legal_decision","decision_owner","selected_branch_id","user_judgment"],"properties":{"contract_id":{"const":"JWZ_XIANTIAN_DOWNSTREAM_ROUTE_INDEX_V1"},"rows":{"type":"array","items":{"type":"object","required":["branch_id","source_reference","typed_model_provider_bindings","review_only_model_ids","status","unmapped_reason","future_evidence_required"]}},"status_counts":{"type":"object"},"source_association_not_misrepresented_as_typed_calculation":{"const":true},"no_new_ledger_or_legal_decision":{"const":true},"decision_owner":{"const":"USER"},"selected_branch_id":{"type":"null"},"user_judgment":{"type":"null"}}},
-        "route_system_detection": {"type":"object","required":["contract_id","same_xiantian_state_exploration_no_second_system","scope_detection","remaining_untyped_original_branch_ids","unexpanded_model_ids","unexpanded_source_cause_count","global_real_world_balance","global_real_world_balance_proven","no_unproved_cross_scope_product_or_influence","no_cross_scope_or_cross_unit_weight_sum","decision_owner","selected_branch_id","user_judgment"],"properties":{"contract_id":{"const":"JWZ_XIANTIAN_ROUTE_SYSTEM_DETECTION_V1"},"same_xiantian_state_exploration_no_second_system":{"const":true},"scope_detection":{"type":"array"},"remaining_untyped_original_branch_ids":{"type":"array","uniqueItems":true},"unexpanded_model_ids":{"type":"array","uniqueItems":true},"unexpanded_source_cause_count":{"type":"integer","minimum":0},"global_real_world_balance":{"const":"UNKNOWN_NOT_PROVEN_BY_CONDITIONAL_GRAPHS"},"global_real_world_balance_proven":{"const":false},"no_unproved_cross_scope_product_or_influence":{"const":true},"no_cross_scope_or_cross_unit_weight_sum":{"const":true},"decision_owner":{"const":"USER"},"selected_branch_id":{"type":"null"},"user_judgment":{"type":"null"}}},
+        "route_system_detection": {"type":"object","required":["contract_id","same_xiantian_state_exploration_no_second_system","perspective_feedback","scope_detection","remaining_untyped_original_branch_ids","unexpanded_model_ids","unexpanded_source_cause_count","global_real_world_balance","global_real_world_balance_proven","no_unproved_cross_scope_product_or_influence","no_cross_scope_or_cross_unit_weight_sum","decision_owner","selected_branch_id","user_judgment"],"properties":{"contract_id":{"const":"JWZ_XIANTIAN_ROUTE_SYSTEM_DETECTION_V1"},"same_xiantian_state_exploration_no_second_system":{"const":true},"perspective_feedback":{"type":"object"},"scope_detection":{"type":"array"},"remaining_untyped_original_branch_ids":{"type":"array","uniqueItems":true},"unexpanded_model_ids":{"type":"array","uniqueItems":true},"unexpanded_source_cause_count":{"type":"integer","minimum":0},"global_real_world_balance":{"const":"UNKNOWN_NOT_PROVEN_BY_CONDITIONAL_GRAPHS"},"global_real_world_balance_proven":{"const":false},"no_unproved_cross_scope_product_or_influence":{"const":true},"no_cross_scope_or_cross_unit_weight_sum":{"const":true},"decision_owner":{"const":"USER"},"selected_branch_id":{"type":"null"},"user_judgment":{"type":"null"}}},
         "same_conductor_balance_and_cross_scope": {
           "type": "object",
           "required": ["contract_id", "same_original_ledger_and_state_scheduler", "connection_audit", "global_equilibrium_or_legal_termination_not_inferred_from_zero", "unknown_or_unlinked_scope_not_closed", "lifecycle_model_ids", "joint_model_ids", "observation_without_typed_dependency_retained_unknown", "unexpanded_cause_condition_frontier", "unexpanded_cause_scope_unknown_not_activated", "all_activities_and_legal_effects_separate_from_zero_measurement", "real_world_all_possible_paths_not_exhausted", "decision_owner", "selected_branch_id", "user_judgment"],
@@ -292,7 +292,12 @@
                           "measurements_are_per_model_and_transition_only","unexpanded_and_review_only_branches_have_no_numeric_weight"],
               "properties":{"measurements_are_per_model_and_transition_only":{"const":true},
                             "unexpanded_and_review_only_branches_have_no_numeric_weight":{"const":true}}},
-            "proposition_review": {"type":"object","required":["by_action","actions_by_document","rules"]},
+            "proposition_review": {"type":"object","required":["by_action","actions_by_document","rules","actor_perspectives","origin_removal_effects"],
+              "properties":{"actor_perspectives":{"type":"object","required":["by_action","unbound_targets","decision_owner","hypotheses_are_observations"],
+                "properties":{"hypotheses_are_observations":{"const":false},"decision_owner":{"const":"USER"},
+                  "unbound_targets":{"type":"array"},"by_action":{"type":"object","additionalProperties":{"type":"object",
+                    "required":["action_id","actor_id","status","diagnostic_action_ids","contradictions","task_ids","actual_motive","actual_knowledge","actual_benefit","selected_hypothesis"],
+                    "properties":{"actual_motive":{"type":"null"},"actual_knowledge":{"type":"null"},"actual_benefit":{"type":"null"},"selected_hypothesis":{"type":"null"}}}}}}}},
             "model_summaries": {"type": ["object", "array"]},
             "rule_sha256": {"$ref": "#/$defs/sha256"}
           }
@@ -374,6 +379,25 @@
         "existing_actor_profiles_count": {"type": "integer", "minimum": 0},
         "no_actual_stage_or_case_link_proved_by_number": {"const": true},
         "normal_legal_findings_and_three_domain_gates_unchanged": {"const": true}
+      }
+    },
+    "external_service_results": {
+      "type": "object", "additionalProperties": false,
+      "required": ["reference_only", "independence_verified", "official_verification_required", "effective_date_conflict", "services"],
+      "properties": {
+        "reference_only": {"const": true}, "independence_verified": {"const": false},
+        "official_verification_required": {"const": true}, "effective_date_conflict": {"type": ["boolean", "null"]},
+        "services": {
+          "type": "object", "minProperties": 1,
+          "propertyNames": {"enum": ["lawbotter", "wjorg-legal", "vgraph"]},
+          "additionalProperties": {
+            "type": "object", "required": ["status", "endpoint", "tool", "trace", "finished_at"],
+            "oneOf": [
+              {"properties": {"status": {"const": "RETURNED"}, "payload": {"type": "object", "required": ["sha256"]}}, "required": ["payload"]},
+              {"properties": {"status": {"const": "FAILED"}, "error": {"type": "string"}}, "required": ["error"], "not": {"required": ["payload"]}}
+            ]
+          }
+        }
       }
     },
     "contract_version": {

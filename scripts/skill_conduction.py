@@ -8,7 +8,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 import downstream_provider_trace as trace
-from xiantian_dependency_weights import measurement
+from actor_perspective import PREFIX as CONTEXT_PREFIX, perspective_scope
+from xiantian_dependency_weights import compare_measurements, measurement
 
 CONTRACT_ID = "JWZ_SKILL_CONDUCTION_V1"
 ROOT = Path(__file__).resolve().parent.parent
@@ -47,7 +48,11 @@ FORENSIC = {
 }
 SOURCE_OPTIONS = {"INTAKE." + task for tasks in FORENSIC.values() for task in tasks}
 DEPENDENCIES = ("source_forensic_units.py", "professional_skill_graph.py", "skill_conduction.py",
-                "downstream_branch_basis.py", "downstream_provider_trace.py", "xiantian_dependency_weights.py")
+                "downstream_branch_basis.py", "downstream_provider_trace.py", "xiantian_dependency_weights.py",
+                "xiantian_evidence_feedback.py", "xiantian_proposition_review.py",
+                "actor_perspective.py", "dossier_perspective.py", "concordia_document.py", "concordia_questions.py",
+                "achix/matrix.py", "achix/evidence.py", "achix/hypotheses.py", "achix/diagnosticity.py")
+CONTEXT_READERS = (CONTEXT, INTENT, ARBITER, CONTROL)
 
 
 def _inputs(result, terminal, receipt, index):
@@ -154,6 +159,59 @@ def _options(window, epoch, aid):
     return options if window["value"] is not None else None
 
 
+def _accepts(name, option):
+    if option.startswith(CONTEXT_PREFIX):
+        return name in CONTEXT_READERS
+    return option not in SOURCE_OPTIONS and option.partition(".")[0] in CATEGORIES[name]
+
+
+def _origin_feedback(professional, checks, window):
+    """Project changes to the same verified consumers as the live task set.
+
+    Each comparison uses the specialist's own baseline. Its delta cannot be
+    added to another specialist's, even when their task IDs overlap.
+    """
+    out = {}
+    aid, epoch, subject = (window[k] for k in ("scope_id", "source_epoch_sha256", "subject_key"))
+    for group, change in professional.get("operators", {}).get("red_team", {}).items():
+        if (change["scope_id"] != aid or change["source_epoch_sha256"] != epoch
+                or change["subject_key"] != subject or change["unit"] != window["unit"]):
+            raise AssertionError("SKILL_REMOVAL_SCOPE_DRIFT")
+        gained, lost = set(change["gained_option_ids"]), set(change["lost_option_ids"])
+        if (not lost.issubset(professional["task_window"]["option_ids"])
+                or gained.intersection(professional["task_window"]["option_ids"])
+                or type(change["signed_delta"]) is not int or change["signed_delta"] != len(gained)-len(lost)):
+            raise AssertionError("SKILL_REMOVAL_OPTION_DRIFT")
+        consumers = {}
+        matched = set()
+        for name, row in checks.items():
+            before = set(row["option_ids"])
+            after = (before - lost) | {key for key in gained if _accepts(name, key)}
+            if after == before:
+                continue
+            def measure(tasks):
+                return measurement(aid, epoch, subject, "specialist_review_tasks." + name,
+                                   window["unit"], len(tasks), status="EXACT_CONDITIONAL", option_ids=tasks)
+            delta = compare_measurements(measure(before), measure(after))
+            consumers[name] = {k: delta[k] for k in ("before_value", "after_value", "signed_delta",
+                                                       "zero_meaning", "gained_option_ids", "lost_option_ids")}
+            matched.update(before ^ after)
+        out[group] = {**change, "by_specialist": consumers,
+                      "unbound_option_ids": sorted((gained | lost) - matched)}
+    return out
+
+
+def _record_feedback(report):
+    """Retain shared document and rule changes without personal context tasks."""
+    out = {}
+    for group, effect in report.items():
+        changes = {key: [op for op in effect[key] if not op.startswith(CONTEXT_PREFIX)]
+                   for key in ("gained_option_ids", "lost_option_ids")}
+        if any(changes.values()):
+            out[group] = changes
+    return out
+
+
 def build(result, terminal, provider_trace, branch_basis=None, trace_index=None):
     epoch = terminal["machine_context_intake"]["corpus_sha256"]
     trace.validate_receipt(provider_trace, epoch)
@@ -168,7 +226,10 @@ def build(result, terminal, provider_trace, branch_basis=None, trace_index=None)
     calls = {c["call_id"]: c for c in provider_trace["calls"]}
     actions = {a["action_id"]: a for a in v.get("master", [])}
     dynamic = v.get("dynamic", {})
-    reviews = dynamic.get("dependency_weight_contract", {}).get("proposition_review", {}).get("by_action", {})
+    records = dynamic.get("dependency_weight_contract", {}).get("proposition_review", {})
+    reviews = records.get("by_action", {})
+    perspectives = records.get("actor_perspectives", {}).get("by_action", {})
+    withdrawals = records.get("origin_removal_effects", {})
     professional = basis.get("professional_skill_graph", {}).get("by_action", {})
     forensic = basis.get("source_forensic_units", {}).get("by_action", {})
     branch_rows = basis.get("branch_basis", [])
@@ -200,6 +261,11 @@ def build(result, terminal, provider_trace, branch_basis=None, trace_index=None)
         window = professional.get(aid, {}).get("task_window")
         if window and window["subject_key"] != _digest([action["case_id"], action["actor_ids"]]):
             raise AssertionError("SKILL_TASK_SUBJECT_DRIFT")
+        perspective = perspectives.get(aid)
+        if window and "dynamic" in v and (perspective != professional[aid].get("actor_perspective")
+                or (perspective and (perspective["action_id"] != aid or perspective["case_id"] != action["case_id"]
+                    or perspective["source_record_digest"] != action["source_record_digest"]))):
+            raise AssertionError("SKILL_PERSPECTIVE_ORIGINAL_DRIFT")
         subjects[aid] = (_options(window, epoch, aid), forensic.get(aid, {}).get("review_tasks"),
                          _options(review.get("review_windows"), epoch, aid))
 
@@ -207,7 +273,14 @@ def build(result, terminal, provider_trace, branch_basis=None, trace_index=None)
         if aid not in actions:
             return
         prof, source, original = subjects.get(aid, (None, None, None))
-        options = [op for op in prof or () if op not in SOURCE_OPTIONS and op.partition(".")[0] in CATEGORIES[name]]
+        perspective = perspectives.get(aid)
+        options = [op for op in prof or () if _accepts(name, op)
+                   and (perspective or not op.startswith(CONTEXT_PREFIX))]
+        if perspective and aid in grounded and name in CONTEXT_READERS:
+            facts["perspective_status"] = perspective["status"]
+            facts["diagnostic_action_ids"] = perspective["diagnostic_action_ids"]
+            facts["contradictions"] = perspective["contradictions"]
+            facts["actor_intent_established"] = None
         matched = [op for op in source or () if op in FORENSIC.get(name, ())]
         options.extend("INTAKE." + op for op in matched)
         if matched:
@@ -402,7 +475,8 @@ def build(result, terminal, provider_trace, branch_basis=None, trace_index=None)
                     "preserved_domains": sorted({d for d, _ in expected & observed}),
                     "missing_exact_paths": len(expected - observed), "extra_exact_paths": len(observed - expected)})
         if aid in grounded and "delivery" in v:
-            attach(CONTROL, aid, {"in_dynamic_review": aid in reviews})
+            attach(CONTROL, aid, {"in_dynamic_review": aid in reviews or aid in perspectives,
+                                  "in_perspective_review": aid in perspectives})
     strategy = v.get("strategy", {})
     register(ARBITER, ("strategy", "feedback"), {
              "claimant_actions": len(strategy["claimant_first_attacks"]) if strategy else None,
@@ -422,12 +496,33 @@ def build(result, terminal, provider_trace, branch_basis=None, trace_index=None)
                 "specialist_review_tasks", "CONDITIONAL_TASK_WINDOW_COUNT", len(seen) if complete else None,
                 status="EXACT_CONDITIONAL" if complete else "UNKNOWN", option_ids=seen,
                 sources=forensic.get(aid, {}).get("bound_doc_ids", []))
+        changes = _origin_feedback(professional[aid], checks, task_window) if prof is not None and dynamic else {}
+        for group, change in changes.items():
+            revision = withdrawals.get(group, {}).get("changed_perspectives", {}).get(aid)
+            if revision:
+                # Different records can contradict the same explanation. The
+                # task count alone cannot show which contradiction survived.
+                change["perspective_after"] = {k: revision[k] for k in
+                    ("status", "diagnostic_action_ids", "contradictions", "visible_record_ids")}
         by_action[aid] = {"specialists": checks, "task_window": task_window,
-                          "review_sha256": _digest([aid, checks, task_window]),
+                          "origin_removal_feedback": changes,
+                          "review_sha256": _digest([aid, checks, task_window, changes]),
                           "unbound_forensic_tasks": source_pending,
                           "unbound_professional_options": pending, "grounded_in_branch": aid in grounded,
                           "professional_window_present": prof is not None, "source_window_present": source is not None,
                           "proposition_window_present": original is not None}
+    scopes = {r["branch_id"]: r for r in dynamic.get("branch_inventory", [])}
+    record_only = {}
+    for aid in perspectives.keys() & by_action.keys():
+        current = by_action[aid]
+        ordinary = _record_feedback(current["origin_removal_feedback"])
+        tasks = [op for op in current["task_window"]["option_ids"] if not op.startswith(CONTEXT_PREFIX)]
+        record_only[aid] = (_digest([aid, epoch, actions[aid]["source_record_digest"],
+                                    reviews.get(aid), tasks, ordinary]), sorted(ordinary))
+    route_index = dynamic.get("downstream_route_delivery_index", {})
+    projections = {r["branch_id"]: r["projected_condition"] for r in route_index.get("rows", [])
+                   if r.get("projected_condition")}
+    operands = route_index.get("material_review", {}).get("source_operands", {})
     for b in branch_rows:
         bid = b["branch_id"]
         if bid not in branches:
@@ -441,11 +536,42 @@ def build(result, terminal, provider_trace, branch_basis=None, trace_index=None)
         documents = b.get("evidence_basis", {}).get("branch_related_document_ids", [])
         if any(d in judgments for d in documents):
             row["direct_checks"].append(JUDGMENT)
-        scope = [by_action[aid]["review_sha256"] for aid in aids if aid in by_action]
+        # Keep the original source binding even when a branch explicitly
+        # concerns another party. A source reference conveys no private view.
+        personal = [aid for aid in aids if perspective_scope(scopes.get(bid), actions.get(aid),
+                                                             perspectives.get(aid))]
+        row["perspective_action_ids"] = personal
+        scope = [record_only[aid][0] if aid in record_only and aid not in personal
+                 else by_action[aid]["review_sha256"] for aid in aids if aid in by_action]
         row["review_sha256"] = _digest([bid, scope]) if scope else None
+        # A material projection may consult source-dependent checks without
+        # changing the branch's action attribution, review digest or weight.
+        projection = projections.get(bid)
+        if not aids and projection and actions:
+            if (projection != b["dynamic_route_linkage"].get("projected_condition")
+                    or projection["source_record_sha256"] != b["source_reference"]["source_record_sha256"]
+                    or projection["scope"] != "MATERIAL_REVIEW_ONLY"):
+                raise AssertionError("SKILL_MATERIAL_BRANCH_DRIFT")
+            material = []
+            for link in projection["links"]:
+                aid = link["action_id"]
+                operand = operands[aid]
+                if aid not in actions or any(actions[aid][k] != operand[k] for k in (
+                        "case_id", "actor_ids", "source_root", "occurred_at", "source_record_digest")):
+                    raise AssertionError("SKILL_MATERIAL_ACTION_DRIFT")
+                allowed = perspective_scope(scopes.get(bid), actions[aid], perspectives.get(aid))
+                groups = sorted(by_action[aid]["origin_removal_feedback"])
+                if aid in record_only and not allowed:
+                    groups = record_only[aid][1]
+                material.append({**link, "scope": projection["scope"], "origin_removal_groups": groups,
+                                 "perspective_origin_removal_groups": [g for g in groups if allowed
+                                      and aid in withdrawals[g].get("changed_perspectives", {})]})
+            row["material_review_refs"] = material
     register(CONTROL, ("delivery", "dynamic"), {"branch_count": len(delivery) if "delivery" in v else None,
              "branches_with_action_checks": sum(bool(set(x["action_ids"]) & by_action.keys()) for x in branches.values()),
              "branches_without_original_action": sum(not x["action_ids"] for x in branches.values()),
+             "branches_with_material_refs_only": sum(bool(x.get("material_review_refs")) for x in branches.values()),
+             "actions_with_origin_feedback": sum(bool(x["origin_removal_feedback"]) for x in by_action.values()),
              "actions_with_unbound_options": sum(bool(a["unbound_professional_options"]) for a in by_action.values())})
     for name, skill in skills.items():
         skill["action_check_count"] = sum(name in item for item in local.values())

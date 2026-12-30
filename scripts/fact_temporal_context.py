@@ -140,6 +140,9 @@ def build(root):
     for a in actions:
         context=a.get('real_world_context') or {}
         aid=a['action_id'];rel=_linkage(a)
+        refs=context.get('knowledge_record_refs', [])
+        if isinstance(refs, str):refs=[refs]
+        valid_refs=isinstance(refs, list) and all(isinstance(r,str) and r.strip() for r in refs)
         row={'action_id':aid,'source_record_digest':a.get('source_record_digest'),
              'recorded_occurrence':a.get('occurred_at'),
              'agreement_formation_date':context.get('contract_signed_at') or context.get('agreement_signed_at'),
@@ -152,7 +155,8 @@ def build(root):
              'organization_root_id':_org_lineage(a) or None,
              'documented_actor_ids':sorted(_actor_ids(a)),
              'reported_prior_case_id':a.get('prior_case_id') or None,
-             'reported_knowledge_refs':list(context.get('knowledge_record_refs') or []),
+             'reported_knowledge_refs':list(refs) if valid_refs else [],
+             **({} if valid_refs else {'knowledge_reference_format_pending':True}),
              'reported_benefit_flow_id':context.get('benefit_flow_id'),
              'engagement_start_at':context.get('engagement_start_at'),
              'engagement_end_at':context.get('engagement_end_at'),

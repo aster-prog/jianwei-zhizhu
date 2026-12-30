@@ -51,6 +51,47 @@ def volume(g):
     return g['volume_reviews'][0]
 
 class Acquisition(unittest.TestCase):
+    def scoped(self,prefix='',suffix=''):
+        c=synthetic();d=c['documents'][2];phrase='授权阅卷正卷 SYN-V1'
+        d['body']=prefix+phrase+suffix+'。'+d['body'].split('。',1)[1]
+        for r in c['dossier_acquisition_records']:
+            r['authorization_anchor']=a(d,phrase)
+            r['source_anchor']=a(d,r['source_anchor']['exact'])
+        return c
+    def test_clipped_authorization_keeps_denial_uncertainty_and_withdrawal(self):
+        for left,right in [('未获',''),('未 准许',''),('是否已获','尚待核实'),('','？'),('甲转述乙已获',''),('已获','，但该授权后来被撤销')]:
+            with self.subTest(left=left,right=right):
+                r=direct(self.scoped(left,right))
+                self.assertEqual(len(r['rejected_source_records']),2)
+                self.assertFalse(r['by_case'][0]['volume_reviews'])
+                self.assertTrue(r['rejected_source_records'][0]['reported_authorization_anchor']['source_span_matched'])
+    def test_independent_affirmation_and_verified_metadata(self):
+        c=self.scoped('乙未获授权，甲已获','，丙未获授权')
+        ref=c['dossier_acquisition_records'][0]['authorization_anchor']
+        d=c['documents'][2]
+        ctx=archive.document_context(d,ref['start'],ref['end'])
+        ref.update(source_root=d['source_root'],sha256=ctx['sha256'],text_sha256=ctx['field_sha256'])
+        self.assertEqual(get(c)['viewed_document_ids'],['SYN-D1','SYN-D2'])
+        self.assertFalse(volume(get(c))['source_anchors'][1]['source_authenticity_independently_verified'])
+    def test_contradictory_reference_holds_only_affected_batch(self):
+        for key,value in [('sha256','not-a-hash'),('source_root','unrelated'),('field_sha256','1'*64),('text_sha256','2'*64),('quote','other'),('utf8_byte_end',1),('context_sha256','3'*64)]:
+            with self.subTest(key=key):
+                c=synthetic();c['dossier_acquisition_records'][0]['authorization_anchor'][key]=value
+                self.assertEqual(get(c)['viewed_document_ids'],['SYN-D2'])
+    def test_volume_id_prefix_is_not_identity(self):
+        self.assertFalse(get(self.scoped('已获','0'))['volume_reviews'])
+    def test_clipped_negative_receipt_is_not_delivery(self):
+        c=synthetic();d=doc('SYN-REC',c['case_id'],'合成收件记录','未签收 SYN-D1。')
+        c['documents'].append(d)
+        c['dossier_acquisition_records']=[dict(record_id='REC',case_id=c['case_id'],method='PARTY_SERVICE_RECEIPT',document_ids=['SYN-D1'],source_anchor=a(d,'签收 SYN-D1'))]
+        self.assertEqual(get(c)['material_origin_classification'],'ACQUISITION_UNKNOWN')
+    def test_partial_scope_outside_exact_excerpt_remains_pending(self):
+        c=synthetic();d=c['documents'][3];inv=c['dossier_archive_inventories'][0]
+        d['body']=d['body'].replace('正卷 SYN-V1 全部','并非正卷 SYN-V1 全部')
+        for obj in [inv]+inv['items']:
+            for k,v in list(obj.items()):
+                if k.endswith('_anchor'):obj[k]=a(d,v['exact'])
+        self.assertIn('COMPLETE_AUTHORIZED_SCOPE_SOURCE_PENDING',volume(get(c))['issues'])
     def test_file_count_and_directory_title_never_complete(self):
         c=synthetic();c.pop('dossier_acquisition_records');c['dossier_inventory']={'listing_complete':True,'document_ids':[d['doc_id'] for d in c['documents']]}
         g=get(c);self.assertEqual(g['material_origin_classification'],'ACQUISITION_UNKNOWN');self.assertFalse(g['volume_reviews']);self.assertFalse(g['current_stage_material_review']);self.assertTrue(g['title_structure_clues'])

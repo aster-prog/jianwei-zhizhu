@@ -16,6 +16,8 @@ import zipfile
 
 REQUIRED = (
     'scripts/choice_chain_core.py', 'scripts/continuity_conductor.py',
+    'scripts/branch_replay.py', 'scripts/branch_receipts.py', 'scripts/checkpoint_review.py',
+    'scripts/auxiliary_services.py', 'mcp.json', '.mcp.json',
     'scripts/responsibility_contract.py', 'scripts/litigation_core.py',
     'scripts/live_engine.py', 'skills/case-issue-engine/SKILL.md',
     'plugin.json', '.codex-plugin/plugin.json',
@@ -39,6 +41,10 @@ REQUIRED = (
     'skills/parallel-governance-linker/SKILL.md',
     'skills/precision-case-elements/SKILL.md',
 
+    'scripts/actor_perspective.py', 'scripts/dossier_perspective.py', 'scripts/concordia_document.py', 'scripts/concordia_questions.py',
+    'scripts/achix/__init__.py', 'scripts/achix/matrix.py', 'scripts/achix/evidence.py',
+    'scripts/achix/hypotheses.py', 'scripts/achix/diagnosticity.py',
+    'third_party/concordia-LICENSE.txt', 'third_party/achix-LICENSE.txt', 'third_party/perspective_sources.json',
     'scripts/xiantian_proposition_review.py', 'scripts/source_citation_review.py',
     'scripts/xiantian_lifecycle.py', 'scripts/xiantian_composition.py',
 )
@@ -203,9 +209,22 @@ def assert_entry_wiring(root: Path) -> dict:
             ast.unparse(body[0].items[0].context_expr.func)=='_MACHINE_CONTEXT._RAW.extraction_epoch' and
             len(body[0].body)==1 and isinstance(body[0].body[0],ast.Return) and
             isinstance(body[0].body[0].value,ast.Call) and
-            ast.unparse(body[0].body[0].value)=='_run_unified_case(case)')
+            ast.unparse(body[0].body[0].value)=='_run_unified_case(case, services=services, public_law=public_law, review_branches=review_branches, proof_receipts=proof_receipts)')
         if not scoped:raise AssertionError('raw source observation and shared public entry not actually wired')
         run_method=methods['_run_unified_case']
+        review_branch = run_method.body[-3]
+        if not (isinstance(review_branch, ast.If)
+                and ast.unparse(review_branch.test) == "review_branches or proof_receipts is not None"
+                and len(review_branch.body) == 1 and isinstance(review_branch.body[0], ast.Assign)
+                and ast.unparse(review_branch.body[0].targets[0]) == "result['branch_review']"
+                and ast.unparse(review_branch.body[0].value) ==
+                    "_load('branch_replay').review({'claimant_terminal_delivery': claimant_delivery, **result}, proof_receipts)"):
+            raise AssertionError('branch replay detached from validated terminal')
+        service_branch=run_method.body[-2]
+        if not isinstance(service_branch,ast.If) or ast.unparse(service_branch.test)!='services' or not any(isinstance(n,ast.Assign) and ast.unparse(n.targets[0]) == "claimant_delivery['external_service_results']"
+                   and ast.unparse(n.value) == "_load('auxiliary_services').collect(services, public_law, len(claimant_delivery['full_zero_root_action_ids']))"
+                   for n in service_branch.body):
+            raise AssertionError('auxiliary service return detached from terminal')
     called = {n.attr for n in ast.walk(run_method) if isinstance(n, ast.Attribute)}
     if not {'run_unified_case', 'bind_shared_responsibility', 'verify_core_zero', 'reverse_verify'} <= called | {
             n.id for n in ast.walk(run_method) if isinstance(n, ast.Name)}:
@@ -224,6 +243,8 @@ def assert_entry_wiring(root: Path) -> dict:
                    and n.func.attr==member for n in nodes)
     conductor=ast.parse((root/'scripts/xiantian_conductor.py').read_text(encoding='utf-8'))
     build=next(x for x in conductor.body if isinstance(x,ast.FunctionDef) and x.name=='build')
+    if not all(calls(ast.walk(build),'_PERSPECTIVE',fn) for fn in ('attach','route_feedback')):
+        raise AssertionError('Actor perspectives missing from controller replay')
     if not calls(ast.walk(build),'_OPERANDS','apply'):
         raise AssertionError('Xiantian branch operand calculation missing from main build')
     traced_conductor_call=any(isinstance(n,ast.Call) and isinstance(n.func,ast.Attribute) and isinstance(n.func.value,ast.Name) and n.func.value.id=='downstream_trace' and n.func.attr=='call_unprofiled' and n.args and isinstance(n.args[0],ast.Attribute) and isinstance(n.args[0].value,ast.Name) and n.args[0].value.id=='_XIANTIAN' and n.args[0].attr=='build' for n in run_nodes)

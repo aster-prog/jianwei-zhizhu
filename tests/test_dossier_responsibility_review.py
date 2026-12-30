@@ -59,6 +59,12 @@ def assert_user_branches(test,h):
 
 
 class Responsibility(unittest.TestCase):
+    def test_clipped_scope_denial_does_not_feed_responsibility(self):
+        c=chain(build());r=c['dossier_responsibility_observations'][0]
+        d=next(x for x in c['documents'] if x['doc_id']==r['source_anchor']['doc_id'])
+        d['body']='否认'+d['body'];r['source_anchor']=a(d,r['source_anchor']['exact'])
+        report=run(c)['dossier_responsibility_review']
+        self.assertIn(r['observation_id'],[x['observation_id'] for x in report['rejected_observations']])
     def test_previous_terminal_failure_unattributed_hypotheses_preserved(self):
         c=chain(build());c['documents'].append(doc('SYN-UNATTRIBUTED',c['case_id'],'庭审笔录','合成庭审笔录，制作主体待识别。'))
         r=run(c);t=r['claimant_terminal_delivery']

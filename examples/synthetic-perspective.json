@@ -1,0 +1,161 @@
+{
+  "claim": "对照选择暂缓递交的三种解释，核查当时可见的授权和交接记录",
+  "case_type": "民事",
+  "claimant_actor_id": "party_a",
+  "official_law_fetch_mode": "OFFLINE_EXPLICIT",
+  "actors": {
+    "party_a": {
+      "name": "合成当事人甲",
+      "role": "原告"
+    },
+    "trial_court": {
+      "name": "合成法院甲",
+      "role": "审判机关"
+    },
+    "party_b": {
+      "name": "合成当事人乙",
+      "role": "被告"
+    }
+  },
+  "events": [
+    {
+      "id": "request",
+      "actor_id": "party_a",
+      "description": "原告书面催办盖章授权并登记催办回执",
+      "time": "2025-01-02",
+      "created_at": "2025-01-02",
+      "source_ref": "DEMO-REQUEST",
+      "case_id": "（2025）甲01民初9号",
+      "evidence_refs": [
+        "DEMO-REQUEST"
+      ]
+    },
+    {
+      "id": "delay",
+      "actor_id": "party_a",
+      "description": "原告申请暂缓递交清单并保留补交安排",
+      "time": "2025-01-04",
+      "created_at": "2025-01-04",
+      "source_ref": "DEMO-DELAY",
+      "case_id": "（2025）甲01民初9号",
+      "evidence_refs": [
+        "DEMO-DELAY"
+      ],
+      "knowledge_record_refs": [
+        "request",
+        "private",
+        "notice"
+      ],
+      "benefit_flow_id": "COST-REVIEW"
+    },
+    {
+      "id": "notice",
+      "actor_id": "party_a",
+      "description": "原告登记收到盖章授权",
+      "time": "2025-01-05",
+      "created_at": "2025-01-05",
+      "source_ref": "DEMO-NOTICE",
+      "case_id": "（2025）甲01民初9号",
+      "evidence_refs": [
+        "DEMO-NOTICE"
+      ]
+    },
+    {
+      "id": "private",
+      "actor_id": "party_b",
+      "description": "被告记录内部授权已备妥",
+      "time": "2025-01-01",
+      "created_at": "2025-01-01",
+      "source_ref": "DEMO-PRIVATE",
+      "case_id": "（2025）甲01民初9号",
+      "evidence_refs": [
+        "DEMO-PRIVATE"
+      ]
+    }
+  ],
+  "case_id": "（2025）甲01民初9号",
+  "documents": [
+    {
+      "doc_id": "DEMO-REQUEST",
+      "source_root": "DEMO-REQUEST",
+      "case_id": "（2025）甲01民初9号",
+      "title": "合成原始文书",
+      "body": "证据材料：2025-01-02 party_a 原告书面催办盖章授权并登记催办回执。",
+      "body_complete": true,
+      "page_count": 1,
+      "read_page_count": 1
+    },
+    {
+      "doc_id": "DEMO-DELAY",
+      "source_root": "DEMO-DELAY",
+      "case_id": "（2025）甲01民初9号",
+      "title": "合成原始文书",
+      "body": "证据材料：2025-01-04 party_a 原告申请暂缓递交清单并保留补交安排。",
+      "body_complete": true,
+      "page_count": 1,
+      "read_page_count": 1
+    },
+    {
+      "doc_id": "DEMO-NOTICE",
+      "source_root": "DEMO-NOTICE",
+      "case_id": "（2025）甲01民初9号",
+      "title": "合成原始文书",
+      "body": "证据材料：2025-01-05 party_a 原告登记收到盖章授权。",
+      "body_complete": true,
+      "page_count": 1,
+      "read_page_count": 1
+    },
+    {
+      "doc_id": "DEMO-PRIVATE",
+      "source_root": "DEMO-PRIVATE",
+      "case_id": "（2025）甲01民初9号",
+      "title": "合成原始文书",
+      "body": "证据材料：2025-01-01 party_b 被告记录内部授权已备妥。",
+      "body_complete": true,
+      "page_count": 1,
+      "read_page_count": 1
+    }
+  ],
+  "actor_perspectives": [
+    {
+      "case_id": "（2025）甲01民初9号",
+      "record_id": "delay",
+      "actor_id": "party_a",
+      "hypotheses": [
+        {
+          "id": "approval",
+          "statement": "等待授权以避免越权提交",
+          "kind": "structural",
+          "predictions": {
+            "request": {
+              "relation": "+",
+              "reason": "催办记录符合尝试消除授权障碍的预期，仍需核对权限与送达。"
+            }
+          }
+        },
+        {
+          "id": "inaction",
+          "statement": "为节省经办成本而完全不推进授权",
+          "kind": "direct",
+          "predictions": {
+            "request": {
+              "relation": "-",
+              "reason": "一次本人真实催办足以反驳完全没有采取行动，不能排除同时争取时间。"
+            }
+          }
+        },
+        {
+          "id": "time",
+          "statement": "催办同时争取更长准备时间",
+          "kind": "hidden",
+          "predictions": {
+            "request": {
+              "relation": "?",
+              "reason": "单凭催办回执无法判断其时间安排，另核交接日志与备料时间。"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

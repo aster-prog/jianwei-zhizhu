@@ -22,6 +22,7 @@ import xiantian_downstream_routes as _DOWNSTREAM_ROUTES
 import xiantian_branch_operands as _OPERANDS
 import xiantian_evidence_feedback as _EVIDENCE_FEEDBACK
 import xiantian_proposition_review as _REVIEW
+import actor_perspective as _PERSPECTIVE
 
 CONTRACT_ID = "JWZ_XIANTIAN_DYNAMIC_V1"
 POLICY = {
@@ -483,6 +484,7 @@ def _explore(model, calculator, lock, actor_ids, linked_ids, budget=None, *, for
     route_geometry = _ROUTES.RouteGeometry(model,specs,weight_graph)
     model_hash = digest(model)
     cache, state_by_code = {}, {}
+    options_by_state = {}
     downstream_cache={}
     downstream_metrics={"actual_review_calculations":0,"exact_cached_review_reuses":0}
     states, edges, frontier, q = [], [], [], deque()
@@ -621,8 +623,8 @@ def _explore(model, calculator, lock, actor_ids, linked_ids, budget=None, *, for
                "source_corpus_sha256": source_hash, "source_root_namespace_sha256": root_namespace, "typed_model_sha256": model_hash,
                "provider_outputs": outputs, "provider_trace": trace,
                "downstream_condition_reviews":review_rows, "downstream_review_receipt":review_receipt,
-               "dependency_weight_indicators":_WEIGHTS.state_indicators(model,weight_graph,outputs),
                "no_fact_or_legal_finding": True}
+        options_by_state[row["state_id"]] = _options(outputs)
         state_by_code[key] = row
         states.append(row)
         q.append(row)
@@ -639,7 +641,7 @@ def _explore(model, calculator, lock, actor_ids, linked_ids, budget=None, *, for
             frontier.append({"condition_values": vals, "reason": "STATE_BUDGET_INITIAL_NOT_EXPANDED"})
     while q:
         before = q.popleft()
-        options = _options(before["provider_outputs"])
+        options = options_by_state[before["state_id"]]
         for option_id, opt in options.items():
             next_values = {**before["condition_values"], **opt["changes"]}
             next_causes=next_history(before,opt,next_values)
@@ -673,7 +675,7 @@ def _explore(model, calculator, lock, actor_ids, linked_ids, budget=None, *, for
                     "execution": a["execution"] if new else "REUSED_CANONICAL_STATE_OUTPUT",
                     "reason": ("DECLARED_CONDITION_OR_UPSTREAM_CHANGED" if changed else
                                "DECLARED_CONDITIONS_AND_UPSTREAM_IDENTICAL")})
-            after_options = _options(after["provider_outputs"])
+            after_options = options_by_state[after["state_id"]]
             edge = {**pending, "transition_id": str(len(edges)), "to_state_id": after["state_id"],
                     "xor_change_mask": before["code"] ^ after["code"],
                     "changed_dimension_ids": [k for k in dim_ids if before["condition_values"][k] != next_values[k]],
@@ -682,14 +684,24 @@ def _explore(model, calculator, lock, actor_ids, linked_ids, budget=None, *, for
                     "distinct_action_path_retained_even_if_destination_shared": True,
                     "no_external_action": True, "hypothetical_not_observed": True,
                     "decision_owner": "USER", "selected_branch_id": None, "user_judgment": None}
-            edge["influence_weight_trace"]=_WEIGHTS.transition(model,weight_graph,lock,before,after,opt,propagation)
             assert before["code"] ^ edge["xor_change_mask"] == after["code"]
-            edge["route_hierarchy_change"] = route_geometry.transition(before,after,edge)
             edge["downstream_review_changes"] = _DOWNSTREAM_ROUTES.changes(before["downstream_condition_reviews"],after["downstream_condition_reviews"])
             edges.append(edge)
 
+    # The same window must remain measurable when its last option closes.
+    # Resolve the role inventory once, without rerunning or inferring providers.
+    roles = _WEIGHTS.task_roles(model, (opt for opts in options_by_state.values() for opt in opts.values()))
+    state_by_id = {s["state_id"]: s for s in states}
+    for s in states:
+        s["dependency_weight_indicators"] = _WEIGHTS.state_indicators(
+            model, weight_graph, s["provider_outputs"], roles=roles)
     adjacency = {}
     for edge in edges:
+        before, after = state_by_id[edge["from_state_id"]], state_by_id[edge["to_state_id"]]
+        opt = options_by_state[edge["from_state_id"]][edge["option_id"]]
+        edge["influence_weight_trace"] = _WEIGHTS.transition(
+            model, weight_graph, lock, before, after, opt, edge["provider_propagation"])
+        edge["route_hierarchy_change"] = route_geometry.transition(before, after, edge)
         adjacency.setdefault(edge["from_state_id"], set()).add(edge["to_state_id"])
     def reaches(start, target):
         stack, seen = [start], set()
@@ -719,13 +731,14 @@ def _explore(model, calculator, lock, actor_ids, linked_ids, budget=None, *, for
             "metrics": stats, "downstream_review_metrics":downstream_metrics, "scope_not_all_possible_real_world_outcomes": True}
 
 
-def _route_system_detection(inventory, explored, model_frontier, unresolved, connection_audit):
+def _route_system_detection(inventory, explored, model_frontier, unresolved, connection_audit, route_index):
     """One controller, explicit scope coverage; no second state vector or sum.
 
     An actual conditional graph can contain local sinks, active loops, exits,
     and unresolved ranges simultaneously. A product of unlinked scopes is not
     established by a shared integer projection or case number.
     """
+    responses = _ROUTE_BALANCE.branch_responses(explored, route_index)
     scope_rows=[]
     for m in explored:
         detected=m["dynamic_balance_detection"]
@@ -739,6 +752,9 @@ def _route_system_detection(inventory, explored, model_frontier, unresolved, con
             "closed_active_component_count":len(c["local_closed_active_component_ids"]),
             "conditional_no_option_sink_component_count":len(c["local_no_option_sink_component_ids"]),
             "has_cyclic_activity":c["has_cyclic_activity"],
+            "conditional_restart_or_reopen_transition_count":c["conditional_restart_or_reopen_transition_count"],
+            "conditional_restart_or_reopen_frontier_refs":c["conditional_restart_or_reopen_frontier_refs"],
+            **responses[m["model_id"]],
             "hierarchy_link_count":m["route_hierarchy"]["observed_parent_child_link_total"],
             "source_binding_lookup":"models[model_id].route_hierarchy and dynamic_balance_detection"})
     missing=[i["branch_id"] for i in inventory if not i["dynamic_dependency_bindings"] and not i.get("projected_dependency")]
@@ -777,7 +793,7 @@ def _can_expand_evidence(model,remaining,limits):
             all(limits[unit]>0 and remaining[k]>=limits[unit] for k,unit in _MODEL_LIMITS.items()))
 
 
-def build(result, terminal, adapters, schedule, *, _verify_models=None, review_rules=None):
+def build(result, terminal, adapters, schedule, *, _verify_models=None, review_rules=None, actor_perspectives=None):
     corpus = terminal["machine_context_intake"]
     if not corpus.get("search_open"):
         raise AssertionError("XIANTIAN_MACHINE_CONTEXT_MUST_OPEN_FIRST")
@@ -898,6 +914,7 @@ def build(result, terminal, adapters, schedule, *, _verify_models=None, review_r
                     "numeric_weight":None,"no_action_or_legal_effect_inferred":True})
     review_contract=_REVIEW.contract(reviews, [] if review_rules is None else review_rules,
         (terminal.get("constitutional_authority_reverse") or {}).get("source_citation_reviews") or {})
+    _PERSPECTIVE.attach(result, review_contract, actor_perspectives)
     result0 = {"contract_id": CONTRACT_ID, "policy": deepcopy(POLICY), "generation": generation(),
         "source_lock": lock, "provider_schedule": deepcopy(schedule), "branch_inventory": inventory,
         "models": explored,
@@ -914,7 +931,7 @@ def build(result, terminal, adapters, schedule, *, _verify_models=None, review_r
            "all_activities_and_legal_effects_separate_from_zero_measurement":True,
            "real_world_all_possible_paths_not_exhausted":True,
            "decision_owner":"USER","selected_branch_id":None,"user_judgment":None},
-        "route_system_detection": _route_system_detection(inventory,explored,model_frontier,unresolved,connection_audit),
+        "route_system_detection": _route_system_detection(inventory,explored,model_frontier,unresolved,connection_audit,route_index),
         "downstream_route_delivery_index": route_index,
         "dependency_weight_contract":_WEIGHTS.contract(inventory,explored,models,model_frontier,
             terminal["user_decision_delivery"]["branches"],route_index=route_index, proposition_review=review_contract),
@@ -948,6 +965,8 @@ def build(result, terminal, adapters, schedule, *, _verify_models=None, review_r
                 "程序图案号仅为阶段线索，分支转换须独立法定条件和真实证据",
                 "模拟动作不回写总账，不等于发生、行权、责任或法律效果；新现实回复必须重新完整入库",
                 "源与语境锁定，不将未经核验的源报告设为裁断事实；无势力分或概率评分"]}}
+    result0['route_system_detection']['perspective_feedback'] = _PERSPECTIVE.route_feedback(
+        review_contract, inventory, route_index, lock['corpus_sha256'], action_root)
     if lock != _source_lock(result, terminal):
         raise AssertionError("XIANTIAN_ORIGINAL_ROOT_CHANGED_DURING_CONDUCTION")
     return result0
@@ -967,13 +986,13 @@ def _exact_replay(left,right):
     return left==right
 
 
-def validate(result, terminal, adapters, *, review_rules=None):
+def validate(result, terminal, adapters, *, review_rules=None, actor_perspectives=None):
     data = terminal.get("xiantian_dynamic_conduction")
     if not isinstance(data, dict):
         raise AssertionError("XIANTIAN_TERMINAL_CONDUCTION_MISSING")
     schedule = data.get("provider_schedule")
     _verify_schedule(terminal["machine_context_intake"], schedule, result, terminal)
     expected_models = data.get("models")
-    if not isinstance(expected_models, list) or not _exact_replay(data,build(result, terminal, adapters, schedule, _verify_models=expected_models, review_rules=review_rules)):
+    if not isinstance(expected_models, list) or not _exact_replay(data,build(result, terminal, adapters, schedule, _verify_models=expected_models, review_rules=review_rules, actor_perspectives=actor_perspectives)):
         raise AssertionError("XIANTIAN_TERMINAL_CONDUCTION_TAMPERED_OR_BRANCH_LOST")
     return True

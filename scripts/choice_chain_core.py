@@ -341,6 +341,7 @@ def _participant_root(case):
                 if not isinstance(row,dict):continue
                 caseid=str(row.get('case_id') or cid or case.get('case_id') or 'UNKNOWN_CASE')
                 rid=str(row.get('record_id') or row.get('event_id') or row.get('id') or fld+':'+str(index))
+                original_rid=rid
                 uid=json.dumps([caseid,rid,fld],ensure_ascii=False)
                 # Two distinct human acts may legitimately share a court record
                 # number. Preserve both when carriers/source/body differ.
@@ -375,6 +376,7 @@ def _participant_root(case):
                     # Gap itself must be transmitted, never treated as a discovered natural person.
                 event={
                     'action_id':uid,'case_id':caseid,'record_id':rid,'source_field':fld,
+                    **({'ambiguous_record_number':original_rid} if rid!=original_rid else {}),
                     'source_record_digest':digest,
                     **{key:deepcopy(row[key]) for key in
                       ('foundation_category','procedural_issue','procedure_right_trigger') if row.get(key)},
@@ -402,7 +404,7 @@ def _participant_root(case):
                          'engagement_start_at','engagement_end_at','continuing_duties',
                          'contract_signed_at','agreement_signed_at','agreed_start_at',
                          'performance_start_at','preparation_period','actual_performance_at','signatory_ids')
-                        if row.get(k) is not None or group.get(k) is not None},
+                        if row.get(k) is not None or (k not in ('knowledge_record_refs','benefit_flow_id') and group.get(k) is not None)},
                     'created_at':row.get('created_at'),'capacities':caps,'local_capacity_actor_ids':local_caps,
                     'primary_actor_id':caps.get('acting_actor') or caps.get('decision_maker') or caps.get('document_author') or caps.get('testifier') or caps.get('evidence_provider') or caps.get('implementer') or caps.get('unknown_operator'),
                     'behavior':row.get('description') or row.get('narrative') or row.get('original_text') or row.get('text') or row.get('event_type') or row.get('kind') or row.get('action_type') or 'ACT_NOT_CLASSIFIED',
@@ -470,6 +472,7 @@ def _participant_root(case):
                           'causation_unverified':True, 'coordination_knowledge_inquiry_open':True})
     fact_context=_fact_context.build({'actions':actions,'identity_links_pending':pending})
     return {'activation_stage':'PERSON_AND_CONDUCT_BEFORE_PROCEDURAL_CLASSIFICATION',
+      'declared_root_case_id':case.get('case_id'),
       'real_world_fact_context_network':fact_context,
       'participants':list(participants.values()),'actions':actions,'interaction_edges':edges,
       'claimant_actor_id':str(case.get('claimant_actor_id') or case.get('client_actor_id') or ''),

@@ -62,7 +62,17 @@ def public(case):
                          env=dict(os.environ,JWZ_OFFICIAL_FETCH_MODE="OFFLINE_EXPLICIT"),
                          capture_output=True,text=True)
         if r.returncode:raise AssertionError(r.stderr[-7000:])
-        return json.loads(out.read_text(encoding="utf-8"))
+        # Full CLI output can exceed 300 MiB. Release the temporary file
+        # before decoding, and avoid a second whole-document Unicode copy
+        # when the optional byte decoder is already installed on the runner.
+        # The CLI itself, the full response and all assertions stay the same.
+        payload = out.read_bytes()
+        out.unlink()
+        try:
+            from pydantic_core import from_json
+        except ImportError:
+            return json.loads(payload)
+        return from_json(payload)
 
 
 def reduced(result, adapters):

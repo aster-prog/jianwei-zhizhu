@@ -3,7 +3,7 @@ name: court-foundation-audit
 description: Independent original-court foundation and claimant-first procedural remedy provider under the sole human-rights controller.
 ---
 # Internal provider, not an entry
-**Sole global entry:** `python scripts/live_engine.py --input case.json --full`.
+**Canonical full-case entry:** `python scripts/live_engine.py --input case.json --full`. Activate this provider only for actual court-foundation or procedural-remedy issues.
 `scripts/litigation_core.py`, `scripts/procedural_foundation_audit.py`, `scripts/court_foundation_engine.py`, `scripts/procedure_rules.py`, `scripts/responsibility_contract.py` are subordinate evidence/procedure/liability providers. Never run them as separate competing controllers.
 
 ## Mandatory audit

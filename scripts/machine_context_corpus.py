@@ -252,6 +252,12 @@ def _doc_projection(d,intake,batches,children):
       'original_supplied_identifier':d.get('original_supplied_identifier') or did,'source_container':intake.get('source_container'),
       'case_id':d.get('case_id'),'source_title':d.get('title') or d.get('file_name'),'doc_type_reported':d.get('doc_type'),
       'source_reference':intake.get('source_reference') or d.get('file_uri') or d.get('material_reference'),
+      # Formation and access are different reported clocks, not authentication.
+      # No supplied clock means no new field; preserve undated original receipts.
+      **({'reported_formation_times':{k:deepcopy(d[k]) for k in ('created_at','date','signed_at','issued_at') if d.get(k) is not None}}
+         if any(d.get(k) is not None for k in ('created_at','date','signed_at','issued_at')) else {}),
+      **({'reported_availability_times':{k:deepcopy(d[k]) for k in ('received_at','served_at','published_at','available_at') if d.get(k) is not None}}
+         if any(d.get(k) is not None for k in ('received_at','served_at','published_at','available_at')) else {}),
       'reported_version':d.get('version_id') or d.get('revision_id') or d.get('date'),
       'reported_file_sha256_not_independently_verified':d.get('file_sha256') or d.get('raw_sha256'),
       'intake_parent_doc_id':d.get('intake_parent_doc_id'),'supplied_child_doc_ids':[x['doc_id'] for x in children],

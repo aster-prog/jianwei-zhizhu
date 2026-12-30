@@ -63,6 +63,7 @@ def base_doc_type(d):
     # demonstrate court/party voice or a disposition before reporting actions.
     if '答辩' in title and '代理意见' not in title:return 'DEFENSE'
     if any(v in title for v in ('代理意见','代理词','补充意见','起诉状','申请书','申诉书')):return 'PARTY'
+    if '立案审批表' in title:return 'FILING_FORM'
     if '裁定' in title:return 'RULING'
     if '决定' in title:return 'DECISION'
     if '判决' in title:return 'JUDGMENT'
@@ -185,9 +186,10 @@ def role_for(kind,text,a):
     if kind in ('RULING','DECISION','JUDGMENT'):
         return 'PARTY_REPORTED_IN_DOCUMENT' if _party_scope(text,a) else 'COURT_DOCUMENT_REPORT_NOT_ADJUDICATED_FACT'
     return 'VOICE_UNRESOLVED'
+_NON_ISSUER=re.compile(r'据称|转述|假设|听说|引用|声称|据说|如果|仿制|摘录|节选|模拟|示例|复述|自述')
 def _court_document_header(raw,cid):
     for m in COURT.finditer(raw[:400]):
-        if m.start()>100:continue
+        if m.start()>100 or _NON_ISSUER.search(m[1]):continue
         following=''.join(raw[m.end():m.end()+150].split())
         norm=following.replace('（','(').replace('）',')')
         if not re.match(r'(?:民事|刑事|行政|国家赔偿|不予受理案件|赔偿|执行)?(?:裁定书|决定书|判决书)',following):continue
@@ -252,6 +254,39 @@ def _filing_target(d,source_kind,cid,raw,text,idx,refs,m):
     return None,None
 
 
+def _review_subject(raw,cid,kind,own_code,code,before,after,*,allow_short=False):
+    if (own_code,code) not in (('委赔监','委赔'),('民终','民初')):return None
+    if not allow_short and not _court_document_header(raw,cid):return None
+    if before.count('不服')!=1:return None
+    lead,court=before.split('不服')
+    if any(ref!=cid for ref,_,_,_ in references(lead)):return None
+    if re.search(r'若|假设|倘|如果|是否|并非|未|否认|没有|无证据|转述|引用|曾经|另案|据称|声称|主张|陈述|载明|写道|提及|诉称|称[，,:：]|拟|可能|不曾|不予|并不|并无|并没有',lead):return None
+    if own_code=='委赔监':
+        if (kind=='DECISION' and re.fullmatch(r'(?:[㐀-鿿]{2,40}人民法院赔偿委员会(?:作出(?:的)?)?)?',court)
+            and re.fullmatch(r'(?:国家赔偿|赔偿)?决定(?:书)?[，,]向本院(?:赔偿委员会)?提出申诉[。；]',after)):
+            return 'COMMITTEE_SUPERVISION_TARGET_REPORTED'
+    elif (kind in ('RULING','JUDGMENT') and re.fullmatch(r'(?:[㐀-鿿]{2,40}人民法院(?:作出(?:的)?)?)?',court)
+          and re.fullmatch(r'(?:民事|一审)(?:判决|裁定)(?:书)?[，,](?:向本院|依法)提起上诉[。；]',after)):
+        return 'CIVIL_APPEAL_TARGET_REPORTED'
+    return None
+
+
+def appeal_parent(doc,cid):
+    kind=base_doc_type(doc)
+    if kind not in ('RULING','JUDGMENT') or (docket.parse_docket(cid) or {}).get('type_code')!='民终':return None
+    raw=doc.get('body') or ''
+    text,_=compact_map(raw)
+    short=not _court_document_header(raw,cid)
+    if short and not re.match(r'^(?:民事(?:判决|裁定)书|本院审理上诉人|上诉人不服)',text):return None
+    targets=set()
+    for ref,code,lo,hi in references(text):
+        if code!='民初' or role_for(kind,text,lo)!='COURT_DOCUMENT_REPORT_NOT_ADJUDICATED_FACT':continue
+        a=max(text.rfind(mark,0,lo) for mark in '。；！？')+1
+        b=min((i+1 for mark in '。；！？' if (i:=text.find(mark,hi))>=0),default=len(text))
+        if _review_subject(raw,cid,kind,'民终',code,text[a:lo],text[hi:b],allow_short=short):targets.add(ref)
+    return next(iter(targets)) if len(targets)==1 else None
+
+
 def source_reports(d,source):
     own_d=own(d);cid=own_d.get('normalized_docket')
     kind=base_doc_type(d)
@@ -265,9 +300,26 @@ def source_reports(d,source):
     # disposition/actual narrative, not academic quotation of a judgment.
     has_voice=bool(re.search(r'本院|本院赔偿委员会|我院|贵院|答辩人[：:]|原告.{0,20}?向本院|赔偿义务机关',text))
     has_main=bool(re.search(r'(?:裁定|决定|判决)如下[：:]|(?:准许|撤销|指令|驳回|不予受理)',text))
-    if kind not in ('DEFENSE','PARTY') and not(has_voice or has_main):return None
+    if kind not in ('DEFENSE','PARTY','FILING_FORM') and not(has_voice or has_main):return None
     reports=[];seen=set();pending_filing=[]
-    for typ,actor_kind,pattern in PATTERNS:
+    if kind=='FILING_FORM':
+        head=re.match(r'^(?:[0-9-]+)?[㐀-鿿]{2,45}人民法院立案审批表',text)
+        if not (head and not _NON_ISSUER.search(head[0]) and len(refs)==1 and refs[0][0]==cid and refs[0][2]==head.end()):return None
+        for label,report in [('收件日期','FILING_MATERIAL_RECEIPT'),('立案日期','FILING_ACCEPTANCE')]:
+            hits=list(re.finditer(r'(?m)^[ \t]*'+label+r'[ \t：:]*\s*'+r'(?:19|20)\d{2}\s*年\s*\d{1,2}\s*月\s*\d{1,2}\s*日[ \t]*$',raw))
+            if len(hits)!=1 or text.count(label)!=1:continue
+            a,b=hits[0].span()
+            left=idx.index(a+len(raw[a:b])-len(raw[a:b].lstrip()))
+            right=idx.index(a+len(raw[a:b].rstrip())-1)+1
+            day=iso(text[left+len(label):right].lstrip('：:'))
+            if not day:continue
+            item={'report_kind':report,'reported_date':day,'reported_subject_text':'COURT_REPORTED_CONTEXT',
+                'source_case_id':cid,'target_case_id':cid,'source_voice':'FILING_FORM_FIELD_REPORTED',
+                'source_anchor':span(source,f,idx,left,right),'same_subject_text_is_not_verified_person_identity':True,
+                'assertion_is_source_report_not_fact':True}
+            if label=='立案日期':item['reported_filing_stage']='FILING_OPENING_REPORTED'
+            reports.append(item)
+    for typ,actor_kind,pattern in ([] if kind=='FILING_FORM' else PATTERNS):
         for m in pattern.finditer(text):
             if 'day' not in m.groupdict():continue
             day=iso(m['day'])
@@ -338,7 +390,12 @@ def source_reports(d,source):
         before=text[clause_start:lo];after=text[hi:clause_end]
         cc=text[clause_start:clause_end];own_code=own_d.get('type_code')
         predicate=None;status=None;pos=clause_start;end=clause_end
-        if code=='法赔' and own_code=='委赔' and kind in ('DECISION','RULING') and re.search(r'撤销[^。；]{0,80}$',before) and not any(references(before[before.rfind('撤销'):])) and re.match(r'《?(?:[^。；《》（(]{0,32}决定书|(?:不予受理(?:案件)?|国家赔偿|赔偿|不予赔偿|驳回赔偿申请)?决定》?(?=$|[。；，,！？、”」』"\u2019]))',after):
+        review_target=_review_subject(raw,cid,kind,own_code,code,before,after)
+        if review_target:
+            pos=clause_start+before.rfind('不服')
+            predicate=review_target
+            status='SOURCE_REPORTED_PROCEDURAL_SUCCESSION'
+        elif code=='法赔' and own_code=='委赔' and kind in ('DECISION','RULING') and re.search(r'撤销[^。；]{0,80}$',before) and not any(references(before[before.rfind('撤销'):])) and re.match(r'《?(?:[^。；《》（(]{0,32}决定书|(?:不予受理(?:案件)?|国家赔偿|赔偿|不予赔偿|驳回赔偿申请)?决定》?(?=$|[。；，,！？、”」』"\u2019]))',after):
             beg=before.rfind('撤销');pos=clause_start+beg;predicate='REVIEW_SET_ASIDE_PRIOR_COMPENSATION_DECISION';status='COURT_NARRATIVE_RELATION_REPORT_NOT_OPERATIVE'
             # Require numbered/standalone disposition, not a quotation of
             # another court's earlier decision in the body of this decision.
@@ -364,6 +421,12 @@ def source_reports(d,source):
             if not re.search('指令|责令',text[pos:end]):continue
             if re.search('(?:未|没有|不予|拒绝|请求|是否|拟)(?:予以)?(?:指令|责令)',text[pos:end]):
                 status='NEGATED_OR_CONDITIONAL_RELATION_PENDING'
+        elif (kind=='PARTY' and own_code=='委赔' and code=='法赔'
+              and re.search(r'请求事项[：:]?(?:一、|1[.、])?(?:请求)?(?:依法)?撤销$',before)
+              and not re.search(r'曾提出|不再|放弃|撤回|并无|没有|未提出|否认|不包含|不涉及|未主张|原请求|转述|是否|假设|如果|不予|驳回',before)
+              and re.match(r'(?:国家赔偿|赔偿)?决定(?:书)?[。；]',after) and not _inside_quote(text,lo)):
+            predicate='PARTY_REQUEST_TO_SET_ASIDE_COMPENSATION_DECISION'
+            status='PARTY_REPORTED_RELATION_PENDING_CORROBORATION'
         elif (kind in ('PARTY','DEFENSE') and code in ('法赔','委赔') and own_code=='委赔'
               and re.match(r'《决定书》(?:的冲突|明确[：:]|载明|记载|与|中)',after)
               and not _inside_quote(text,lo)
@@ -422,6 +485,18 @@ def source_reports(d,source):
         if mm:
             a={'doc_id':source['doc_id'],'source_root':source['source_root'],'field_id':f['field_id'],'field_sha256':f['content_sha256'],'start':mm.start(),'end':mm.end(),'exact':mm.group(),'sha256':sh(mm.group()),'record_not_fact':True}
             signer={'name':mm.group(1).strip(),'role':'人民法院','signing_date':None,'anchor':a,'subject_shape':'国家机关'}
+    written_date=None
+    if signer and signer.get('signing_date'):
+        written_date=signer['signing_date']
+    elif len(signers)>1 and len({x['signing_date'] for x in signers})==1:
+        written_date=signers[0]['signing_date']
+    elif kind=='DECISION' and signer and '赔偿委员会' in signer['name'] and '决定如下' in text:
+        footer_date=next((m for m in ISO_CN.finditer(text) if m.end()==len(text)),None)
+        if footer_date and text[footer_date.start()-1]=='。' and not _inside_quote(text,footer_date.start()):
+            written_date=iso(footer_date.group())
+    elif kind=='PARTY' and any(r['link_kind']=='PARTY_REQUEST_TO_SET_ASIDE_COMPENSATION_DECISION' for r in links):
+        tail=re.search(r'此致[^。；]{2,160}?(?:代理人|请求人)[：:][^。；]{1,60}?日期[：:]'+DATE+r'(?:证据一[：:])?$',text)
+        if tail and not _inside_quote(text,tail.start()):written_date=iso(tail['day'])
     # For a partial source with explicit role but no dates or links, don't
     # create a new generic act. A real external document's disposition is
     # handled by the legacy documentary event without double counting.
@@ -438,7 +513,7 @@ def source_reports(d,source):
             'legal_power_not_verified':True}
     for row in links+scope_reports:
         row['document_issuer_report']=authority
-    return {'doc_id':source['doc_id'],'case_id':cid,'kind':kind,'reports':reports,'links':links,'signer':signer,'source_root':source['source_root'],'source_body_sha256':f['content_sha256'],'jurisdiction_scope_reports':scope_reports,'signers':signers,'pending_filing_scope_reports':pending_filing,'carrier_eligible':carrier_eligible}
+    return {'doc_id':source['doc_id'],'case_id':cid,'kind':kind,'reports':reports,'links':links,'signer':signer,'source_root':source['source_root'],'source_body_sha256':f['content_sha256'],'jurisdiction_scope_reports':scope_reports,'signers':signers,'written_date':written_date,'pending_filing_scope_reports':pending_filing,'carrier_eligible':carrier_eligible}
 
 def fragment_groups(documents):
     """Same declared underlying original, same case and acquisition,
@@ -552,6 +627,9 @@ _SCOPE_PRESERVE=[{'instrument_id':'INST:011','article_keys':['38'],'condition':'
 
 def relation_scope(r):
     policy={
+        'COMMITTEE_SUPERVISION_TARGET_REPORTED':('COMPENSATION_SUPERVISION_TARGET','仅核申诉所指原赔委决定及监督范围，后续赔偿决定另核，不继承其结论',[{'instrument_id':'INST:011','article_keys':['30'],'condition':'核赔偿委员会决定监督对象、处理方式与行为时版本'}]),
+        'CIVIL_APPEAL_TARGET_REPORTED':('CIVIL_APPEAL_TARGET','仅核上诉所指原审裁判、上诉范围与二审处理，不推定送达、生效或再审',_SCOPE_CIVIL),
+        'PARTY_REQUEST_TO_SET_ASIDE_COMPENSATION_DECISION':('PARTY_COMPENSATION_REQUEST','仅为当事人请求撤销具名决定，待核收件与实际处理',_SCOPE_COMP),
         'PARTY_COMPENSATION_DECISION_COMPARISON':('PARTY_COMPENSATION_COMPARISON','当事人对具名决定的转述或争议，仅比对原文、陈述主体及相反材料，不证明受理、承接或决定效力',_SCOPE_COMP),
         'REVIEW_SET_ASIDE_PRIOR_COMPENSATION_DECISION':('STATE_COMPENSATION_REVIEW','原不予受理或者被审查赔偿决定，仅限原文主文所指事项；是否另令作决定须有明确文本',_SCOPE_COMP),
         'REQUEST_NONACCEPTANCE_REVIEW':('STATE_COMPENSATION_REVIEW','具体赔偿决定的复审申请；实际收件、审查范围和主管机关独立待核',_SCOPE_COMP),
@@ -629,7 +707,7 @@ def prepare(case,documents,corpus):
             rec={'record_id':'DOCUMENTARY-SOURCE:'+dig([a['case_id'],group_ids])[:32],
                  'event_type':'DOCUMENTARY_PROCEDURAL_SOURCE_REPORT','case_id':a['case_id'],
                  'source_ref':mid,'evidence_refs':group_ids,'source_root':root,'description':text,
-                 'occurred_at':signer.get('signing_date') if signer else None,
+                 'occurred_at':a.get('written_date') if not g else (signer.get('signing_date') if signer else None),
                  'fact_status':'DOCUMENTARY_SOURCE_REPORT_NOT_VERIFIED_ACT_OR_LEGAL_EFFECT',
                  'documentary_event_only_not_verified_filing_or_truth':True,
                  'source_material_occurrence_ids':group_ids,'original_document_group':g}
@@ -798,8 +876,15 @@ def verified_carriers(result, docs, occupied=()):
             if not checked_anchor(corpus,anchor):raise AssertionError('DOCUMENTARY_CARRIER_ANCHOR_DRIFT')
             anchors.append(anchor)
         if len(anchors)!=len(refs):continue
-        generated=(a.get('documented_procedure_event_type') in (('DOCUMENTARY_PROCEDURAL_SOURCE_REPORT','PROCEDURAL_DECISION')
-                   if group else ('DOCUMENTARY_PROCEDURAL_SOURCE_REPORT',)) and a['record_id'].startswith('DOCUMENTARY-SOURCE:')
+        kind=a.get('documented_procedure_event_type')
+        typed=kind=='DOCUMENTARY_PROCEDURAL_SOURCE_REPORT' or (group and kind=='PROCEDURAL_DECISION')
+        if kind=='JUDGMENT' and not group and a['record_id']=='DOCUMENTARY-SOURCE:'+dig([case,refs])[:32]:
+            text=anchors[0]['exact']
+            header=_court_document_header(text,case)
+            compact=''.join(text.split())
+            typed=bool(header and re.match(r'民事判决书',''.join(text[header.end():].split()))
+                       and re.search(r'判决如下[：:]',compact) and disposition(anchors,case))
+        generated=(typed and a['record_id'].startswith('DOCUMENTARY-SOURCE:')
                    and a['original_human_context']=='\n'.join(v['exact'] for v in anchors))
         matches=[r for r in declared if (r['case_id'],r['record_id'],r['doc_id'],r['source_root'])
                  ==(case,a['record_id'],did,root)]

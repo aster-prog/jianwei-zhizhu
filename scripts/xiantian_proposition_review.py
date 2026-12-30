@@ -81,6 +81,7 @@ def _delta(a, b):
 
 
 def compare_source(source, action, local, target, day):
+    from documentary_source_conduction import _inside_quote
     rows, fields = [], []
     for field in source['machine_fields']:
         if field['field'] != 'body':
@@ -101,7 +102,7 @@ def compare_source(source, action, local, target, day):
                 span = capsule(source, field, start, end, offsets)
                 m = record_sentence(text)
                 candidate = parse(m['content']) if m else None
-                if span['section'] not in ('evidence', 'facts', 'procedure', 'result'):
+                if _inside_quote(body, start) or span['section'] not in ('evidence', 'facts', 'procedure', 'result'):
                     reason = 'QUOTED_OR_DIFFERENT_VOICE'
                 elif not m or not candidate:
                     reason = 'UNRESOLVED_EXPRESSION'

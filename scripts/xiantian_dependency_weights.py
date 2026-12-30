@@ -33,7 +33,7 @@ UNITS = {
 }
 RULES = {
     "dependency_coefficient": "1 per unique declared computational input edge; not a social or empirical coefficient",
-    "allocation": "each distinct option assigned once to exact actor and role; unidentified role stays null; joint bucket is not allocated twice",
+    "allocation": "compare the same declared or observed task roles in every state of this model; actor metadata and provider names do not create roles; joint options counted once",
     "reference": "before state supplies same indicator/actor/scope/source epoch baseline; offset zero if measured equal",
     "signed_delta": "new_count-old_count = gained_count-lost_count; equal-count replacement is not no change",
     "unknown": "missing or conflicting real-world condition/magnitude is null; not zero. Hypothetical assignments remain separate",
@@ -257,20 +257,37 @@ def _subject_key(actor, role):
     return json.dumps([actor,role],ensure_ascii=False,separators=(",",":"))
 
 
-def state_indicators(model, g, outputs):
+def task_roles(model, options):
+    """Stable actor/role pairs within one explored graph, including closed slots.
+
+    A provider can serve several actors. Conversely, an actor named in an
+    original document need never own a review task. Keep registrations in
+    the model and count only declared task slots or actual option owners.
+    """
+    roles = {(o.get("actor_ref"), o["procedural_role"]) for o in options}
+    for part in model.get("component_models") or [model]:
+        tag = part["adapter"] + "::" if part is not model else ""
+        for item in (part.get("task_windows") or []) + (part.get("role_catalog") or []):
+            roles.add((item.get("actor_ref"), tag + item["procedural_role"]))
+        # These adapters also declare fixed role slots before any action.
+        if part.get("adapter") == "DOSSIER":
+            roles.update((actor, tag + role) for role, actor in part["actors"].items())
+            roles.add((None, tag + "BOTH_PARTIES"))
+        elif part.get("adapter") == "DOCKET":
+            roles.add((None, tag + "CONDITIONAL_DOCKET_GRAPH"))
+    return roles
+
+
+def state_indicators(model, g, outputs, *, roles=None):
     """One option -> one exact actor/role bucket; joint/unidentified not fabricated."""
     owners = {}
     unsupported = [name for name,out in outputs.items() if out.get("unsupported")]
-    for role, actor in (model.get("actors") or {}).items():
+    options = _options(outputs)
+    if roles is None:
+        roles = task_roles(model, (opt for _, opt in options.values()))
+    for actor, role in roles:
         owners[_subject_key(actor,role)] = {"actor_ref":actor,"procedural_role":role,"option_ids":[],"provider_names":[],"sources":[]}
-    for item in model.get("role_catalog") or []:
-        actor,role=item.get("actor_ref"),item["procedural_role"]
-        owners[_subject_key(actor,role)]={"actor_ref":actor,"procedural_role":role,"option_ids":[],"provider_names":[],"sources":[]}
-    if model.get("adapter")=="DOSSIER":
-        owners[_subject_key(None,"BOTH_PARTIES")]={"actor_ref":None,"procedural_role":"BOTH_PARTIES","option_ids":[],"provider_names":[],"sources":[]}
-    elif model.get("adapter")=="DOCKET":
-        owners[_subject_key(None,"CONDITIONAL_DOCKET_GRAPH")]={"actor_ref":None,"procedural_role":"CONDITIONAL_DOCKET_GRAPH","option_ids":[],"provider_names":[],"sources":[]}
-    for oid,(name,opt) in _options(outputs).items():
+    for oid,(name,opt) in options.items():
         actor,role=opt.get("actor_ref"),opt["procedural_role"]
         row=owners.setdefault(_subject_key(actor,role),{"actor_ref":actor,"procedural_role":role,"option_ids":[],"provider_names":[],"sources":[]})
         row["option_ids"].append(oid);row["provider_names"].append(name)
@@ -285,12 +302,12 @@ def state_indicators(model, g, outputs):
         rows.append({**row,"option_ids":option_ids,"provider_names":sorted(set(row["provider_names"])),
                      "sources":sorted(set(row["sources"])),"measurement":m,
                      "self_reference_delta": compare_measurements(m,m),
-                     "allocation": "JOINT_ONCE_NOT_SPLIT" if row["procedural_role"]=="BOTH_PARTIES" else
+                     "allocation": "JOINT_ONCE_NOT_SPLIT" if row["procedural_role"].split("::")[-1]=="BOTH_PARTIES" else
                                    "ROLE_ONLY_UNATTRIBUTED" if row["actor_ref"] is None else "EXACT_ACTOR_ROLE_ONLY",
                      "actual_social_or_legal_influence_magnitude":None})
     return {"role_indicator_rows":rows,"all_roles_conditional_not_adjudicated":True,
             "unsupported_provider_names":unsupported,
-            "unique_conditional_option_count_not_strength_score":len(_options(outputs))}
+            "unique_conditional_option_count_not_strength_score":len(options)}
 
 
 def transition(model,g,lock,before,after,option,propagation):

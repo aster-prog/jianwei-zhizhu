@@ -114,6 +114,16 @@ def _review_applicability(actors, actor_id, institution):
     return discipline,supervision
 
 
+def _time_key(value):
+    if len(value) <= 10:
+        return value
+    from actor_perspective import _clock
+    instant = _clock(value)
+    if not instant:
+        raise ReviewInputError("invalid-real-date")
+    return instant.isoformat(timespec="microseconds")
+
+
 def _build_event_review(data):
     if not isinstance(data, dict): raise ReviewInputError("root-must-be-object")
     actors=data.get("actors", {})
@@ -142,7 +152,7 @@ def _build_event_review(data):
         observed_time = e.get("time")
         if observed_time is not None:
             raw_time = str(observed_time)
-            if not re.fullmatch(r"\d{4}(?:-\d{2}(?:-\d{2})?)?", raw_time):
+            if len(raw_time) <= 10 and not re.fullmatch(r"\d{4}(?:-\d{2}(?:-\d{2})?)?", raw_time):
                 raise ReviewInputError("time-must-be-ISO-date-or-null")
             try:
                 if len(raw_time) == 4:
@@ -151,14 +161,14 @@ def _build_event_review(data):
                     yy, mm = map(int, raw_time.split("-"))
                     if not (1 <= yy <= 9999 and 1 <= mm <= 12): raise ValueError("invalid month")
                 else:
-                    date.fromisoformat(raw_time)
+                    date.fromisoformat(_time_key(raw_time)[:10])
             except (TypeError, ValueError):
                 raise ReviewInputError("invalid-real-date")
         if not isinstance(e.get("evidence_refs",[]),list) or any(not isinstance(s,str) for s in e.get("evidence_refs",[])):
             raise ReviewInputError("evidence_refs-must-be-string-array")
     roots=data.get("evidence_roots",{})
     if not isinstance(roots,dict):raise ReviewInputError("invalid-evidence-roots")
-    ordered=sorted((e for e in events if e.get("time")),key=lambda e:(e['time'],str(e['id'])))
+    ordered=sorted((e for e in events if e.get("time")),key=lambda e:(_time_key(e['time']),str(e['id'])))
     unknown=[e for e in events if not e.get("time")]
     rows=[]
     for e in ordered+unknown:
@@ -174,7 +184,7 @@ def _build_event_review(data):
             'organizational':'核谁指示、授权、实施、确认以及单位参与和领导监督责任',
             'impact':'核实际损害、实际传播及具体影响，不虚构后果'}
         rows.append({
-            "event_id":e['id'],"time":e.get('time'),"time_status":("来源仅记载年度，不推定月日" if len(str(e.get('time'))) == 4 else "来源仅记载年月，不推定具体日期" if len(str(e.get('time'))) == 7 else "输入日期待核原始记录") if e.get('time') else "时间待查；不强排", "time_precision":("YEAR" if len(str(e.get('time'))) == 4 else "MONTH" if len(str(e.get('time'))) == 7 else "DAY") if e.get('time') else "UNKNOWN", 
+            "event_id":e['id'],"time":e.get('time'),"time_status":("来源仅记载年度，不推定月日" if len(str(e.get('time'))) == 4 else "来源仅记载年月，不推定具体日期" if len(str(e.get('time'))) == 7 else "输入日期待核原始记录") if e.get('time') else "时间待查；不强排", "time_precision":("YEAR" if len(str(e.get('time'))) == 4 else "MONTH" if len(str(e.get('time'))) == 7 else "DAY" if len(e["time"]) == 10 else "DATETIME") if e.get('time') else "UNKNOWN", 
             "kind":e['kind'],"review_kind":review_kind,"actor":e['actor'],"original_description":e.get('description',''),
             "evidence_refs":e.get('evidence_refs',[]),"evidence_status":"有引用但仍需核原件" if e.get('evidence_refs') else "未提供来源待查",
             "source_root_groups":{str(k):roots.get(k,"来源根未核") for k in e.get('evidence_refs',[])},
@@ -520,7 +530,7 @@ def attach_military_and_runtime(review:dict,data:dict)->dict:
         out['relative_chronology']={"declared_order":declared,"status":"用户声明的相对时序，不补造绝对日期"}
         index={event_id:i for i,event_id in enumerate(declared)}
         dated=[r for r in out['chronological_rows'] if r['time']]
-        ordered_dated=sorted(dated,key=lambda r:r['time'])
+        ordered_dated=sorted(dated,key=lambda r:_time_key(r['time']))
         if [eid for eid in declared if eid in {r['event_id'] for r in dated}] != [r['event_id'] for r in ordered_dated]:
             out.setdefault('fact_audit_flags',[]).append({"type":"chronology_disagreement","location":"relative_chronology vs absolute date","better_solution":"保留原件日期顺序和当事人相对顺序两条记录；回查时间依据"})
         else:
@@ -839,7 +849,7 @@ def _legal_knowledge_review(case):
     for q in questions:
         q['retrieval']=[{'kind':k,'status':'SEARCH_CANDIDATE_ONLY'} for k in ('statute','case','expert','guide')]
     qids={q['id'] for q in questions}
-    dates=sorted({str(e['time'])[:10] for e in case.get('events',[]) if isinstance(e,dict)
+    dates=sorted({_time_key(str(e['time']))[:10] for e in case.get('events',[]) if isinstance(e,dict)
                   and e.get('time') and re.fullmatch(r'\d{4}-\d\d-\d\d',str(e['time'])[:10])})
     anomalies=[];rows=[];excerpts=[];groups={};comparisons=[];identities=set();versions={}
     def document_url(value):

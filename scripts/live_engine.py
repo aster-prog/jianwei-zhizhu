@@ -805,12 +805,8 @@ def _verified_appeal_link(source: dict, documents: list, first_id: str, second_i
     for d in documents:
         if not isinstance(d,dict) or str(d.get('case_id') or d.get('docket_number') or '')!=second_id:
             continue
-        body=str(d.get('body') or '')
-        # Cited first-instance docket must be within a narrated appeal event.
-        start=body.find(first_id)
-        if start<0:continue
-        nearby=body[max(0,start-180):min(len(body),start+160)]
-        if '不服' in nearby and ('上诉' in nearby or '提起上诉' in nearby):
+        import documentary_source_conduction as docsource
+        if docsource.appeal_parent(d,second_id)==first_id:
             return {'first_case_id':first_id,'second_case_id':second_id,
                     'origin_document_id':str(d.get('doc_id') or d.get('file_id') or ''),
                     'relation':'APPEAL_REPORTED_BY_SECOND_INSTANCE_ORIGINAL',
@@ -1617,14 +1613,11 @@ def _dossier_prepare(case: dict, allow_blocked_delivery: bool=False, downstream_
         # describes an appeal against the identified first-instance decision.
         # A stray mentioned case number is not a stage relationship.
         if '民终' in cid and body and not docket.get('parent_case_id'):
-            intro=body[:min(len(body),5000)]
-            marker=re.search(r'不服[\s\S]{0,170}?([（(]20\d{2}[）)][^，。\n\r]{1,35}?民初\d{1,8}号)[\s\S]{0,50}?提起上诉',intro)
-            if marker:
-                parent=_DOCKET.search(marker.group(1))
-                if parent and parent.group()!=cid:
-                    docket['parent_case_id']=parent.group()
-                    docket['parent_stage_source_ref']=did
-                    docket['parent_stage_status']='ORIGINAL_JUDGMENT_REPORTED_NEEDS_LOWER_COURT_ORIGINAL'
+            parent=docsource.appeal_parent(doc,cid)
+            if parent:
+                docket['parent_case_id']=parent
+                docket['parent_stage_source_ref']=did
+                docket['parent_stage_status']='ORIGINAL_JUDGMENT_REPORTED_NEEDS_LOWER_COURT_ORIGINAL'
         # An original motion referencing both matters and the same underlying
         # transaction opens a review; it never establishes mandatory joinder.
         if '合并审理申请' in title and body and len(set(_DOCKET.findall(body)))>=2:
@@ -2626,7 +2619,7 @@ def _validate_claimant_terminal_delivery(case:dict, result:dict, terminal:dict, 
         verify_anchors((result.get('pdf_structural_derivation') or {}).get('context_original_spans'))
         _USER_DECISION.validate(case,result,terminal)
         _CONSTITUTIONAL.validate_terminal_reverse(case,result,terminal)
-        _XIANTIAN.validate(result,terminal,(('DOSSIER',_ARCHIVE_RESPONSIBILITY),('DOCKET',_DOCKET_INTAKE)),review_rules=case.get('record_review_rules'))
+        _XIANTIAN.validate(result,terminal,(('DOSSIER',_ARCHIVE_RESPONSIBILITY),('DOCKET',_DOCKET_INTAKE)),review_rules=case.get('record_review_rules'), actor_perspectives=case.get('actor_perspectives'))
         receipt=terminal.get('downstream_provider_trace')
         if not isinstance(receipt,dict) or receipt!=result.get('downstream_provider_trace'):
             raise AssertionError('DOWNSTREAM_RUNTIME_RECEIPT_MISSING_OR_CHANGED')
@@ -2716,12 +2709,13 @@ def build_additional_claimant_programs(zero_origin,dynamic,derived,order):
     return programs
 
 
-def run_unified_case(case: dict) -> dict:
+def run_unified_case(case: dict, *, services=(), public_law=None, review_branches=False, proof_receipts=None) -> dict:
     with _MACHINE_CONTEXT._RAW.extraction_epoch():
-        return _run_unified_case(case)
+        return _run_unified_case(case, services=services, public_law=public_law,
+                                 review_branches=review_branches, proof_receipts=proof_receipts)
 
 
-def _run_unified_case(case: dict) -> dict:
+def _run_unified_case(case: dict, *, services, public_law, review_branches=False, proof_receipts=None) -> dict:
     if not isinstance(case, dict):
         raise TypeError('case must be a dict')
     original_supplied_case=deepcopy(case)
@@ -2746,6 +2740,10 @@ def _run_unified_case(case: dict) -> dict:
             out={'claimant_terminal_delivery':blocked,'machine_context_intake':corpus,'full_dossier_origin_coverage':dossier_manifest,
                'keyword_calculation_blocked_due_to_source_coverage':True}
             validate_machine_context_blocked(original_supplied_case,out)
+            if proof_receipts is not None:
+                raise ValueError("blocked source cannot accept proof receipts")
+            if review_branches:
+                out["branch_review"] = {"status": "NO_VERIFIED_TASKS", "decision": None}
             return out
         docket_preflight=dossier_manifest.pop('docket_preflight')
         archive_preflight=dossier_manifest.pop('archive_preflight')
@@ -2770,6 +2768,10 @@ def _run_unified_case(case: dict) -> dict:
             if scope is not None:
                 if _candidate_machine_scope(original_supplied_case)[3]!=scope:raise AssertionError('MACHINE_SCOPE_FULL_OR_CALCULATION_LOCK_CHANGED')
                 result['machine_calculation_scope']=scope;terminal['machine_calculation_scope']=scope
+            if proof_receipts is not None:
+                raise ValueError("no original action for proof receipts")
+            if review_branches:
+                result["branch_review"] = {"status": "NO_VERIFIED_TASKS", "decision": None}
             return {'claimant_terminal_delivery':terminal,**result}
         result['docket_procedure_intake']=docket_preflight['docket_procedure_intake']
         if any(case.get('_documentary_source_plan',{}).get(k) for k in ('written_carriers','reports','links','fragment_groups','signature_roles','jurisdiction_scope_reports','unresolved_filing_scope_reports')):
@@ -2869,7 +2871,7 @@ def _run_unified_case(case: dict) -> dict:
         claimant_delivery['constitutional_authority_reverse']=_CONSTITUTIONAL.build_terminal_reverse(case,result,claimant_delivery)
         result['constitutional_authority_reverse']=claimant_delivery['constitutional_authority_reverse']
         claimant_delivery['xiantian_dynamic_conduction']=downstream_trace.call_unprofiled(_XIANTIAN.build,
-            result,claimant_delivery,(('DOSSIER',_ARCHIVE_RESPONSIBILITY),('DOCKET',_DOCKET_INTAKE)),controller.records,review_rules=case.get('record_review_rules'))
+            result,claimant_delivery,(('DOSSIER',_ARCHIVE_RESPONSIBILITY),('DOCKET',_DOCKET_INTAKE)),controller.records,review_rules=case.get('record_review_rules'), actor_perspectives=case.get('actor_perspectives'))
     receipt=downstream_trace.receipt()
     result['downstream_provider_trace']=receipt
     claimant_delivery['downstream_provider_trace']=receipt
@@ -2882,6 +2884,13 @@ def _run_unified_case(case: dict) -> dict:
         # never another action ledger or a document supplied to a provider.
         result['machine_calculation_scope']=scope
         claimant_delivery['machine_calculation_scope']=scope
+    if review_branches or proof_receipts is not None:
+        # This local side report never feeds the decision ledger or the service request.
+        result['branch_review'] = _load('branch_replay').review(
+            {'claimant_terminal_delivery': claimant_delivery, **result}, proof_receipts)
+    if services:
+        claimant_delivery['external_service_results'] = _load('auxiliary_services').collect(
+            services, public_law, len(claimant_delivery['full_zero_root_action_ids']))
     # Human-facing primary output is liability, crimes/elements, then remedies.
     # The verbose analytic provider payload remains available as secondary data.
     return {'claimant_terminal_delivery':claimant_delivery, **result}
@@ -2894,12 +2903,25 @@ def main() -> None:
     p.add_argument('--input', required=True)
     p.add_argument('--output')
     p.add_argument('--full', action='store_true')
+    p.add_argument('--service', action='append', choices=('lawbotter', 'wjorg-legal', 'vgraph'), default=[])
+    p.add_argument('--public-law', help='Exact public title from the bundled constitutional index')
+    p.add_argument('--review-branches', action='store_true', help='Replay the verified conditional and material checks')
+    p.add_argument('--proof-receipts', help='Local UTF-8 JSON array of synthetic receipt envelopes. Implies --review-branches')
     args = p.parse_args()
     case = json.loads(Path(args.input).read_text(encoding='utf-8'))
     # Native PDF backends can print setup messages. Keep stdout a JSON stream.
     from contextlib import redirect_stdout
     with redirect_stdout(sys.stderr):
-        result = run_unified_case(case)
+        if args.review_branches or args.proof_receipts is not None:
+            receipts = None
+            if args.proof_receipts is not None:
+                receipts = _load("branch_receipts").parse_packets(Path(args.proof_receipts).read_bytes())
+            result = run_unified_case(case, services=args.service, public_law=args.public_law,
+                                      review_branches=True, proof_receipts=receipts)
+        elif args.service:
+            result = run_unified_case(case, services=args.service, public_law=args.public_law)
+        else:
+            result = run_unified_case(case)
     if not args.full:
         result['original_case_engine'] = {'summary_only': True, 'canonical_provider_calls': 1}
     # Preserve the exact JSON value and formatting while avoiding an extra

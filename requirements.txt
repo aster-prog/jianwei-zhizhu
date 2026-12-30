@@ -1,4 +1,5 @@
 jsonschema>=4.18,<5
+requests>=2.32.4,<3
 # Native PDF and image adapters (third-party licenses apply).
 PyMuPDF>=1.26.6,<2
 Pillow>=10.1,<14
